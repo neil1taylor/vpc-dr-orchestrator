@@ -1,0 +1,19 @@
+resource "ibm_is_security_group" "dr_agent_sg" {
+  name = "dr-agent-{{ region }}-sg"
+  vpc  = "{{ vpc_id }}"
+  tags = ["dr-orchestrator", "dr-agent"]
+}
+
+resource "ibm_is_security_group_rule" "dr_agent_grpc_inbound" {
+  group     = ibm_is_security_group.dr_agent_sg.id
+  direction = "inbound"
+  tcp {
+    port_min = 50051
+    port_max = 50051
+  }
+}
+
+resource "ibm_is_security_group_rule" "dr_agent_outbound" {
+  group     = ibm_is_security_group.dr_agent_sg.id
+  direction = "outbound"
+}

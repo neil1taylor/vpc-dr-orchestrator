@@ -1,0 +1,21 @@
+resource "ibm_is_instance" "dr_agent_{{ agent_name }}" {
+  name    = "{{ agent_name }}"
+  image   = "{{ image_id }}"
+  profile = "bx2-2x4"
+
+  primary_network_interface {
+    subnet = "{{ subnet_id }}"
+    security_groups = [ibm_is_security_group.dr_agent_sg.id]
+  }
+
+  vpc  = "{{ vpc_id }}"
+  zone = "{{ zone }}"
+  keys = [{{ ssh_key_ids }}]
+
+  user_data = <<-EOF
+    #!/bin/bash
+    curl -fsSL {{ agent_install_url }} | bash -s -- --api-url {{ api_url }} --token {{ registration_token }}
+  EOF
+
+  tags = ["dr-orchestrator", "dr-agent"]
+}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{{ title }}</title>
+    <style>
+        body { font-family: 'IBM Plex Sans', Arial, sans-serif; margin: 40px; color: #161616; }
+        h1 { color: #0f62fe; border-bottom: 2px solid #0f62fe; padding-bottom: 10px; }
+        h2 { color: #393939; margin-top: 30px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th { background-color: #0f62fe; color: white; padding: 10px; text-align: left; }
+        td { padding: 8px 10px; border-bottom: 1px solid #e0e0e0; }
+        tr:nth-child(even) { background-color: #f4f4f4; }
+        .header { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .metric-card { display: inline-block; background: #f4f4f4; padding: 15px 25px; margin: 5px; border-left: 4px solid #0f62fe; }
+        .metric-value { font-size: 24px; font-weight: bold; color: #0f62fe; }
+        .metric-label { font-size: 12px; color: #6f6f6f; }
+        .status-compliant { color: #198038; font-weight: bold; }
+        .status-at-risk { color: #da1e28; font-weight: bold; }
+        .footer { margin-top: 40px; padding-top: 10px; border-top: 1px solid #e0e0e0; font-size: 11px; color: #6f6f6f; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>{{ title }}</h1>
+            <p>Generated: {{ generated_at }} | Period: {{ period_start }} to {{ period_end }}</p>
+        </div>
+    </div>
+
+    <h2>Summary</h2>
+    <div>
+        {% for metric in summary_metrics %}
+        <div class="metric-card">
+            <div class="metric-value">{{ metric.value }}</div>
+            <div class="metric-label">{{ metric.label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h2>Application Compliance</h2>
+    <table>
+        <thead>
+            <tr><th>Application</th><th>Tier</th><th>RPO Target</th><th>RPO Actual</th><th>RTO Target</th><th>RTO Actual</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td>{{ app.name }}</td>
+                <td>{{ app.tier }}</td>
+                <td>{{ app.rpo_target }}</td>
+                <td>{{ app.rpo_actual }}</td>
+                <td>{{ app.rto_target }}</td>
+                <td>{{ app.rto_actual }}</td>
+                <td class="{{ 'status-compliant' if app.compliant else 'status-at-risk' }}">{{ 'Compliant' if app.compliant else 'At Risk' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if recovery_events %}
+    <h2>Recent Recovery Events</h2>
+    <table>
+        <thead><tr><th>Date</th><th>Application</th><th>Type</th><th>Status</th><th>Duration</th></tr></thead>
+        <tbody>
+            {% for event in recovery_events %}
+            <tr>
+                <td>{{ event.date }}</td>
+                <td>{{ event.application }}</td>
+                <td>{{ event.type }}</td>
+                <td>{{ event.status }}</td>
+                <td>{{ event.duration }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if cost_breakdown %}
+    <h2>Cost Breakdown</h2>
+    <table>
+        <thead><tr><th>Application</th><th>Tier</th><th>Monthly Cost</th></tr></thead>
+        <tbody>
+            {% for item in cost_breakdown %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.tier }}</td>
+                <td>${{ "%.2f"|format(item.cost) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    <div class="footer">
+        <p>IBM Cloud DR Orchestrator — Compliance Report | Confidential</p>
+    </div>
+</body>
+</html>

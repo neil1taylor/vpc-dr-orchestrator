@@ -1,0 +1,29 @@
+# =============================================================================
+# IBM Cloud DR Orchestrator - Example Variable Values
+# =============================================================================
+# Copy this file to terraform.tfvars and fill in your actual values.
+#
+#   cp terraform.tfvars.example terraform.tfvars
+#
+# IMPORTANT: Never commit terraform.tfvars to version control — it contains
+# your IBM Cloud API key. The .gitignore in this repo already excludes it.
+# =============================================================================
+
+# IBM Cloud API key (required). Generate one at:
+# https://cloud.ibm.com/iam/apikeys
+ibm_cloud_api_key = "your-ibm-cloud-api-key-here"
+
+# Target region for all resources
+region = "us-south"
+
+# Existing resource group name (must already exist in your IBM Cloud account)
+resource_group = "vpc-dr-orchestrator"
+
+# Prefix applied to every resource name
+project_prefix = "vpc-dr"
+
+# PostgreSQL service plan: "standard" for production, "standard" is minimum
+postgres_plan = "standard"
+
+# Code Engine project name
+code_engine_project_name = "vpc-dr-control-plane"
