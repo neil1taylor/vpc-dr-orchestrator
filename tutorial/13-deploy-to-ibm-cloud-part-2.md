@@ -8,6 +8,14 @@ By the end of this tutorial you will have:
 - Verified production endpoints and a reachable frontend
 - A way to monitor, update and destroy the deployment
 
+![Configure and tear down the cloud deployment: Production variables are set; The frontend is reachable; The deployment is monitored, updated, then torn down.](images/13-deploy-to-ibm-cloud-part-2.drawio.svg)
+
+[Download the diagram](images/13-deploy-to-ibm-cloud-part-2.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. Production variables are set.
+2. The frontend is reachable.
+3. The deployment is monitored, updated, then torn down.
+
 ## Before you begin
 
 - [Deploy the DR Orchestrator to IBM Cloud with Terraform](13-deploy-to-ibm-cloud.md) (part 1) completed: the Code Engine apps run and migrations are applied

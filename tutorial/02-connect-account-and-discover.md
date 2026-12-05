@@ -8,6 +8,15 @@ By the end of this tutorial you will have:
 - A completed discovery scan with its resources listed
 - The AI grouping suggestions for those resources
 
+![Discover VPC resources with the DR Orchestrator: An account is connected; A discovery scan runs; The scan lists the account's resources; The AI suggests groups for the resources.](images/02-connect-account-and-discover.drawio.svg)
+
+[Download the diagram](images/02-connect-account-and-discover.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. An account is connected.
+2. A discovery scan runs.
+3. The scan lists the account's resources.
+4. The AI suggests groups for the resources.
+
 ## Before you begin
 
 - [Set up and run the DR Orchestrator on your own computer](01-setup-and-first-run.md) and [part 2](01-setup-and-first-run-part-2.md) completed (backend running, seed data loaded)

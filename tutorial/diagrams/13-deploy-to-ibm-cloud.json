@@ -1,0 +1,114 @@
+{
+ "title": "Deploy the DR Orchestrator to IBM Cloud",
+ "frames": [
+  {
+   "id": "pc",
+   "type": "enterprise",
+   "label": "Your computer",
+   "x": 40,
+   "y": 170,
+   "w": 320,
+   "h": 300
+  },
+  {
+   "id": "cloud",
+   "type": "public",
+   "label": "IBM Cloud",
+   "x": 420,
+   "y": 170,
+   "w": 840,
+   "h": 300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "img",
+   "icon": "Image",
+   "label": "Docker images",
+   "x": 110,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "icr",
+   "icon": "ObjectStorage",
+   "label": "IBM Container Registry",
+   "x": 500,
+   "y": 250,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "tf",
+   "icon": "Schematics",
+   "label": "Terraform",
+   "x": 110,
+   "y": 380,
+   "new": true,
+   "callout": 3
+  },
+  {
+   "id": "ce",
+   "icon": "Microservices",
+   "label": "Code Engine apps\nbackend and frontend",
+   "x": 730,
+   "y": 250,
+   "new": true,
+   "callout": 4
+  },
+  {
+   "id": "pg",
+   "icon": "DataServices",
+   "label": "PostgreSQL\nmanaged database",
+   "x": 960,
+   "y": 250,
+   "new": true,
+   "callout": 5
+  }
+ ],
+ "edges": [
+  {
+   "from": "img",
+   "to": "icr",
+   "label": "push",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "icr",
+   "to": "ce"
+  },
+  {
+   "from": "ce",
+   "to": "pg"
+  },
+  {
+   "from": "tf",
+   "to": "ce",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     640,
+     404
+    ],
+    [
+     640,
+     274
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  The Docker images are built",
+  "2  The images are pushed to IBM Container Registry",
+  "3  Terraform runs from your computer",
+  "4  Terraform deploys the Code Engine applications",
+  "5  PostgreSQL is provisioned and migrations run"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

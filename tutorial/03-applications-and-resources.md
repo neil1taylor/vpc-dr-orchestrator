@@ -8,6 +8,14 @@ By the end of this tutorial you will have:
 - Resources assigned to that application
 - A confidence score and readiness breakdown for it
 
+![Group VPC resources into DR applications: An application is created with a protection tier; Resources are assigned to it; The confidence score and readiness are read.](images/03-applications-and-resources.drawio.svg)
+
+[Download the diagram](images/03-applications-and-resources.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. An application is created with a protection tier.
+2. Resources are assigned to it.
+3. The confidence score and readiness are read.
+
 ## Before you begin
 
 - [Connect an IBM Cloud account and discover VPC resources](02-connect-account-and-discover.md) completed (discovery scan run)

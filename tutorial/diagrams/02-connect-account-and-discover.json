@@ -1,0 +1,99 @@
+{
+ "title": "Discover VPC resources with the DR Orchestrator",
+ "frames": [
+  {
+   "id": "cloud",
+   "type": "public",
+   "label": "IBM Cloud account (mock data in mock mode)",
+   "x": 760,
+   "y": 170,
+   "w": 500,
+   "h": 300
+  },
+  {
+   "id": "pc",
+   "type": "enterprise",
+   "label": "DR Orchestrator",
+   "x": 40,
+   "y": 170,
+   "w": 680,
+   "h": 300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "acct",
+   "icon": "IdentityAccessManagement",
+   "label": "Connected account",
+   "x": 90,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "scan",
+   "icon": "Analytics",
+   "label": "Discovery scan",
+   "x": 305,
+   "y": 250,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "res",
+   "icon": "VirtualServer",
+   "label": "Resources\nVSIs, volumes, networking",
+   "x": 830,
+   "y": 250,
+   "new": true,
+   "callout": 3
+  },
+  {
+   "id": "grp",
+   "icon": "Group",
+   "label": "AI grouping\nsuggestions",
+   "x": 520,
+   "y": 380,
+   "new": true,
+   "callout": 4
+  }
+ ],
+ "edges": [
+  {
+   "from": "acct",
+   "to": "scan",
+   "label": "start scan"
+  },
+  {
+   "from": "scan",
+   "to": "res",
+   "label": "reads"
+  },
+  {
+   "from": "scan",
+   "to": "grp",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     415,
+     274
+    ],
+    [
+     415,
+     404
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  An account is connected",
+  "2  A discovery scan runs",
+  "3  The scan lists the account's resources",
+  "4  The AI suggests groups for the resources"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

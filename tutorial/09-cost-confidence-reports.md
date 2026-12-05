@@ -8,6 +8,14 @@ By the end of this tutorial you will have:
 - The dashboard and summary views
 - Executive and compliance reports generated
 
+![Read DR costs, dashboards and reports: Costs are estimated per application; The dashboard and summaries are read; Reports are generated.](images/09-cost-confidence-reports.drawio.svg)
+
+[Download the diagram](images/09-cost-confidence-reports.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. Costs are estimated per application.
+2. The dashboard and summaries are read.
+3. Reports are generated.
+
 ## Before you begin
 
 - [Create DR applications and assign VPC resources to them](03-applications-and-resources.md) completed (applications with resources)

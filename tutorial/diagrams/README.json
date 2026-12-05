@@ -1,0 +1,107 @@
+{
+ "title": "Follow the 13 DR Orchestrator tutorials in order",
+ "frames": [
+  {
+   "id": "pc",
+   "type": "enterprise",
+   "label": "Your computer (mock mode)",
+   "x": 40,
+   "y": 170,
+   "w": 1160,
+   "h": 300
+  },
+  {
+   "id": "cloud",
+   "type": "public",
+   "label": "IBM Cloud (optional)",
+   "x": 40,
+   "y": 520,
+   "w": 1160,
+   "h": 200
+  }
+ ],
+ "nodes": [
+  {
+   "id": "s",
+   "icon": "Code",
+   "label": "Tutorial 01\nSet up and verify",
+   "x": 90,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "d",
+   "icon": "Analytics",
+   "label": "Tutorials 02 to 04\nDiscover, group,\nreplicate",
+   "x": 330,
+   "y": 250,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "r",
+   "icon": "VirtualServer",
+   "label": "Tutorials 05 to 08\nFail over, fail back,\nclone, test",
+   "x": 570,
+   "y": 250,
+   "new": true,
+   "callout": 3
+  },
+  {
+   "id": "m",
+   "icon": "Monitoring",
+   "label": "Tutorials 09 to 12\nReports, advanced\nprotection, alerts",
+   "x": 810,
+   "y": 250,
+   "new": true,
+   "callout": 4
+  },
+  {
+   "id": "dep",
+   "icon": "Microservices",
+   "label": "Tutorial 13\nDeploy to IBM Cloud",
+   "x": 1060,
+   "y": 600,
+   "new": true,
+   "callout": 5
+  }
+ ],
+ "edges": [
+  {
+   "from": "s",
+   "to": "d"
+  },
+  {
+   "from": "d",
+   "to": "r"
+  },
+  {
+   "from": "r",
+   "to": "m"
+  },
+  {
+   "from": "m",
+   "to": "dep",
+   "exit": "right",
+   "entry": "top",
+   "waypoints": [
+    [
+     1084,
+     274
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  Set up the app and verify it",
+  "2  Discover, group and replicate",
+  "3  Recover and test",
+  "4  Report and manage",
+  "5  Deploy to IBM Cloud"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 960
+}

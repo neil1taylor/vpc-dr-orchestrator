@@ -1,0 +1,114 @@
+{
+ "title": "Clone VPC topology to another region",
+ "frames": [
+  {
+   "id": "src",
+   "type": "public",
+   "label": "Source region",
+   "x": 40,
+   "y": 170,
+   "w": 420,
+   "h": 300,
+   "color": "#8D8D8D",
+   "muted": true
+  },
+  {
+   "id": "tgt",
+   "type": "public",
+   "label": "Target region",
+   "x": 760,
+   "y": 170,
+   "w": 500,
+   "h": 300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "net",
+   "icon": "Router",
+   "label": "Source networking\nsubnets, security groups",
+   "x": 90,
+   "y": 250,
+   "muted": true
+  },
+  {
+   "id": "gen",
+   "icon": "Schematics",
+   "label": "Generated Terraform",
+   "x": 300,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "exe",
+   "icon": "Code",
+   "label": "Terraform execution\nstatus and output",
+   "x": 300,
+   "y": 380,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "clone",
+   "icon": "Router",
+   "label": "Cloned networking",
+   "x": 900,
+   "y": 250,
+   "new": true,
+   "callout": 3
+  },
+  {
+   "id": "des",
+   "icon": "Code",
+   "label": "Destroy request",
+   "x": 1090,
+   "y": 250,
+   "new": true,
+   "callout": 4
+  }
+ ],
+ "edges": [
+  {
+   "from": "net",
+   "to": "gen",
+   "label": "clone-topology"
+  },
+  {
+   "from": "gen",
+   "to": "exe",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     400,
+     274
+    ],
+    [
+     400,
+     404
+    ]
+   ]
+  },
+  {
+   "from": "gen",
+   "to": "clone"
+  },
+  {
+   "from": "des",
+   "to": "clone",
+   "exit": "left",
+   "entry": "right"
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  Source networking is read and Terraform is generated",
+  "2  Terraform executions are listed and viewed",
+  "3  The cloned networking appears in the target region",
+  "4  The cloned resources are destroyed"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

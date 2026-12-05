@@ -7,6 +7,14 @@ By the end of this tutorial you will have:
 - A failback started and confirmed
 - The application running again in its source region
 
+![Return an application to its source region: The failback is started; The confirmation gate is confirmed; The application runs in its source region again.](images/06-recovery-failback.drawio.svg)
+
+[Download the diagram](images/06-recovery-failback.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. The failback is started.
+2. The confirmation gate is confirmed.
+3. The application runs in its source region again.
+
 ## Before you begin
 
 - [Fail over an application with the DR Orchestrator](05-recovery-failover.md) completed (failover completed successfully)

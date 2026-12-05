@@ -1,0 +1,86 @@
+{
+ "title": "Configure and tear down the cloud deployment",
+ "frames": [
+  {
+   "id": "cloud",
+   "type": "public",
+   "label": "IBM Cloud",
+   "x": 40,
+   "y": 170,
+   "w": 1100,
+   "h": 300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "env",
+   "icon": "Code",
+   "label": "Production environment\nvariables",
+   "x": 90,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "ce",
+   "icon": "Microservices",
+   "label": "Code Engine apps",
+   "x": 305,
+   "y": 250,
+   "muted": true
+  },
+  {
+   "id": "fe",
+   "icon": "Browser",
+   "label": "Frontend",
+   "x": 520,
+   "y": 250,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "mon",
+   "icon": "Monitoring",
+   "label": "Monitoring and\nupdates",
+   "x": 520,
+   "y": 380,
+   "new": true,
+   "callout": 3
+  }
+ ],
+ "edges": [
+  {
+   "from": "env",
+   "to": "ce"
+  },
+  {
+   "from": "ce",
+   "to": "fe"
+  },
+  {
+   "from": "ce",
+   "to": "mon",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     415,
+     274
+    ],
+    [
+     415,
+     404
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  Production variables are set",
+  "2  The frontend is reachable",
+  "3  The deployment is monitored, updated, then torn down"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

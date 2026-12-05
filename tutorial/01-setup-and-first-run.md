@@ -6,6 +6,15 @@ By the end of part 1 you will have:
 
 - The DR Orchestrator backend running on your computer with seed data loaded
 
+![Set up the DR Orchestrator on your computer: The repository is cloned and .env is configured; PostgreSQL runs and holds the vpc_dr database; The backend starts in mock mode on port 8080; The seed data is loaded into the database.](images/01-setup-and-first-run.drawio.svg)
+
+[Download the diagram](images/01-setup-and-first-run.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. The repository is cloned and .env is configured.
+2. PostgreSQL runs and holds the vpc_dr database.
+3. The backend starts in mock mode on port 8080.
+4. The seed data is loaded into the database.
+
 ## Before you begin
 
 - Python 3.12+, Node.js 20+, Docker or Podman, curl, jq, make (see [README](README.md))

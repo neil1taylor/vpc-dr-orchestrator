@@ -1,0 +1,85 @@
+{
+ "title": "Verify the DR Orchestrator API on your computer",
+ "frames": [
+  {
+   "id": "pc",
+   "type": "enterprise",
+   "label": "Your computer",
+   "x": 40,
+   "y": 170,
+   "w": 980,
+   "h": 300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "curl",
+   "icon": "Browser",
+   "label": "curl and jq",
+   "x": 90,
+   "y": 250,
+   "muted": true
+  },
+  {
+   "id": "be",
+   "icon": "Microservices",
+   "label": "Backend\nport 8080",
+   "x": 305,
+   "y": 250,
+   "muted": true
+  },
+  {
+   "id": "health",
+   "icon": "MonitoringLogging",
+   "label": "/api/v1/health and\n/api/v1/readiness",
+   "x": 520,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "seed",
+   "icon": "BlockVolume",
+   "label": "Seed data\n/api/v1/applications",
+   "x": 520,
+   "y": 380,
+   "new": true,
+   "callout": 2
+  }
+ ],
+ "edges": [
+  {
+   "from": "curl",
+   "to": "be",
+   "label": "request"
+  },
+  {
+   "from": "be",
+   "to": "health"
+  },
+  {
+   "from": "be",
+   "to": "seed",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     415,
+     274
+    ],
+    [
+     415,
+     404
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  The health and readiness checks respond",
+  "2  The seed data lists through the API"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

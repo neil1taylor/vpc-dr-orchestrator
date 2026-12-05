@@ -1,0 +1,107 @@
+{
+ "title": "Copy snapshots across regions for DR",
+ "frames": [
+  {
+   "id": "src",
+   "type": "public",
+   "label": "Source region",
+   "x": 40,
+   "y": 170,
+   "w": 520,
+   "h": 300
+  },
+  {
+   "id": "tgt",
+   "type": "public",
+   "label": "Target region",
+   "x": 760,
+   "y": 170,
+   "w": 500,
+   "h": 300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "vsi",
+   "icon": "BlockVolume",
+   "label": "Application volumes",
+   "x": 90,
+   "y": 250,
+   "muted": true
+  },
+  {
+   "id": "sched",
+   "icon": "Code",
+   "label": "Replication schedule",
+   "x": 90,
+   "y": 380,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "snap",
+   "icon": "Snapshot",
+   "label": "Snapshots",
+   "x": 300,
+   "y": 380,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "copy",
+   "icon": "Snapshot",
+   "label": "Copied snapshots",
+   "x": 900,
+   "y": 380,
+   "new": true,
+   "callout": 3
+  },
+  {
+   "id": "rpo",
+   "icon": "Monitoring",
+   "label": "RPO compliance check",
+   "x": 1090,
+   "y": 380,
+   "new": true,
+   "callout": 4
+  }
+ ],
+ "edges": [
+  {
+   "from": "sched",
+   "to": "snap"
+  },
+  {
+   "from": "vsi",
+   "to": "snap",
+   "label": "snapshot",
+   "exit": "right",
+   "entry": "top",
+   "waypoints": [
+    [
+     324,
+     274
+    ]
+   ]
+  },
+  {
+   "from": "snap",
+   "to": "copy",
+   "label": "cross-region copy"
+  },
+  {
+   "from": "copy",
+   "to": "rpo"
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  A replication schedule is created",
+  "2  Snapshots are taken",
+  "3  Snapshots are copied to the target region",
+  "4  The RPO is checked against the target"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

@@ -8,6 +8,14 @@ By the end of this tutorial you will have:
 - Drift status and history for an application
 - Alerts acknowledged and resolved
 
+![Generate runbooks and manage drift and alerts: A runbook is generated and optimized; Drift is checked; Alerts are acknowledged and resolved.](images/11-runbooks-drift-alerts.drawio.svg)
+
+[Download the diagram](images/11-runbooks-drift-alerts.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. A runbook is generated and optimized.
+2. Drift is checked.
+3. Alerts are acknowledged and resolved.
+
 ## Before you begin
 
 - [Create DR applications and assign VPC resources to them](03-applications-and-resources.md) completed (applications exist)
