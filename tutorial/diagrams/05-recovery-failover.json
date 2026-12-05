@@ -1,0 +1,107 @@
+{
+ "title": "Failover from us-south to us-east",
+ "frames": [
+  {
+   "id": "src",
+   "type": "public",
+   "label": "Region us-south (source)",
+   "x": 40,
+   "y": 150,
+   "w": 420,
+   "h": 330,
+   "color": "#8D8D8D",
+   "muted": true
+  },
+  {
+   "id": "tgt",
+   "type": "public",
+   "label": "Region us-east (target)",
+   "x": 760,
+   "y": 150,
+   "w": 480,
+   "h": 330
+  }
+ ],
+ "nodes": [
+  {
+   "id": "vsi",
+   "icon": "VirtualServer",
+   "label": "Application VSIs\nE-Commerce Platform",
+   "x": 120,
+   "y": 230,
+   "muted": true
+  },
+  {
+   "id": "snap",
+   "icon": "Snapshot",
+   "label": "Snapshots",
+   "x": 320,
+   "y": 230,
+   "muted": true
+  },
+  {
+   "id": "orch",
+   "icon": "Code",
+   "label": "DR Orchestrator\nPOST /api/v1/recovery",
+   "x": 120,
+   "y": 380,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "restored",
+   "icon": "BlockVolume",
+   "label": "Restored volumes",
+   "x": 840,
+   "y": 230,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "rvsi",
+   "icon": "VirtualServer",
+   "label": "Provisioned VSIs",
+   "x": 1040,
+   "y": 230,
+   "new": true,
+   "callout": 3
+  },
+  {
+   "id": "dns",
+   "icon": "DNS",
+   "label": "DNS cutover",
+   "x": 940,
+   "y": 380,
+   "new": true,
+   "callout": 4
+  }
+ ],
+ "edges": [
+  {
+   "from": "snap",
+   "to": "restored",
+   "label": "copied snapshots"
+  },
+  {
+   "from": "orch",
+   "to": "tgt",
+   "exit": "right",
+   "entry": "left",
+   "label": "request"
+  },
+  {
+   "from": "restored",
+   "to": "rvsi"
+  }
+ ],
+ "legend": [
+  "Bold: created or run in this tutorial",
+  "1  The failover request starts a recovery event",
+  "2  Volumes are restored from snapshots in us-east",
+  "3  VSIs are provisioned in us-east",
+  "4  DNS is cut over once you confirm the gate"
+ ],
+ "legend_width": 560,
+ "width": 1280,
+ "height": 960
+}
