@@ -10,7 +10,7 @@ By the end of this tutorial you will have:
 
 ## Before you begin
 
-- [Set up and run the DR Orchestrator on your own computer](01-setup-and-first-run.md) completed (backend running, seed data loaded)
+- [Set up and run the DR Orchestrator on your own computer](01-setup-and-first-run.md) and [part 2](01-setup-and-first-run-part-2.md) completed (backend running, seed data loaded)
 - Shell variables: `BASE_URL`, `ACCOUNT_ID`
 
 ## Terms used in this tutorial
@@ -285,7 +285,7 @@ ibmcloud is instances --output json | jq '.[] | {name, status, vpc: .vpc.name}'
 Ensure `USE_MOCK_PROVIDER=true` (the default) is set in `.env`. With mock mode on, every scan returns deterministic data.
 
 **Account not found:**
-Re-run `export ACCOUNT_ID=...` from Tutorial 01 step 13. Account IDs are UUIDs, not the IBM Cloud account string.
+Re-run `export ACCOUNT_ID=...` from Tutorial 01 part 2, step 6. Account IDs are UUIDs, not the IBM Cloud account string.
 
 **AI grouping returns empty:**
 This requires discovered resources in the database. Run a scan first (step 3).

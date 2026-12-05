@@ -4,7 +4,7 @@ A hands-on, terminal-first walkthrough of every feature in the DR Orchestrator p
 
 ## What You Will Build
 
-Over 13 tutorials you will set up a local development environment, discover VPC resources, define disaster-recovery applications across four protection tiers, configure replication schedules, execute failover and failback workflows, generate Terraform for topology cloning, run sandbox DR tests, produce executive and compliance reports, manage integrations and multi-tenant MSP hierarchies, and finally deploy the full stack to IBM Cloud.
+Over 13 tutorials (tutorials 01 and 13 each have two parts) you will set up a local development environment, discover VPC resources, define disaster-recovery applications across four protection tiers, configure replication schedules, execute failover and failback workflows, generate Terraform for topology cloning, run sandbox DR tests, produce executive and compliance reports, manage integrations and multi-tenant MSP hierarchies, and finally deploy the full stack to IBM Cloud.
 
 ## Prerequisites
 
@@ -41,7 +41,8 @@ Sections marked with the heading **Real IBM Cloud** show how to run the same ope
 
 | # | File | Summary |
 |---|------|---------|
-| 01 | [Setup and First Run](01-setup-and-first-run.md) | Clone, install, start services, verify health check |
+| 01 | [Setup and First Run, part 1](01-setup-and-first-run.md) | Clone, install, migrate, seed, start the backend |
+| 01 | [Setup and First Run, part 2](01-setup-and-first-run-part-2.md) | Start the frontend, verify health, readiness and seed data |
 | 02 | [Connect Account and Discover](02-connect-account-and-discover.md) | Connect IBM Cloud account, run VPC discovery scan, AI grouping |
 | 03 | [Applications and Resources](03-applications-and-resources.md) | Create DR applications, assign resources, check confidence |
 | 04 | [Replication and Snapshots](04-replication-and-snapshots.md) | Schedule snapshots, on-demand capture, cross-region copy |
@@ -53,7 +54,8 @@ Sections marked with the heading **Real IBM Cloud** show how to run the same ope
 | 10 | [Advanced Protection](10-advanced-protection.md) | Standby infrastructure, continuous replication, DR agents |
 | 11 | [Runbooks, Drift, and Alerts](11-runbooks-drift-alerts.md) | AI runbooks, drift detection, alert management, anomalies |
 | 12 | [Integrations, MSP, and Settings](12-integrations-msp-settings.md) | Slack/PagerDuty webhooks, multi-tenancy, API keys, email |
-| 13 | [Deploy to IBM Cloud](13-deploy-to-ibm-cloud.md) | Terraform deployment, production config, teardown |
+| 13 | [Deploy to IBM Cloud, part 1](13-deploy-to-ibm-cloud.md) | Build and push images, Terraform deployment, migrations |
+| 13 | [Deploy to IBM Cloud, part 2](13-deploy-to-ibm-cloud-part-2.md) | Production config, endpoints, update, teardown |
 
 ## Conventions
 
