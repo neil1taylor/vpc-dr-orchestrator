@@ -8,6 +8,15 @@ By the end of this tutorial you will have:
 - The confirmation gate confirmed
 - The recovery timeline and event list reviewed
 
+![A failover from us-south to us-east: the DR Orchestrator receives the request, snapshots are copied to us-east, volumes are restored, VSIs are provisioned, and DNS is cut over.](images/failover.drawio.svg)
+
+[Download the diagram](images/failover.drawio.svg) to open and edit it in draw.io. Grey labels are resources that already exist in us-south; bold labels are what this tutorial runs.
+
+1. The failover request starts a recovery event.
+2. Volumes are restored from snapshots in us-east.
+3. VSIs are provisioned in us-east.
+4. DNS is cut over after you confirm the gate.
+
 ## Before you begin
 
 - [Schedule replication and copy snapshots across regions](04-replication-and-snapshots.md) completed (replication schedule active, snapshots taken)
