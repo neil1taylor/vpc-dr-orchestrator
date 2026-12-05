@@ -2,6 +2,8 @@
 
 A hands-on, terminal-first walkthrough of every feature in the DR Orchestrator platform. No browser required — just `curl`, `jq`, and your terminal.
 
+The app itself is in the [vpc-dr-orchestrator repository](https://github.com/neil1taylor/vpc-dr-orchestrator). Its [README](https://github.com/neil1taylor/vpc-dr-orchestrator#readme) says how to get and run the app.
+
 ## What You Will Build
 
 Over 13 tutorials (tutorials 01 and 13 each have two parts) you will set up a local development environment, discover VPC resources, define disaster-recovery applications across four protection tiers, configure replication schedules, execute failover and failback workflows, generate Terraform for topology cloning, run sandbox DR tests, produce executive and compliance reports, manage integrations and multi-tenant MSP hierarchies, and finally deploy the full stack to IBM Cloud.

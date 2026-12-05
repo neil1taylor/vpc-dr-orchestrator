@@ -18,7 +18,7 @@ By the end of part 1 you will have:
 ## Step 1: Clone the Repository
 
 ```bash
-git clone <repo-url> vpc_dr
+git clone https://github.com/neil1taylor/vpc-dr-orchestrator.git vpc_dr
 cd vpc_dr
 ```
 
