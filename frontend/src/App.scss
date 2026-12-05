@@ -1,8 +1,20 @@
 @use "@carbon/react";
 
+// Prevent the body from showing through as a white block
+// below short page content. The g100 theme sets CSS variables
+// on a child div, so body itself needs an explicit dark background.
+body {
+  background-color: #161616; // g100 --cds-background
+}
+
+// Ensure the Content area covers the full viewport height
+.cds--content {
+  background-color: var(--cds-background);
+  min-height: 100vh;
+}
+
 .app-content {
   padding: 1rem 2rem;
   max-width: 1584px;
   margin: 0 auto;
-  background-color: var(--cds-background);
 }
