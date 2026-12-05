@@ -1,11 +1,23 @@
-# Tutorial 08 — DR Testing
+# Run sandbox DR tests and schedule recurring tests
 
-Run sandbox DR tests, create recurring test schedules, and review test history.
+Run a sandbox DR test for an application in the DR Orchestrator, follow its progress, read the results, and create a recurring test schedule.
 
-## Prerequisites
+By the end of this tutorial you will have:
 
-- [Tutorial 03](03-applications-and-resources.md) completed (application with assigned resources)
+- A sandbox test run and its results
+- A recurring test schedule
+- The test history listed
+
+## Before you begin
+
+- [Create DR applications and assign VPC resources to them](03-applications-and-resources.md) completed (application with assigned resources)
 - Shell variables: `BASE_URL`, `APP_ID`
+
+## Terms used in this tutorial
+
+- **Sandbox test**: A recovery run in an isolated, temporary environment that does not affect production.
+- **RTO**: Recovery time objective: how long recovery may take.
+- **RPO**: Recovery point objective: how much data, measured in time, you can afford to lose.
 
 ## Variable Recap
 
@@ -26,7 +38,7 @@ DR plans that are never tested are unreliable. Sandbox testing validates your re
 
 This gives you real data on whether your DR configuration meets its targets.
 
-## 1. Run a Sandbox Test
+## Step 1: Run a Sandbox Test
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/tests/$APP_ID/run | jq
@@ -60,7 +72,7 @@ export TEST_ID=$(curl -s -X POST $BASE_URL/api/v1/tests/$APP_ID/run | jq -r '.id
 echo "TEST_ID=$TEST_ID"
 ```
 
-## 2. Monitor Test Progress
+## Step 2: Monitor Test Progress
 
 ```bash
 curl -s $BASE_URL/api/v1/tests/$APP_ID/tests/$TEST_ID | jq '{status, rto_actual_seconds, rpo_actual_seconds, sandbox_vpc_id}'
@@ -97,7 +109,7 @@ Compare against the tier targets:
 - **Critical tier** targets: RTO 15-30 min (900-1800s), RPO 15-60 min (900-3600s)
 - An RTO of 1200s (20 min) is within the critical tier target
 
-## 3. View Test Results
+## Step 3: View Test Results
 
 ```bash
 curl -s $BASE_URL/api/v1/tests/$APP_ID/tests/$TEST_ID | jq '.results_json | fromjson'
@@ -105,7 +117,7 @@ curl -s $BASE_URL/api/v1/tests/$APP_ID/tests/$TEST_ID | jq '.results_json | from
 
 The `results_json` field contains detailed per-resource test outcomes.
 
-## 4. View Test History
+## Step 4: View Test History
 
 ```bash
 curl -s $BASE_URL/api/v1/tests/$APP_ID/history | jq '.[] | {id, status, rto_actual_seconds, rpo_actual_seconds, started_at}'
@@ -125,11 +137,11 @@ Expected response:
 ]
 ```
 
-## 5. Create a Recurring Test Schedule
+## Step 5: Create a Recurring Test Schedule
 
 Automate DR testing on a regular cadence:
 
-**Weekly schedule:**
+The weekly schedule:
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/tests/$APP_ID/schedules \
@@ -156,7 +168,7 @@ Expected response:
 }
 ```
 
-**Monthly schedule:**
+The monthly schedule:
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/tests/$APP_ID/schedules \
@@ -167,7 +179,7 @@ curl -s -X POST $BASE_URL/api/v1/tests/$APP_ID/schedules \
   }' | jq
 ```
 
-**Quarterly schedule:**
+The quarterly schedule:
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/tests/$APP_ID/schedules \
@@ -178,7 +190,7 @@ curl -s -X POST $BASE_URL/api/v1/tests/$APP_ID/schedules \
   }' | jq
 ```
 
-## 6. List Test Schedules
+## Step 6: List Test Schedules
 
 ```bash
 curl -s $BASE_URL/api/v1/tests/$APP_ID/schedules | jq '.[] | {id, schedule_type, next_run_at, enabled}'
@@ -203,7 +215,7 @@ Expected response:
 ]
 ```
 
-## 7. Cancel a Running Test
+## Step 7: Cancel a Running Test
 
 If you need to abort a test:
 
@@ -222,7 +234,7 @@ Expected response:
 
 Cancelled tests show `status: "failed"` and no RTO/RPO measurements.
 
-## 8. View Recovery Test History
+## Step 8: View Recovery Test History
 
 See tests that ran as part of recovery events:
 

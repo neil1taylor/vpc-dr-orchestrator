@@ -1,19 +1,29 @@
-# Tutorial 01 — Setup and First Run
+# Set up and run the DR Orchestrator on your own computer
 
-Set up the local development environment, start all services, verify the health check, and load seed data.
+Clone the DR Orchestrator, start its database and backend with mock data, and confirm with the health check that the API answers on your own computer.
 
-## Prerequisites
+By the end of this tutorial you will have:
+
+- The DR Orchestrator backend running on your computer with seed data loaded
+- A health check that returns a healthy status
+
+## Before you begin
 
 - Python 3.12+, Node.js 20+, Docker or Podman, curl, jq, make (see [README](README.md))
 
-## 1. Clone the Repository
+## Terms used in this tutorial
+
+- **Mock mode**: The backend returns built-in sample VPC data instead of calling IBM Cloud, so no account is needed.
+- **Seed data**: Sample applications and resources the backend loads into its database so the later pages have something to work on.
+
+## Step 1: Clone the Repository
 
 ```bash
 git clone <repo-url> vpc_dr
 cd vpc_dr
 ```
 
-## 2. Configure Environment Variables
+## Step 2: Configure Environment Variables
 
 ```bash
 cp .env.example .env
@@ -47,7 +57,7 @@ COS_API_KEY=
 
 For mock mode (the default), you do not need to change anything.
 
-## 3. Start PostgreSQL
+## Step 3: Start PostgreSQL
 
 ```bash
 make dev-db
@@ -64,7 +74,7 @@ Verify the database is running:
 podman-compose ps
 ```
 
-## 4. Install Backend Dependencies
+## Step 4: Install Backend Dependencies
 
 ```bash
 cd backend
@@ -74,7 +84,7 @@ cd ..
 
 This installs FastAPI, SQLAlchemy, Alembic, pytest, ruff, and all other dependencies from `backend/pyproject.toml`.
 
-## 5. Run Database Migrations
+## Step 5: Run Database Migrations
 
 ```bash
 make migrate
@@ -82,7 +92,7 @@ make migrate
 
 This runs `alembic upgrade head` to create all tables.
 
-## 6. Load Seed Data
+## Step 6: Load Seed Data
 
 ```bash
 make seed
@@ -97,7 +107,7 @@ This runs `backend/scripts/seed.py`, which creates:
 | Internal Wiki | Tier: essential, us-south → eu-gb, confidence: 45% |
 | Payment Gateway | Tier: always_on, us-south → us-east, confidence: 92% |
 
-## 7. Start the Backend
+## Step 7: Start the Backend
 
 ```bash
 make dev-backend
@@ -105,7 +115,7 @@ make dev-backend
 
 This runs `uvicorn app.main:app --reload --host 0.0.0.0 --port 8080`.
 
-## 8. Start the Frontend (Optional)
+## Step 8: Start the Frontend (Optional)
 
 In a separate terminal:
 
@@ -115,7 +125,7 @@ make dev-frontend
 
 This starts the Vite dev server on port 5173. The frontend is not required for the CLI tutorial, but you can open `http://localhost:5173` to see the UI.
 
-## 9. Alternative: Start Everything at Once
+## Step 9: Alternative: Start Everything at Once
 
 Instead of steps 3-8, you can run:
 
@@ -130,7 +140,7 @@ make migrate
 make seed
 ```
 
-## 10. Set the Base URL
+## Step 10: Set the Base URL
 
 All tutorials use this variable:
 
@@ -138,7 +148,7 @@ All tutorials use this variable:
 export BASE_URL=http://localhost:8080
 ```
 
-## 11. Verify Health Check
+## Step 11: Verify Health Check
 
 ```bash
 curl -s $BASE_URL/api/v1/health | jq
@@ -154,7 +164,7 @@ Expected response:
 }
 ```
 
-## 12. Verify Readiness
+## Step 12: Verify Readiness
 
 ```bash
 curl -s $BASE_URL/api/v1/readiness | jq
@@ -172,7 +182,7 @@ Expected response:
 
 The `"provider": "mock"` confirms the mock provider is active.
 
-## 13. Verify Seed Data
+## Step 13: Verify Seed Data
 
 List connected accounts:
 

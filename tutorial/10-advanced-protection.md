@@ -1,11 +1,23 @@
-# Tutorial 10 — Advanced Protection
+# Configure standby and continuous replication for DR tiers
 
-Manage standby infrastructure, configure continuous replication, and deploy DR agents for Critical and Always On tiers.
+Provision standby infrastructure, set up continuous replication, and register DR agents for the Critical and Always On tiers in the DR Orchestrator.
 
-## Prerequisites
+By the end of this tutorial you will have:
 
-- [Tutorial 03](03-applications-and-resources.md) completed (applications exist)
+- Standby infrastructure provisioned, synced and checked
+- Continuous replication set up and started
+- DR agents registered
+
+## Before you begin
+
+- [Create DR applications and assign VPC resources to them](03-applications-and-resources.md) completed (applications exist)
 - Shell variables: `BASE_URL`, `ACCOUNT_ID`, `APP_ID`
+
+## Terms used in this tutorial
+
+- **Standby infrastructure**: Resources in the target region that are pre-built, stopped or running, depending on the tier.
+- **Continuous replication**: Ongoing copying of data to the target region instead of copying at intervals.
+- **DR agent**: A VSI that the Critical and Always On tiers require.
 
 ## Variable Recap
 
@@ -30,7 +42,7 @@ export APP_ID=$(curl -s $BASE_URL/api/v1/applications | jq -r '.items[] | select
 
 Standby infrastructure is pre-provisioned compute and storage in the target region, ready for rapid failover. For **Critical** tier, instances are stopped (pay only for storage). For **Always On**, instances are running.
 
-### 1. Provision Standby
+### Step 1: Provision Standby
 
 Ensure the application is at the critical tier:
 
@@ -61,7 +73,7 @@ Expected response:
 }
 ```
 
-### 2. Check Standby Status
+### Step 2: Check Standby Status
 
 ```bash
 curl -s $BASE_URL/api/v1/applications/$APP_ID/standby | jq
@@ -84,7 +96,7 @@ Expected response:
 
 For critical tier, standby VSIs are in `stopped` state.
 
-### 3. Sync Standby
+### Step 3: Sync Standby
 
 Synchronize data to standby volumes from the latest snapshots:
 
@@ -102,7 +114,7 @@ Expected response:
 }
 ```
 
-### 4. Activate Standby
+### Step 4: Activate Standby
 
 Start the standby instances (transitions from stopped to running):
 
@@ -119,7 +131,7 @@ Expected response:
 }
 ```
 
-### 5. Decommission Standby
+### Step 5: Decommission Standby
 
 Remove all standby resources:
 
@@ -142,7 +154,7 @@ Expected response:
 
 Continuous replication provides near-zero RPO by streaming changes in real-time, rather than relying on periodic snapshots. This is required for the **Always On** tier.
 
-### 6. Set Up Continuous Replication
+### Step 6: Set Up Continuous Replication
 
 First, upgrade the application to always_on tier:
 
@@ -199,7 +211,7 @@ echo "REPL_ID=$REPL_ID"
 
 Replication types: `db_streaming`, `file_sync`, `block_mirror`.
 
-### 7. Start Replication
+### Step 7: Start Replication
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/applications/$PAYMENT_APP_ID/continuous-replication/$REPL_ID/start | jq '{status, lag_seconds}'
@@ -214,7 +226,7 @@ Expected response:
 }
 ```
 
-### 8. Check Replication Lag
+### Step 8: Check Replication Lag
 
 ```bash
 curl -s $BASE_URL/api/v1/applications/$PAYMENT_APP_ID/continuous-replication/$REPL_ID/lag | jq
@@ -235,13 +247,13 @@ Expected response:
 
 A `lag_seconds` close to 0 means near-zero RPO.
 
-### 9. List All Continuous Replications
+### Step 9: List All Continuous Replications
 
 ```bash
 curl -s $BASE_URL/api/v1/applications/$PAYMENT_APP_ID/continuous-replication | jq '.items[] | {replication_type, status, lag_seconds}'
 ```
 
-### 10. Stop Replication
+### Step 10: Stop Replication
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/applications/$PAYMENT_APP_ID/continuous-replication/$REPL_ID/stop | jq '{status}'
@@ -261,7 +273,7 @@ Expected response:
 
 DR Agents are lightweight VSIs (2 vCPU, 4 GB RAM) deployed in source and target VPCs. They handle advanced operations like continuous replication monitoring, application-level health checks, and coordinated failover commands. Required for Critical and Always On tiers.
 
-### 11. Register an Agent
+### Step 11: Register an Agent
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/agents/register \
@@ -302,13 +314,13 @@ export AGENT_ID=$(curl -s -X POST $BASE_URL/api/v1/agents/register \
 echo "AGENT_ID=$AGENT_ID"
 ```
 
-### 12. List Agents
+### Step 12: List Agents
 
 ```bash
 curl -s "$BASE_URL/api/v1/agents?account_id=$ACCOUNT_ID" | jq '.[] | {id, vsi_id, region, status}'
 ```
 
-### 13. Send Heartbeat
+### Step 13: Send Heartbeat
 
 Agents send periodic heartbeats to confirm they are alive:
 
@@ -325,7 +337,7 @@ Expected response:
 }
 ```
 
-### 14. Dispatch a Command
+### Step 14: Dispatch a Command
 
 Send a command to an agent:
 
@@ -349,7 +361,7 @@ Expected response:
 }
 ```
 
-### 15. Decommission an Agent
+### Step 15: Decommission an Agent
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/agents/$AGENT_ID/decommission | jq '{status}'

@@ -1,11 +1,22 @@
-# Tutorial 02 — Connect Account and Discover
+# Connect an IBM Cloud account and discover VPC resources
 
-Connect an IBM Cloud account, run a VPC discovery scan, review discovered resources, and use AI-suggested groupings.
+Connect an IBM Cloud account to the DR Orchestrator, run a discovery scan of its VPC resources, review what it finds, and use the suggested groupings.
 
-## Prerequisites
+By the end of this tutorial you will have:
 
-- [Tutorial 01](01-setup-and-first-run.md) completed (backend running, seed data loaded)
+- An account connected to the DR Orchestrator
+- A completed discovery scan with its resources listed
+- The AI grouping suggestions for those resources
+
+## Before you begin
+
+- [Set up and run the DR Orchestrator on your own computer](01-setup-and-first-run.md) completed (backend running, seed data loaded)
 - Shell variables: `BASE_URL`, `ACCOUNT_ID`
+
+## Terms used in this tutorial
+
+- **Discovery scan**: A job that reads the VPC resources in an account so the DR Orchestrator can list them.
+- **Resource**: One item found by a scan, such as a virtual server instance (VSI) or a volume.
 
 ## Variable Recap
 
@@ -14,7 +25,7 @@ export BASE_URL=http://localhost:8080
 export ACCOUNT_ID=$(curl -s $BASE_URL/api/v1/settings/accounts | jq -r '.[0].id')
 ```
 
-## 1. List Available Regions
+## Step 1: List Available Regions
 
 ```bash
 curl -s $BASE_URL/api/v1/settings/regions | jq
@@ -35,7 +46,7 @@ Expected response:
 
 Six IBM Cloud MZR (Multi-Zone Region) endpoints are supported.
 
-## 2. Connect a New Account
+## Step 2: Connect a New Account
 
 The seed data already created a "Demo Account". To connect a second account:
 
@@ -73,7 +84,7 @@ export TUTORIAL_ACCOUNT_ID=$(curl -s -X POST $BASE_URL/api/v1/settings/accounts 
 echo "TUTORIAL_ACCOUNT_ID=$TUTORIAL_ACCOUNT_ID"
 ```
 
-> **Note:** If you already ran the command above, use `ACCOUNT_ID` from the seed data instead to avoid creating duplicate accounts.
+> **Note:** If you already ran the account-creation command, use `ACCOUNT_ID` from the seed data instead to avoid creating duplicate accounts.
 
 ### Real IBM Cloud
 
@@ -96,7 +107,7 @@ curl -s -X POST $BASE_URL/api/v1/settings/accounts \
   }' | jq
 ```
 
-## 3. Start a Discovery Scan
+## Step 3: Start a Discovery Scan
 
 Scan the us-south region for VPC resources:
 
@@ -151,7 +162,7 @@ In mock mode the scan completes instantly and returns resources including:
 - **Volumes:** Boot volumes (100 GB each), data volumes (250-2000 GB)
 - **Networking:** Subnets, security groups, ACLs, load balancers, VPN gateways, floating IPs
 
-## 4. Check Scan Status
+## Step 4: Check Scan Status
 
 For long-running scans (real IBM Cloud), poll the status:
 
@@ -171,7 +182,7 @@ Expected response:
 
 Possible statuses: `pending`, `running`, `completed`, `failed`.
 
-## 5. Get AI Grouping Suggestions
+## Step 5: Get AI Grouping Suggestions
 
 The AI grouping endpoint analyzes discovered resources and suggests logical application groupings:
 
@@ -200,7 +211,7 @@ Expected response:
 
 These suggestions help you decide which resources to group into DR applications (covered in Tutorial 03).
 
-## 6. Browse Discovered Resources
+## Step 6: Browse Discovered Resources
 
 List all discovered resources:
 
@@ -236,7 +247,7 @@ Paginate through results:
 curl -s "$BASE_URL/api/v1/resources?account_id=$ACCOUNT_ID&page=1&page_size=5" | jq '{total, page, page_size, count: (.items | length)}'
 ```
 
-## 7. Get a Single Resource
+## Step 7: Get a Single Resource
 
 ```bash
 export RESOURCE_ID=$(curl -s "$BASE_URL/api/v1/resources?account_id=$ACCOUNT_ID&resource_type=vsi" | jq -r '.items[0].id')

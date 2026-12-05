@@ -1,11 +1,23 @@
-# Tutorial 04 — Replication and Snapshots
+# Schedule replication and copy snapshots across regions
 
-Create replication schedules, take on-demand snapshots, copy snapshots cross-region, and check RPO compliance.
+Create a replication schedule for an application in the DR Orchestrator, take an on-demand snapshot, copy snapshots to the target region, and check RPO.
 
-## Prerequisites
+By the end of this tutorial you will have:
 
-- [Tutorial 03](03-applications-and-resources.md) completed (application with assigned resources)
+- A replication schedule for your application
+- A snapshot copied to the target region
+- An RPO compliance check for the application
+
+## Before you begin
+
+- [Create DR applications and assign VPC resources to them](03-applications-and-resources.md) completed (application with assigned resources)
 - Shell variables: `BASE_URL`, `ACCOUNT_ID`, `APP_ID`
+
+## Terms used in this tutorial
+
+- **Snapshot**: A point-in-time copy of a volume.
+- **Cross-region copy**: Copying a snapshot to the region where the application would be recovered.
+- **RPO**: Recovery point objective: how much data, measured in time, you can afford to lose.
 
 ## Variable Recap
 
@@ -15,7 +27,7 @@ export ACCOUNT_ID=$(curl -s $BASE_URL/api/v1/settings/accounts | jq -r '.[0].id'
 export APP_ID=$(curl -s $BASE_URL/api/v1/applications | jq -r '.items[] | select(.name == "E-Commerce Platform") | .id')
 ```
 
-## 1. Create a Replication Schedule
+## Step 1: Create a Replication Schedule
 
 The schedule interval is automatically derived from the application's DR tier:
 
@@ -62,7 +74,7 @@ export SCHEDULE_ID=$(curl -s -X POST $BASE_URL/api/v1/replication/schedules \
 echo "SCHEDULE_ID=$SCHEDULE_ID"
 ```
 
-## 2. View Replication Status
+## Step 2: View Replication Status
 
 ```bash
 curl -s $BASE_URL/api/v1/replication/$APP_ID | jq
@@ -87,13 +99,13 @@ Key fields:
 - `rpo_actual_hours`: How long since the last snapshot (null if no snapshots yet)
 - `next_snapshot_at`: When the next scheduled snapshot will occur
 
-## 3. List All Replication Statuses
+## Step 3: List All Replication Statuses
 
 ```bash
 curl -s $BASE_URL/api/v1/replication | jq '.[] | {application_name, status, rpo_target_hours, rpo_actual_hours}'
 ```
 
-## 4. Take an On-Demand Snapshot
+## Step 4: Take an On-Demand Snapshot
 
 Don't wait for the schedule — capture a snapshot immediately:
 
@@ -134,7 +146,7 @@ Expected response:
 
 One snapshot is created per block storage volume attached to the application's resources. The `copied_to_region` field is `null` because the snapshots exist only in the source region so far.
 
-## 5. Copy Snapshots Cross-Region
+## Step 5: Copy Snapshots Cross-Region
 
 Copy all snapshots for the application to the target region:
 
@@ -171,7 +183,7 @@ Expected response:
 
 Now `copied_to_region` shows `us-east`, confirming the snapshots are replicated to the DR target region.
 
-## 6. Verify Replication Status After Snapshots
+## Step 6: Verify Replication Status After Snapshots
 
 ```bash
 curl -s $BASE_URL/api/v1/replication/$APP_ID | jq '{status, rpo_target_hours, rpo_actual_hours, last_snapshot_at}'
@@ -188,9 +200,9 @@ Expected response:
 }
 ```
 
-The `rpo_actual_hours` is now populated and should be well within the 1-hour target.
+The `rpo_actual_hours` is now populated and is now filled in. A value under 1 meets the 1-hour target.
 
-## 7. Check RPO Compliance
+## Step 7: Check RPO Compliance
 
 Run an RPO compliance check across all applications. This generates alerts for any application whose actual RPO exceeds its target:
 

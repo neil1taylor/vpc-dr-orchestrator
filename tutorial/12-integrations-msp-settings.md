@@ -1,11 +1,22 @@
-# Tutorial 12 — Integrations, MSP, and Settings
+# Set up integrations, MSP tenants and settings
 
-Configure Slack, PagerDuty, and webhook integrations, set up multi-tenant MSP hierarchies, manage API keys, and configure email notifications.
+Connect Slack, PagerDuty and webhooks to the DR Orchestrator, set notification rules, set up multi-tenant MSP hierarchies, and manage API keys and email.
 
-## Prerequisites
+By the end of this tutorial you will have:
 
-- [Tutorial 01](01-setup-and-first-run.md) completed (backend running)
+- Slack, PagerDuty and webhook integrations created and tested
+- Notification rules in place
+- MSP tenants, API keys and email settings configured
+
+## Before you begin
+
+- [Set up and run the DR Orchestrator on your own computer](01-setup-and-first-run.md) completed (backend running)
 - Shell variables: `BASE_URL`, `ACCOUNT_ID`
+
+## Terms used in this tutorial
+
+- **MSP**: Managed service provider: a company that runs DR for several customers (tenants).
+- **Webhook**: A URL the DR Orchestrator calls to send an event to another system.
 
 ## Variable Recap
 
@@ -20,7 +31,7 @@ export ACCOUNT_ID=$(curl -s $BASE_URL/api/v1/settings/accounts | jq -r '.[0].id'
 
 Integrations send notifications to external services when DR events occur — failovers, test results, RPO violations, and drift alerts.
 
-### 1. Create a Slack Integration
+### Step 1: Create a Slack Integration
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/integrations \
@@ -62,7 +73,7 @@ export SLACK_ID=$(curl -s -X POST $BASE_URL/api/v1/integrations \
 echo "SLACK_ID=$SLACK_ID"
 ```
 
-### 2. Create a PagerDuty Integration
+### Step 2: Create a PagerDuty Integration
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/integrations \
@@ -75,7 +86,7 @@ curl -s -X POST $BASE_URL/api/v1/integrations \
   }' | jq '{id, integration_type, name, status}'
 ```
 
-### 3. Create a Webhook Integration
+### Step 3: Create a Webhook Integration
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/integrations \
@@ -88,13 +99,13 @@ curl -s -X POST $BASE_URL/api/v1/integrations \
   }' | jq '{id, integration_type, name, status}'
 ```
 
-### 4. List Integrations
+### Step 4: List Integrations
 
 ```bash
 curl -s "$BASE_URL/api/v1/integrations?account_id=$ACCOUNT_ID" | jq '.[] | {id, integration_type, name, status}'
 ```
 
-### 5. Test an Integration
+### Step 5: Test an Integration
 
 Verify that the integration can send notifications:
 
@@ -115,7 +126,7 @@ Expected response:
 }
 ```
 
-### 6. Create Notification Rules
+### Step 6: Create Notification Rules
 
 Define which events trigger notifications for each integration:
 
@@ -145,13 +156,13 @@ Expected response:
 }
 ```
 
-### 7. List Notification Rules
+### Step 7: List Notification Rules
 
 ```bash
 curl -s $BASE_URL/api/v1/integrations/$SLACK_ID/rules | jq '.[] | {id, severity_filter, enabled}'
 ```
 
-### 8. Delete an Integration
+### Step 8: Delete an Integration
 
 ```bash
 # Only run if you want to remove
@@ -166,7 +177,7 @@ Returns HTTP 204 No Content on success.
 
 Managed Service Providers (MSPs) can manage multiple customer tenants from a single control plane.
 
-### 9. Create an MSP Parent Tenant
+### Step 9: Create an MSP Parent Tenant
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/tenants \
@@ -213,7 +224,7 @@ export PARENT_TENANT_ID=$(curl -s -X POST $BASE_URL/api/v1/tenants \
 echo "PARENT_TENANT_ID=$PARENT_TENANT_ID"
 ```
 
-### 10. Create Child Tenants
+### Step 10: Create Child Tenants
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/tenants \
@@ -243,7 +254,7 @@ curl -s -X POST $BASE_URL/api/v1/tenants \
   }' | jq '{id, name, tenant_type, parent_id, status}'
 ```
 
-### 11. List Tenants
+### Step 11: List Tenants
 
 List all tenants:
 
@@ -257,7 +268,7 @@ List children of a parent:
 curl -s "$BASE_URL/api/v1/tenants?parent_id=$PARENT_TENANT_ID" | jq '.[] | {name, tenant_type, status}'
 ```
 
-### 12. MSP Dashboard
+### Step 12: MSP Dashboard
 
 View aggregate statistics across all child tenants:
 
@@ -265,13 +276,13 @@ View aggregate statistics across all child tenants:
 curl -s "$BASE_URL/api/v1/tenants/dashboard?parent_tenant_id=$PARENT_TENANT_ID" | jq
 ```
 
-### 13. Compare Tenants
+### Step 13: Compare Tenants
 
 ```bash
 curl -s "$BASE_URL/api/v1/tenants/dashboard/compare?parent_tenant_id=$PARENT_TENANT_ID" | jq
 ```
 
-### 14. Tenant Stats and Quotas
+### Step 14: Tenant Stats and Quotas
 
 ```bash
 export CHILD_TENANT_ID=$(curl -s "$BASE_URL/api/v1/tenants?parent_id=$PARENT_TENANT_ID" | jq -r '.[0].id')
@@ -294,7 +305,7 @@ Expected quota response:
 }
 ```
 
-### 15. Suspend a Tenant
+### Step 15: Suspend a Tenant
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/tenants/$CHILD_TENANT_ID/suspend | jq '{name, status}'
@@ -315,7 +326,7 @@ Expected response:
 
 API keys provide programmatic access to the DR Orchestrator for automation and CI/CD pipelines.
 
-### 16. Create an API Key
+### Step 16: Create an API Key
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/api-keys \
@@ -346,13 +357,13 @@ Expected response:
 
 > **Important:** The `raw_key` is only shown at creation time. Save it securely — it cannot be retrieved later.
 
-### 17. List API Keys
+### Step 17: List API Keys
 
 ```bash
 curl -s "$BASE_URL/api/v1/api-keys?tenant_id=$PARENT_TENANT_ID" | jq '.[] | {id, name, key_prefix, status}'
 ```
 
-### 18. Revoke an API Key
+### Step 18: Revoke an API Key
 
 ```bash
 export KEY_ID=$(curl -s "$BASE_URL/api/v1/api-keys?tenant_id=$PARENT_TENANT_ID" | jq -r '.[0].id')
@@ -372,13 +383,13 @@ Expected response:
 
 ## Email Notifications
 
-### 19. View Notification Settings
+### Step 19: View Notification Settings
 
 ```bash
 curl -s $BASE_URL/api/v1/settings/notifications/$ACCOUNT_ID | jq
 ```
 
-### 20. Update Notification Settings
+### Step 20: Update Notification Settings
 
 ```bash
 curl -s -X PUT $BASE_URL/api/v1/settings/notifications/$ACCOUNT_ID \
@@ -391,7 +402,7 @@ curl -s -X PUT $BASE_URL/api/v1/settings/notifications/$ACCOUNT_ID \
   }' | jq
 ```
 
-### 21. Send a Test Email
+### Step 21: Send a Test Email
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/settings/notifications/test \

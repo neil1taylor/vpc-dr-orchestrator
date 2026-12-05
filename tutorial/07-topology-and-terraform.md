@@ -1,11 +1,22 @@
-# Tutorial 07 — Topology and Terraform
+# Clone VPC topology and review Terraform executions
 
-Clone VPC networking topology to the target region, review generated Terraform, and manage executions.
+Clone the VPC networking of an application to the target region with the DR Orchestrator, review the Terraform it generates, and manage the executions.
 
-## Prerequisites
+By the end of this tutorial you will have:
 
-- [Tutorial 03](03-applications-and-resources.md) completed (application with assigned resources)
+- The networking of an application cloned to the target region
+- A list and detail view of the Terraform executions
+- Cloned resources destroyed again
+
+## Before you begin
+
+- [Create DR applications and assign VPC resources to them](03-applications-and-resources.md) completed (application with assigned resources)
 - Shell variables: `BASE_URL`, `APP_ID`
+
+## Terms used in this tutorial
+
+- **Topology cloning**: Reading the source region's networking and generating Terraform that recreates it in the target region.
+- **Terraform execution**: One run of the generated Terraform, with its status and output.
 
 ## Variable Recap
 
@@ -20,7 +31,7 @@ The topology cloner examines the VPC networking configuration in the source regi
 
 For **Business** and higher tiers, the networking is pre-provisioned. For **Critical** and **Always On** tiers, the full compute stack is also cloned.
 
-## 1. Clone Topology
+## Step 1: Clone Topology
 
 Generate and execute Terraform for the application's target region:
 
@@ -46,7 +57,7 @@ export EXEC_ID=$(curl -s -X POST $BASE_URL/api/v1/applications/$APP_ID/clone-top
 echo "EXEC_ID=$EXEC_ID"
 ```
 
-## 2. List Terraform Executions
+## Step 2: List Terraform Executions
 
 View all Terraform executions for the application:
 
@@ -77,7 +88,7 @@ Expected response:
 
 Possible statuses: `pending`, `planning`, `applying`, `completed`, `failed`, `destroyed`.
 
-## 3. View Execution Details
+## Step 3: View Execution Details
 
 Get the full Terraform plan, state, and outputs:
 
@@ -114,7 +125,7 @@ Parse the outputs:
 curl -s $BASE_URL/api/v1/terraform/executions/$EXEC_ID | jq '.output_json | fromjson'
 ```
 
-## 4. Destroy Cloned Resources
+## Step 4: Destroy Cloned Resources
 
 When you no longer need the cloned topology (e.g., after failback or during testing cleanup):
 
@@ -132,7 +143,7 @@ Expected response:
 }
 ```
 
-## 5. Paginate Executions
+## Step 5: Paginate Executions
 
 For applications with many executions:
 

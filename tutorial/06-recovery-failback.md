@@ -1,11 +1,21 @@
-# Tutorial 06 — Recovery: Failback
+# Fail back an application with the DR Orchestrator
 
-Return an application to its primary site after a successful failover.
+Return an application to its source region after a completed failover. Start the failback in the DR Orchestrator, confirm it, and verify the final state.
 
-## Prerequisites
+By the end of this tutorial you will have:
 
-- [Tutorial 05](05-recovery-failover.md) completed (failover completed successfully)
+- A failback started and confirmed
+- The application running again in its source region
+
+## Before you begin
+
+- [Fail over an application with the DR Orchestrator](05-recovery-failover.md) completed (failover completed successfully)
 - Shell variables: `BASE_URL`, `APP_ID`, `EVENT_ID`
+
+## Terms used in this tutorial
+
+- **Failback**: Returning an application to its source region after a failover.
+- **Recovery event**: The record the DR Orchestrator keeps for one failover or failback.
 
 ## Variable Recap
 
@@ -26,7 +36,7 @@ Failback is appropriate when:
 
 Failback reverses the failover: data is synchronized from the DR site back to the primary, and DNS is cut back to the original region.
 
-## 1. Initiate Failback
+## Step 1: Initiate Failback
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/recovery/$EVENT_ID/failback/initiate | jq
@@ -49,7 +59,7 @@ Expected response:
 
 The `status` returns to `running` as the failback process begins.
 
-## 2. Monitor Failback Progress
+## Step 2: Monitor Failback Progress
 
 ```bash
 curl -s $BASE_URL/api/v1/recovery/$EVENT_ID/failback/status | jq
@@ -75,7 +85,7 @@ Failback stages:
 | 70-90% | Waiting for confirmation gate (DNS cutback) |
 | 90-100% | Completing failback and cleaning up DR resources |
 
-## 3. Confirm Failback
+## Step 3: Confirm Failback
 
 Like failover, failback pauses at a confirmation gate before DNS cutback:
 
@@ -92,7 +102,7 @@ Expected response:
 }
 ```
 
-## 4. Verify Failback Completion
+## Step 4: Verify Failback Completion
 
 ```bash
 curl -s $BASE_URL/api/v1/recovery/$EVENT_ID/failback/status | jq
@@ -108,7 +118,7 @@ Expected response:
 }
 ```
 
-## 5. Cancel Failback (If Needed)
+## Step 5: Cancel Failback (If Needed)
 
 If you need to abort the failback while it is still in progress:
 
@@ -132,7 +142,7 @@ Expected response:
 
 After cancellation, the application continues running in the DR region. You can attempt failback again later.
 
-## 6. Verify Application State
+## Step 6: Verify Application State
 
 After a successful failback, check the application status:
 

@@ -1,8 +1,14 @@
-# Tutorial 13 — Deploy to IBM Cloud
+# Deploy the DR Orchestrator to IBM Cloud with Terraform
 
-Deploy the DR Orchestrator to IBM Cloud using Terraform, configure production settings, and manage the lifecycle.
+Build the DR Orchestrator images, push them to IBM Container Registry, deploy to IBM Cloud Code Engine with Terraform, and verify the production setup.
 
-## Prerequisites
+By the end of this tutorial you will have:
+
+- Images in IBM Container Registry
+- The DR Orchestrator running on IBM Cloud Code Engine
+- A verified deployment
+
+## Before you begin
 
 - All prior tutorials completed (or at minimum, Tutorial 01)
 - IBM Cloud account with pay-as-you-go billing
@@ -17,7 +23,13 @@ ibmcloud plugin install container-registry
 ibmcloud plugin install vpc-infrastructure
 ```
 
-## 1. Authenticate with IBM Cloud
+## Terms used in this tutorial
+
+- **Code Engine**: IBM Cloud service that runs containers without you managing servers.
+- **Container Registry**: IBM Cloud service that stores container images.
+- **Terraform**: A tool that creates cloud resources from configuration files.
+
+## Step 1: Authenticate with IBM Cloud
 
 ```bash
 ibmcloud login --sso
@@ -26,7 +38,7 @@ ibmcloud target -r us-south -g default
 
 Replace `default` with your resource group name.
 
-## 2. Build Docker Images
+## Step 2: Build Docker Images
 
 ```bash
 make build
@@ -36,7 +48,7 @@ This runs `podman-compose build backend frontend`, producing:
 - `vpc_dr_backend:latest` — FastAPI backend
 - `vpc_dr_frontend:latest` — Vite/React frontend
 
-## 3. Push to IBM Container Registry
+## Step 3: Push to IBM Container Registry
 
 Create a namespace and push images:
 
@@ -62,7 +74,7 @@ Verify:
 ibmcloud cr image-list --restrict vpc-dr
 ```
 
-## 4. Configure Terraform Variables
+## Step 4: Configure Terraform Variables
 
 ```bash
 cd terraform/
@@ -82,7 +94,7 @@ EOF
 
 > **Security:** Never commit `terraform.tfvars` to version control. It contains your API key.
 
-## 5. Deploy with Terraform
+## Step 5: Deploy with Terraform
 
 ```bash
 # Initialize Terraform and download the IBM Cloud provider
@@ -114,7 +126,7 @@ terraform apply
 
 Type `yes` when prompted. Deployment takes approximately 15-30 minutes (PostgreSQL provisioning is the bottleneck).
 
-## 6. Verify Deployment
+## Step 6: Verify Deployment
 
 Get the deployed URLs:
 
@@ -149,7 +161,7 @@ ibmcloud ce project select --name vpc-dr-prod
 ibmcloud ce app list
 ```
 
-## 7. Run Database Migrations
+## Step 7: Run Database Migrations
 
 Get the database connection string and run migrations:
 
@@ -161,7 +173,7 @@ DATABASE_URL=$DATABASE_URL alembic upgrade head
 cd ../terraform
 ```
 
-## 8. Load Seed Data (Optional)
+## Step 8: Load Seed Data (Optional)
 
 ```bash
 cd ../backend
@@ -169,9 +181,9 @@ DATABASE_URL=$DATABASE_URL python -m scripts.seed
 cd ../terraform
 ```
 
-## 9. Configure Production Environment Variables
+## Step 9: Configure Production Environment Variables
 
-The following environment variables should be set in the Code Engine application (via secrets or environment configuration):
+The following environment variables must be set in the Code Engine application (via secrets or environment configuration):
 
 | Variable | Value | Description |
 |----------|-------|-------------|
@@ -202,7 +214,7 @@ ibmcloud ce app update --name vpc-dr-backend \
   --env CORS_ORIGINS='["'$FRONTEND_URL'"]'
 ```
 
-## 10. Verify Production Endpoints
+## Step 10: Verify Production Endpoints
 
 Run the same tutorial commands against the production URL:
 
@@ -219,7 +231,7 @@ curl -s $BASE_URL/api/v1/settings/regions | jq
 curl -s $BASE_URL/api/v1/reports/dashboard | jq
 ```
 
-## 11. Access the Frontend
+## Step 11: Access the Frontend
 
 Open the frontend URL in a browser:
 
@@ -233,7 +245,7 @@ Or verify it's running:
 curl -s -o /dev/null -w "HTTP Status: %{http_code}\n" $FRONTEND_URL
 ```
 
-## 12. Monitor the Deployment
+## Step 12: Monitor the Deployment
 
 ```bash
 # View application logs
@@ -246,7 +258,7 @@ ibmcloud ce app get --name vpc-dr-backend
 ibmcloud ce revision list --app vpc-dr-backend
 ```
 
-## 13. Update the Deployment
+## Step 13: Update the Deployment
 
 After code changes, rebuild and push:
 
@@ -262,7 +274,7 @@ podman push icr.io/vpc-dr/backend:latest
 ibmcloud ce app update --name vpc-dr-backend --image icr.io/vpc-dr/backend:latest
 ```
 
-## 14. Teardown
+## Step 14: Teardown
 
 To destroy all IBM Cloud resources:
 

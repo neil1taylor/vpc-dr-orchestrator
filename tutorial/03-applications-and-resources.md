@@ -1,11 +1,25 @@
-# Tutorial 03 — Applications and Resources
+# Create DR applications and assign VPC resources to them
 
-Create DR applications, select protection tiers, assign VPC resources, and monitor confidence scores.
+Create applications in the DR Orchestrator, pick a protection tier for each, assign discovered VPC resources, and read the confidence score and readiness.
 
-## Prerequisites
+By the end of this tutorial you will have:
 
-- [Tutorial 02](02-connect-account-and-discover.md) completed (discovery scan run)
+- An application with a protection tier
+- Resources assigned to that application
+- A confidence score and readiness breakdown for it
+
+## Before you begin
+
+- [Connect an IBM Cloud account and discover VPC resources](02-connect-account-and-discover.md) completed (discovery scan run)
 - Shell variables: `BASE_URL`, `ACCOUNT_ID`
+
+## Terms used in this tutorial
+
+- **Application**: A group of VPC resources that the DR Orchestrator protects and recovers together.
+- **Protection tier**: The level of protection chosen for an application. The tier sets its RPO, RTO and how much infrastructure is pre-provisioned.
+- **RPO**: Recovery point objective: how much data, measured in time, you can afford to lose.
+- **RTO**: Recovery time objective: how long recovery may take.
+- **Confidence score**: The DR Orchestrator's rating of how ready an application is to recover.
 
 ## Variable Recap
 
@@ -25,7 +39,7 @@ export ACCOUNT_ID=$(curl -s $BASE_URL/api/v1/settings/accounts | jq -r '.[0].id'
 
 Essential and Business tiers operate agentless. Critical and Always On require DR Agent VSIs (covered in Tutorial 10).
 
-## 1. Create an Application
+## Step 1: Create an Application
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/applications \
@@ -74,7 +88,7 @@ export NEW_APP_ID=$(curl -s -X POST $BASE_URL/api/v1/applications \
 echo "NEW_APP_ID=$NEW_APP_ID"
 ```
 
-## 2. List All Applications
+## Step 2: List All Applications
 
 ```bash
 curl -s $BASE_URL/api/v1/applications | jq '.items[] | {id, name, tier, confidence_score}'
@@ -115,7 +129,7 @@ Pagination is supported:
 curl -s "$BASE_URL/api/v1/applications?page=1&page_size=2" | jq '{total, page, page_size}'
 ```
 
-## 3. Find Unassigned Resources
+## Step 3: Find Unassigned Resources
 
 Find VSIs that are not yet assigned to any application:
 
@@ -132,7 +146,7 @@ echo "RESOURCE_1=$RESOURCE_1"
 echo "RESOURCE_2=$RESOURCE_2"
 ```
 
-## 4. Assign Resources to the Application
+## Step 4: Assign Resources to the Application
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/applications/$NEW_APP_ID/resources \
@@ -173,7 +187,7 @@ Expected response:
 
 The `application_id` field now shows the app they belong to.
 
-## 5. View Application with Confidence Score
+## Step 5: View Application with Confidence Score
 
 ```bash
 curl -s $BASE_URL/api/v1/applications/$NEW_APP_ID | jq
@@ -197,7 +211,7 @@ Expected response:
 
 The confidence score increased after assigning resources. It will continue to increase as you add replication schedules, run tests, and configure alerts.
 
-## 6. Check Readiness Breakdown
+## Step 6: Check Readiness Breakdown
 
 See exactly what contributes to the confidence score:
 
@@ -244,7 +258,7 @@ Expected response:
 
 Each component shows its current score, maximum possible score, and a human-readable explanation.
 
-## 7. Update an Application
+## Step 7: Update an Application
 
 Change the tier from `business` to `critical`:
 
@@ -276,7 +290,7 @@ curl -s -X PATCH $BASE_URL/api/v1/applications/$NEW_APP_ID \
   }' | jq '{name, description, tier}'
 ```
 
-## 8. Unassign a Resource
+## Step 8: Unassign a Resource
 
 Remove a single resource from the application:
 
@@ -292,7 +306,7 @@ Expected response:
 }
 ```
 
-## 9. Delete an Application
+## Step 9: Delete an Application
 
 > **Warning:** This deletes the application and unassigns all its resources. Only do this if you want to clean up.
 

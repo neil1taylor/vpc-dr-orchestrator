@@ -1,11 +1,23 @@
-# Tutorial 05 — Recovery: Failover
+# Fail over an application with the DR Orchestrator
 
-Initiate a failover, monitor progress with a natural-language narrative, confirm gates, and cancel a recovery.
+Start a failover for an application in the DR Orchestrator, follow its progress as a plain-language narrative, confirm the safety gate, and cancel if needed.
 
-## Prerequisites
+By the end of this tutorial you will have:
 
-- [Tutorial 04](04-replication-and-snapshots.md) completed (replication schedule active, snapshots taken)
+- A failover started, monitored and completed
+- The confirmation gate confirmed
+- The recovery timeline and event list reviewed
+
+## Before you begin
+
+- [Schedule replication and copy snapshots across regions](04-replication-and-snapshots.md) completed (replication schedule active, snapshots taken)
 - Shell variables: `BASE_URL`, `ACCOUNT_ID`, `APP_ID`
+
+## Terms used in this tutorial
+
+- **Failover**: Moving an application from its source region to the target region.
+- **Confirmation gate**: A pause before DNS cutover where a person must approve the next stage.
+- **Recovery event**: The record the DR Orchestrator keeps for one failover or failback.
 
 ## Variable Recap
 
@@ -29,7 +41,7 @@ curl -s $BASE_URL/api/v1/applications/$APP_ID | jq '{name, tier, confidence_scor
 curl -s $BASE_URL/api/v1/replication/$APP_ID | jq '{status, rpo_actual_hours, last_snapshot_at}'
 ```
 
-## 1. Initiate Failover
+## Step 1: Initiate Failover
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/recovery \
@@ -69,7 +81,7 @@ export EVENT_ID=$(curl -s -X POST $BASE_URL/api/v1/recovery \
 echo "EVENT_ID=$EVENT_ID"
 ```
 
-## 2. Monitor Failover Progress
+## Step 2: Monitor Failover Progress
 
 Poll the recovery event to see the narrative progress:
 
@@ -99,7 +111,7 @@ The `narrative` field provides a human-readable description of what is happening
 | 85-95% | Waiting for confirmation gate (DNS cutover) |
 | 95-100% | Completing failover and updating status |
 
-## 3. Understanding Confirmation Gates
+## Step 3: Understanding Confirmation Gates
 
 At the 85-95% progress mark, the failover pauses at a **confirmation gate**. This is a safety mechanism that requires human approval before cutting over DNS — the point of no return.
 
@@ -119,7 +131,7 @@ When waiting at the gate:
 }
 ```
 
-## 4. Confirm the Gate
+## Step 4: Confirm the Gate
 
 After verifying the target environment is ready, confirm the gate:
 
@@ -136,7 +148,7 @@ Expected response:
 }
 ```
 
-## 5. Verify Completion
+## Step 5: Verify Completion
 
 After confirmation, the failover completes:
 
@@ -154,7 +166,7 @@ Expected response:
 }
 ```
 
-## 6. View Recovery Timeline
+## Step 6: View Recovery Timeline
 
 Get a natural-language timeline of every step in the recovery:
 
@@ -204,7 +216,7 @@ Expected response:
 }
 ```
 
-## 7. Cancel a Recovery (Optional)
+## Step 7: Cancel a Recovery (Optional)
 
 If you need to abort a failover that is still in progress:
 
@@ -223,7 +235,7 @@ Expected response:
 
 > **Note:** Cancellation is only possible while the recovery is `running`. Once `completed`, you must use failback (Tutorial 06).
 
-## 8. List All Recovery Events
+## Step 8: List All Recovery Events
 
 View all recovery events for an application:
 

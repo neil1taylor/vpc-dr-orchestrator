@@ -1,11 +1,22 @@
-# Tutorial 09 — Cost, Confidence, and Reports
+# View DR costs, dashboards and reports in the DR Orchestrator
 
-Estimate DR costs, compare tiers, view dashboards, generate executive and compliance reports, download PDFs, and explore AI-driven cost insights.
+Estimate DR costs per application, compare tiers, read the dashboards, and generate executive and compliance reports with the DR Orchestrator API.
 
-## Prerequisites
+By the end of this tutorial you will have:
 
-- [Tutorial 03](03-applications-and-resources.md) completed (applications with resources)
+- A cost breakdown and tier comparison
+- The dashboard and summary views
+- Executive and compliance reports generated
+
+## Before you begin
+
+- [Create DR applications and assign VPC resources to them](03-applications-and-resources.md) completed (applications with resources)
 - Shell variables: `BASE_URL`, `ACCOUNT_ID`, `APP_ID`
+
+## Terms used in this tutorial
+
+- **Confidence score**: The DR Orchestrator's rating of how ready an application is to recover.
+- **Compliance report**: A report that checks applications against their recovery targets.
 
 ## Variable Recap
 
@@ -19,7 +30,7 @@ export APP_ID=$(curl -s $BASE_URL/api/v1/applications | jq -r '.items[] | select
 
 ## Cost Estimation
 
-### 1. Per-Application Cost Breakdown
+### Step 1: Per-Application Cost Breakdown
 
 ```bash
 curl -s $BASE_URL/api/v1/applications/$APP_ID/cost | jq
@@ -57,7 +68,7 @@ Expected response:
 
 The breakdown varies by tier — essential tier has only snapshot costs, while critical/always_on include standby infrastructure.
 
-### 2. Compare Tier Costs
+### Step 2: Compare Tier Costs
 
 See what the application would cost at each tier:
 
@@ -82,7 +93,7 @@ The `is_current` flag marks the application's current tier.
 
 ## Dashboard and Summaries
 
-### 3. DR Dashboard
+### Step 3: DR Dashboard
 
 ```bash
 curl -s $BASE_URL/api/v1/reports/dashboard | jq
@@ -104,7 +115,7 @@ Expected response:
 
 This is the top-level summary that powers the main dashboard UI.
 
-### 4. Total Cost Summary
+### Step 4: Total Cost Summary
 
 ```bash
 curl -s $BASE_URL/api/v1/reports/cost-summary | jq
@@ -142,7 +153,7 @@ Expected response:
 }
 ```
 
-### 5. Readiness Breakdown
+### Step 5: Readiness Breakdown
 
 ```bash
 curl -s $BASE_URL/api/v1/reports/readiness/$APP_ID | jq
@@ -185,7 +196,7 @@ Expected response:
 }
 ```
 
-### 6. Compliance Report
+### Step 6: Compliance Report
 
 ```bash
 curl -s $BASE_URL/api/v1/reports/compliance | jq
@@ -220,7 +231,7 @@ Expected response:
 
 ## Generated Reports
 
-### 7. Generate an Executive Report
+### Step 7: Generate an Executive Report
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/reports/generate/executive \
@@ -250,7 +261,7 @@ export REPORT_ID=$(curl -s -X POST $BASE_URL/api/v1/reports/generate/executive \
 echo "REPORT_ID=$REPORT_ID"
 ```
 
-### 8. Generate a Compliance Report
+### Step 8: Generate a Compliance Report
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/reports/generate/compliance \
@@ -258,7 +269,7 @@ curl -s -X POST $BASE_URL/api/v1/reports/generate/compliance \
   -d '{"account_id": "'$ACCOUNT_ID'"}' | jq '{id, report_type, title}'
 ```
 
-### 9. Generate a Cost Report
+### Step 9: Generate a Cost Report
 
 ```bash
 curl -s -X POST $BASE_URL/api/v1/reports/generate/cost \
@@ -266,7 +277,7 @@ curl -s -X POST $BASE_URL/api/v1/reports/generate/cost \
   -d '{"account_id": "'$ACCOUNT_ID'"}' | jq '{id, report_type, title}'
 ```
 
-### 10. List Generated Reports
+### Step 10: List Generated Reports
 
 ```bash
 curl -s "$BASE_URL/api/v1/reports/generated?account_id=$ACCOUNT_ID" | jq '.[] | {id, report_type, title, generated_at}'
@@ -278,13 +289,13 @@ Filter by report type:
 curl -s "$BASE_URL/api/v1/reports/generated?account_id=$ACCOUNT_ID&report_type=executive" | jq
 ```
 
-### 11. View a Generated Report
+### Step 11: View a Generated Report
 
 ```bash
 curl -s $BASE_URL/api/v1/reports/generated/$REPORT_ID | jq
 ```
 
-### 12. Download as PDF
+### Step 12: Download as PDF
 
 ```bash
 curl -s "$BASE_URL/api/v1/reports/generated/$REPORT_ID/download?format=pdf" -o report.pdf
@@ -301,7 +312,7 @@ curl -s "$BASE_URL/api/v1/reports/generated/$REPORT_ID/download?format=json" | j
 
 ## Metrics
 
-### 13. Snapshot Metrics
+### Step 13: Snapshot Metrics
 
 ```bash
 curl -s "$BASE_URL/api/v1/reports/metrics/snapshots?account_id=$ACCOUNT_ID" | jq
@@ -321,7 +332,7 @@ Expected response:
 }
 ```
 
-### 14. Storage Metrics
+### Step 14: Storage Metrics
 
 ```bash
 curl -s "$BASE_URL/api/v1/reports/metrics/storage?account_id=$ACCOUNT_ID" | jq
@@ -339,7 +350,7 @@ Expected response:
 }
 ```
 
-### 15. Agent Health Metrics
+### Step 15: Agent Health Metrics
 
 ```bash
 curl -s "$BASE_URL/api/v1/reports/metrics/agents?account_id=$ACCOUNT_ID" | jq
@@ -365,7 +376,7 @@ Expected response:
 }
 ```
 
-### 16. Event Timeline
+### Step 16: Event Timeline
 
 ```bash
 curl -s "$BASE_URL/api/v1/reports/metrics/events?account_id=$ACCOUNT_ID" | jq '.[:3]'
@@ -400,7 +411,7 @@ Expected response:
 
 ## AI Cost Insights
 
-### 17. AI Cost Recommendations
+### Step 17: AI Cost Recommendations
 
 ```bash
 curl -s $BASE_URL/api/v1/reports/ai/cost-recommendations | jq
@@ -419,13 +430,13 @@ Expected response:
 ]
 ```
 
-### 18. Usage Patterns
+### Step 18: Usage Patterns
 
 ```bash
 curl -s $BASE_URL/api/v1/reports/ai/usage-patterns | jq
 ```
 
-### 19. Cost Prediction
+### Step 19: Cost Prediction
 
 Forecast costs for the next 12 months:
 
