@@ -2,6 +2,17 @@
 
 A SaaS disaster recovery orchestration platform for IBM Cloud VPC environments.
 
+## Get the app
+
+The app is open source. Download it with Git, then follow the setup below:
+
+```bash
+git clone https://github.com/neil1taylor/vpc-dr-orchestrator.git vpc_dr
+cd vpc_dr
+```
+
+To learn it step by step, follow the [tutorials](tutorial/README.md). They run on your own computer with sample data and need no IBM Cloud account.
+
 ## Quick Start
 
 ### Prerequisites
