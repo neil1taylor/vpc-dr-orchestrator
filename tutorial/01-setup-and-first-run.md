@@ -1,11 +1,10 @@
 # Set up and run the DR Orchestrator on your own computer
 
-Clone the DR Orchestrator, start its database and backend with mock data, and confirm with the health check that the API answers on your own computer.
+Clone the DR Orchestrator, start its database, load seed data and start the backend on your own computer. This is part 1 of 2; part 2 verifies the API.
 
-By the end of this tutorial you will have:
+By the end of part 1 you will have:
 
 - The DR Orchestrator backend running on your computer with seed data loaded
-- A health check that returns a healthy status
 
 ## Before you begin
 
@@ -115,153 +114,6 @@ make dev-backend
 
 This runs `uvicorn app.main:app --reload --host 0.0.0.0 --port 8080`.
 
-## Step 8: Start the Frontend (Optional)
-
-In a separate terminal:
-
-```bash
-make dev-frontend
-```
-
-This starts the Vite dev server on port 5173. The frontend is not required for the CLI tutorial, but you can open `http://localhost:5173` to see the UI.
-
-## Step 9: Alternative: Start Everything at Once
-
-Instead of steps 3-8, you can run:
-
-```bash
-make dev-all
-```
-
-This starts PostgreSQL, backend, and frontend via Docker Compose. You still need to run migrations and seed data separately:
-
-```bash
-make migrate
-make seed
-```
-
-## Step 10: Set the Base URL
-
-All tutorials use this variable:
-
-```bash
-export BASE_URL=http://localhost:8080
-```
-
-## Step 11: Verify Health Check
-
-```bash
-curl -s $BASE_URL/api/v1/health | jq
-```
-
-Expected response:
-
-```json
-{
-  "status": "healthy",
-  "service": "vpc-dr-orchestrator",
-  "version": "0.1.0"
-}
-```
-
-## Step 12: Verify Readiness
-
-```bash
-curl -s $BASE_URL/api/v1/readiness | jq
-```
-
-Expected response:
-
-```json
-{
-  "status": "ready",
-  "database": "connected",
-  "provider": "mock"
-}
-```
-
-The `"provider": "mock"` confirms the mock provider is active.
-
-## Step 13: Verify Seed Data
-
-List connected accounts:
-
-```bash
-curl -s $BASE_URL/api/v1/settings/accounts | jq
-```
-
-Expected response:
-
-```json
-[
-  {
-    "id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-    "name": "Demo Account",
-    "ibm_cloud_account_id": "a1b2c3d4e5f6",
-    "status": "connected"
-  }
-]
-```
-
-Save the account connection ID for later tutorials:
-
-```bash
-export ACCOUNT_ID=$(curl -s $BASE_URL/api/v1/settings/accounts | jq -r '.[0].id')
-echo "ACCOUNT_ID=$ACCOUNT_ID"
-```
-
-List seeded applications:
-
-```bash
-curl -s $BASE_URL/api/v1/applications | jq
-```
-
-Expected response:
-
-```json
-{
-  "items": [
-    {
-      "id": "...",
-      "name": "E-Commerce Platform",
-      "tier": "critical",
-      "status": "active",
-      "source_region": "us-south",
-      "target_region": "us-east",
-      "confidence_score": 85
-    },
-    {
-      "id": "...",
-      "name": "Internal Wiki",
-      "tier": "essential",
-      "status": "active",
-      "source_region": "us-south",
-      "target_region": "eu-gb",
-      "confidence_score": 45
-    },
-    {
-      "id": "...",
-      "name": "Payment Gateway",
-      "tier": "always_on",
-      "status": "active",
-      "source_region": "us-south",
-      "target_region": "us-east",
-      "confidence_score": 92
-    }
-  ],
-  "total": 3,
-  "page": 1,
-  "page_size": 20
-}
-```
-
-Save the first application ID:
-
-```bash
-export APP_ID=$(curl -s $BASE_URL/api/v1/applications | jq -r '.items[0].id')
-echo "APP_ID=$APP_ID"
-```
-
 ## Troubleshooting
 
 **Port 5432 already in use:**
@@ -281,4 +133,4 @@ Ensure the database is running and `DATABASE_URL` in `.env` matches the PostgreS
 
 ## Next Steps
 
-Continue to [Tutorial 02: Connect Account and Discover](02-connect-account-and-discover.md).
+Continue to [Set up and run the DR Orchestrator, part 2: verify the API](01-setup-and-first-run-part-2.md).
