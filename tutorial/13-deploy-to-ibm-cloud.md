@@ -8,6 +8,16 @@ By the end of part 1 you will have:
 - The DR Orchestrator running on IBM Cloud Code Engine
 - A verified deployment with database migrations applied
 
+![Deploy the DR Orchestrator to IBM Cloud: The Docker images are built; The images are pushed to IBM Container Registry; Terraform runs from your computer; Terraform deploys the Code Engine applications; PostgreSQL is provisioned and migrations run.](images/13-deploy-to-ibm-cloud.drawio.svg)
+
+[Download the diagram](images/13-deploy-to-ibm-cloud.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. The Docker images are built.
+2. The images are pushed to IBM Container Registry.
+3. Terraform runs from your computer.
+4. Terraform deploys the Code Engine applications.
+5. PostgreSQL is provisioned and migrations run.
+
 ## Before you begin
 
 - All prior tutorials completed (or at minimum, Tutorial 01)

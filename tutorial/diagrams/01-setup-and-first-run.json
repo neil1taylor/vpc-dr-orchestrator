@@ -1,0 +1,79 @@
+{
+ "title": "Set up the DR Orchestrator on your computer",
+ "frames": [
+  {
+   "id": "pc",
+   "type": "enterprise",
+   "label": "Your computer",
+   "x": 40,
+   "y": 170,
+   "w": 980,
+   "h": 300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "clone",
+   "icon": "Code",
+   "label": "Repository clone\nvpc-dr-orchestrator",
+   "x": 90,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "db",
+   "icon": "DataServices",
+   "label": "PostgreSQL\n(vpc_dr database)",
+   "x": 305,
+   "y": 250,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "be",
+   "icon": "Microservices",
+   "label": "Backend\nport 8080",
+   "x": 520,
+   "y": 250,
+   "new": true,
+   "callout": 3
+  },
+  {
+   "id": "seed",
+   "icon": "BlockVolume",
+   "label": "Seed data",
+   "x": 735,
+   "y": 250,
+   "new": true,
+   "callout": 4
+  }
+ ],
+ "edges": [
+  {
+   "from": "clone",
+   "to": "db",
+   "label": "configure .env"
+  },
+  {
+   "from": "db",
+   "to": "be",
+   "label": "migrations"
+  },
+  {
+   "from": "be",
+   "to": "seed",
+   "label": "load"
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  The repository is cloned and .env is configured",
+  "2  PostgreSQL runs and holds the vpc_dr database",
+  "3  The backend starts in mock mode on port 8080",
+  "4  The seed data is loaded into the database"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

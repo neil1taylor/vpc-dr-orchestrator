@@ -1,0 +1,122 @@
+{
+ "title": "Test DR in a sandbox without affecting production",
+ "frames": [
+  {
+   "id": "src",
+   "type": "public",
+   "label": "Production (unchanged)",
+   "x": 40,
+   "y": 170,
+   "w": 250,
+   "h": 300,
+   "color": "#8D8D8D",
+   "muted": true
+  },
+  {
+   "id": "orch",
+   "type": "enterprise",
+   "label": "DR Orchestrator",
+   "x": 320,
+   "y": 170,
+   "w": 380,
+   "h": 300
+  },
+  {
+   "id": "sb",
+   "type": "public",
+   "label": "Sandbox",
+   "x": 760,
+   "y": 170,
+   "w": 500,
+   "h": 300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "prod",
+   "icon": "VirtualServer",
+   "label": "Application",
+   "x": 110,
+   "y": 250,
+   "muted": true
+  },
+  {
+   "id": "run",
+   "icon": "Code",
+   "label": "Sandbox test run",
+   "x": 450,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "sres",
+   "icon": "VirtualServer",
+   "label": "Sandbox recovery",
+   "x": 880,
+   "y": 250,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "hist",
+   "icon": "Monitoring",
+   "label": "Results and\ntest history",
+   "x": 1060,
+   "y": 250,
+   "new": true,
+   "callout": 3
+  },
+  {
+   "id": "sch",
+   "icon": "Code",
+   "label": "Recurring test\nschedule",
+   "x": 450,
+   "y": 380,
+   "new": true,
+   "callout": 4
+  }
+ ],
+ "edges": [
+  {
+   "from": "prod",
+   "to": "run",
+   "label": "snapshots"
+  },
+  {
+   "from": "run",
+   "to": "sres",
+   "label": "recovers"
+  },
+  {
+   "from": "sres",
+   "to": "hist"
+  },
+  {
+   "from": "sch",
+   "to": "run",
+   "exit": "left",
+   "entry": "left",
+   "waypoints": [
+    [
+     360,
+     404
+    ],
+    [
+     360,
+     274
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  A sandbox test starts from existing snapshots",
+  "2  The test recovers the application in a sandbox",
+  "3  Results and history are read",
+  "4  A recurring schedule repeats the test"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

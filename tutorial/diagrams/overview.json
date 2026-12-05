@@ -1,0 +1,98 @@
+{
+ "title": "How the DR Orchestrator protects a VPC",
+ "frames": [
+  {
+   "id": "cloud",
+   "type": "public",
+   "label": "IBM Cloud",
+   "x": 40,
+   "y": 170,
+   "w": 1220,
+   "h": 320
+  }
+ ],
+ "nodes": [
+  {
+   "id": "ui",
+   "icon": "Browser",
+   "label": "Frontend\nReact",
+   "x": 90,
+   "y": 250,
+   "muted": true
+  },
+  {
+   "id": "cp",
+   "icon": "Microservices",
+   "label": "Control plane\nCode Engine",
+   "x": 330,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "db",
+   "icon": "DataServices",
+   "label": "PostgreSQL",
+   "x": 570,
+   "y": 250,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "vpc",
+   "icon": "VirtualServer",
+   "label": "Protected VPC\nresources",
+   "x": 570,
+   "y": 380,
+   "muted": true
+  },
+  {
+   "id": "snap",
+   "icon": "Snapshot",
+   "label": "Snapshots and\nreplication",
+   "x": 810,
+   "y": 380,
+   "new": true,
+   "callout": 3
+  }
+ ],
+ "edges": [
+  {
+   "from": "ui",
+   "to": "cp"
+  },
+  {
+   "from": "cp",
+   "to": "db"
+  },
+  {
+   "from": "cp",
+   "to": "vpc",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     440,
+     274
+    ],
+    [
+     440,
+     404
+    ]
+   ]
+  },
+  {
+   "from": "vpc",
+   "to": "snap"
+  }
+ ],
+ "legend": [
+  "Bold: what the DR Orchestrator creates",
+  "1  The backend runs on IBM Cloud Code Engine",
+  "2  PostgreSQL stores state",
+  "3  Snapshots and replication protect VPC resources"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

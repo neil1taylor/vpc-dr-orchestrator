@@ -1,0 +1,86 @@
+{
+ "title": "Generate runbooks and manage drift and alerts",
+ "frames": [
+  {
+   "id": "pc",
+   "type": "enterprise",
+   "label": "DR Orchestrator",
+   "x": 40,
+   "y": 170,
+   "w": 1100,
+   "h": 300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "app",
+   "icon": "Group",
+   "label": "Application",
+   "x": 90,
+   "y": 250,
+   "muted": true
+  },
+  {
+   "id": "rb",
+   "icon": "Code",
+   "label": "AI runbook",
+   "x": 305,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "drift",
+   "icon": "FlowLogs",
+   "label": "Drift status\nand history",
+   "x": 305,
+   "y": 380,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "alert",
+   "icon": "Auditing",
+   "label": "Alerts and\nanomalies",
+   "x": 520,
+   "y": 380,
+   "new": true,
+   "callout": 3
+  }
+ ],
+ "edges": [
+  {
+   "from": "app",
+   "to": "rb"
+  },
+  {
+   "from": "app",
+   "to": "drift",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     200,
+     274
+    ],
+    [
+     200,
+     404
+    ]
+   ]
+  },
+  {
+   "from": "drift",
+   "to": "alert"
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  A runbook is generated and optimized",
+  "2  Drift is checked",
+  "3  Alerts are acknowledged and resolved"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

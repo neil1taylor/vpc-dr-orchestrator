@@ -8,6 +8,15 @@ By the end of this tutorial you will have:
 - A snapshot copied to the target region
 - An RPO compliance check for the application
 
+![Copy snapshots across regions for DR: A replication schedule is created; Snapshots are taken; Snapshots are copied to the target region; The RPO is checked against the target.](images/04-replication-and-snapshots.drawio.svg)
+
+[Download the diagram](images/04-replication-and-snapshots.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. A replication schedule is created.
+2. Snapshots are taken.
+3. Snapshots are copied to the target region.
+4. The RPO is checked against the target.
+
 ## Before you begin
 
 - [Create DR applications and assign VPC resources to them](03-applications-and-resources.md) completed (application with assigned resources)

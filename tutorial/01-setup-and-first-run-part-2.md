@@ -8,6 +8,13 @@ By the end of this tutorial you will have:
 - A readiness check that shows the mock provider
 - Seed data that you can list
 
+![Verify the DR Orchestrator API on your computer: The health and readiness checks respond; The seed data lists through the API.](images/01-setup-and-first-run-part-2.drawio.svg)
+
+[Download the diagram](images/01-setup-and-first-run-part-2.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. The health and readiness checks respond.
+2. The seed data lists through the API.
+
 ## Before you begin
 
 - [Set up and run the DR Orchestrator on your own computer](01-setup-and-first-run.md) (part 1) completed: the database and backend are running and seed data is loaded

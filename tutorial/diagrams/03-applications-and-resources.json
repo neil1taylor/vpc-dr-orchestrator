@@ -1,0 +1,76 @@
+{
+ "title": "Group VPC resources into DR applications",
+ "frames": [
+  {
+   "id": "pc",
+   "type": "enterprise",
+   "label": "DR Orchestrator",
+   "x": 40,
+   "y": 170,
+   "w": 1100,
+   "h": 300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "res",
+   "icon": "VirtualServer",
+   "label": "Discovered resources\n(unassigned)",
+   "x": 90,
+   "y": 250,
+   "muted": true
+  },
+  {
+   "id": "app",
+   "icon": "Group",
+   "label": "Application\nwith a protection tier",
+   "x": 305,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "assign",
+   "icon": "InstanceGroup",
+   "label": "Assigned resources",
+   "x": 520,
+   "y": 250,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "score",
+   "icon": "Monitoring",
+   "label": "Confidence score and\nreadiness breakdown",
+   "x": 735,
+   "y": 250,
+   "new": true,
+   "callout": 3
+  }
+ ],
+ "edges": [
+  {
+   "from": "res",
+   "to": "app",
+   "label": "create application"
+  },
+  {
+   "from": "app",
+   "to": "assign",
+   "label": "assign"
+  },
+  {
+   "from": "assign",
+   "to": "score"
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  An application is created with a protection tier",
+  "2  Resources are assigned to it",
+  "3  The confidence score and readiness are read"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

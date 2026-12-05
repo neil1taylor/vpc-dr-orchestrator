@@ -8,6 +8,15 @@ By the end of this tutorial you will have:
 - A recurring test schedule
 - The test history listed
 
+![Test DR in a sandbox without affecting production: A sandbox test starts from existing snapshots; The test recovers the application in a sandbox; Results and history are read; A recurring schedule repeats the test.](images/08-dr-testing.drawio.svg)
+
+[Download the diagram](images/08-dr-testing.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. A sandbox test starts from existing snapshots.
+2. The test recovers the application in a sandbox.
+3. Results and history are read.
+4. A recurring schedule repeats the test.
+
 ## Before you begin
 
 - [Create DR applications and assign VPC resources to them](03-applications-and-resources.md) completed (application with assigned resources)

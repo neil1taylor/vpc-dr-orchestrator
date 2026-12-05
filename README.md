@@ -1,10 +1,18 @@
-# IBM Cloud DR Orchestrator
+# IBM Cloud DR Orchestrator for VPC disaster recovery
 
-A SaaS disaster recovery orchestration platform for IBM Cloud VPC environments.
+A disaster recovery orchestration platform that protects IBM Cloud VPC applications with snapshots, cross-region copies and a guided failover.
+
+![How the DR Orchestrator protects a VPC: The backend runs on IBM Cloud Code Engine; PostgreSQL stores state; Snapshots and replication protect VPC resources.](tutorial/images/overview.drawio.svg)
+
+[Download the diagram](tutorial/images/overview.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what the DR Orchestrator creates.
+
+1. The backend runs on IBM Cloud Code Engine.
+2. PostgreSQL stores state.
+3. Snapshots and replication protect VPC resources.
 
 ## Get the app
 
-The app is open source. Download it with Git, then follow the setup below:
+The app is open source. Download it with Git, then follow the Quick Start section:
 
 ```bash
 git clone https://github.com/neil1taylor/vpc-dr-orchestrator.git vpc_dr

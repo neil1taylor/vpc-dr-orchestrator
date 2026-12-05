@@ -1,0 +1,86 @@
+{
+ "title": "Read DR costs, dashboards and reports",
+ "frames": [
+  {
+   "id": "pc",
+   "type": "enterprise",
+   "label": "DR Orchestrator",
+   "x": 40,
+   "y": 170,
+   "w": 1100,
+   "h": 300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "apps",
+   "icon": "Group",
+   "label": "Applications\nand tiers",
+   "x": 90,
+   "y": 250,
+   "muted": true
+  },
+  {
+   "id": "cost",
+   "icon": "Analytics",
+   "label": "Cost estimate and\ntier comparison",
+   "x": 305,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "dash",
+   "icon": "Monitoring",
+   "label": "Dashboard and\nsummaries",
+   "x": 305,
+   "y": 380,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "rep",
+   "icon": "Image",
+   "label": "Executive and\ncompliance reports",
+   "x": 520,
+   "y": 380,
+   "new": true,
+   "callout": 3
+  }
+ ],
+ "edges": [
+  {
+   "from": "apps",
+   "to": "cost"
+  },
+  {
+   "from": "apps",
+   "to": "dash",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     200,
+     274
+    ],
+    [
+     200,
+     404
+    ]
+   ]
+  },
+  {
+   "from": "dash",
+   "to": "rep"
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  Costs are estimated per application",
+  "2  The dashboard and summaries are read",
+  "3  Reports are generated"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

@@ -8,6 +8,15 @@ By the end of this tutorial you will have:
 - A list and detail view of the Terraform executions
 - Cloned resources destroyed again
 
+![Clone VPC topology to another region: Source networking is read and Terraform is generated; Terraform executions are listed and viewed; The cloned networking appears in the target region; The cloned resources are destroyed.](images/07-topology-and-terraform.drawio.svg)
+
+[Download the diagram](images/07-topology-and-terraform.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. Source networking is read and Terraform is generated.
+2. Terraform executions are listed and viewed.
+3. The cloned networking appears in the target region.
+4. The cloned resources are destroyed.
+
 ## Before you begin
 
 - [Create DR applications and assign VPC resources to them](03-applications-and-resources.md) completed (application with assigned resources)

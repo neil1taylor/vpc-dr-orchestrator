@@ -8,6 +8,14 @@ By the end of this tutorial you will have:
 - Continuous replication set up and started
 - DR agents registered
 
+![Set up standby and continuous replication: Standby infrastructure is provisioned and synced; Continuous replication is started; A DR agent is registered.](images/10-advanced-protection.drawio.svg)
+
+[Download the diagram](images/10-advanced-protection.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. Standby infrastructure is provisioned and synced.
+2. Continuous replication is started.
+3. A DR agent is registered.
+
 ## Before you begin
 
 - [Create DR applications and assign VPC resources to them](03-applications-and-resources.md) completed (applications exist)

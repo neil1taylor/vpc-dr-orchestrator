@@ -8,6 +8,14 @@ By the end of this tutorial you will have:
 - Notification rules in place
 - MSP tenants, API keys and email settings configured
 
+![Connect integrations and MSP tenants: Integrations send alerts to Slack, PagerDuty and webhooks; MSP tenants are created; API keys are created.](images/12-integrations-msp-settings.drawio.svg)
+
+[Download the diagram](images/12-integrations-msp-settings.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are what this tutorial sets up or runs.
+
+1. Integrations send alerts to Slack, PagerDuty and webhooks.
+2. MSP tenants are created.
+3. API keys are created.
+
 ## Before you begin
 
 - [Set up and run the DR Orchestrator on your own computer](01-setup-and-first-run.md) completed (backend running)

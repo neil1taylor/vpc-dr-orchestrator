@@ -1,4 +1,4 @@
-# IBM Cloud DR Orchestrator — CLI Tutorial
+# Follow the DR Orchestrator CLI tutorials from setup to cloud
 
 A hands-on, terminal-first walkthrough of every feature in the DR Orchestrator platform. No browser required — just `curl`, `jq`, and your terminal.
 
@@ -8,9 +8,19 @@ The app itself is in the [vpc-dr-orchestrator repository](https://github.com/nei
 
 Over 13 tutorials (tutorials 01 and 13 each have two parts) you will set up a local development environment, discover VPC resources, define disaster-recovery applications across four protection tiers, configure replication schedules, execute failover and failback workflows, generate Terraform for topology cloning, run sandbox DR tests, produce executive and compliance reports, manage integrations and multi-tenant MSP hierarchies, and finally deploy the full stack to IBM Cloud.
 
+![Follow the 13 DR Orchestrator tutorials in order: Set up the app and verify it; Discover, group and replicate; Recover and test; Report and manage; Deploy to IBM Cloud.](images/README.drawio.svg)
+
+[Download the diagram](images/README.drawio.svg) to open and edit it in draw.io. Grey labels are context that already exists; bold labels are the tutorials in this series.
+
+1. Set up the app and verify it.
+2. Discover, group and replicate.
+3. Recover and test.
+4. Report and manage.
+5. Deploy to IBM Cloud.
+
 ## Prerequisites
 
-**Required:**
+The required tools are:
 
 | Tool | Version | Check |
 |------|---------|-------|
@@ -21,7 +31,7 @@ Over 13 tutorials (tutorials 01 and 13 each have two parts) you will set up a lo
 | jq | 1.6+ | `jq --version` |
 | make | Any | `make --version` |
 
-**Optional (for "Real IBM Cloud" sections):**
+The optional tools, for the "Real IBM Cloud" sections, are:
 
 | Tool | Version | Check |
 |------|---------|-------|

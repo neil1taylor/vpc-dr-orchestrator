@@ -1,0 +1,102 @@
+{
+ "title": "Return an application to its source region",
+ "frames": [
+  {
+   "id": "src",
+   "type": "public",
+   "label": "Source region (restored)",
+   "x": 40,
+   "y": 170,
+   "w": 560,
+   "h": 300
+  },
+  {
+   "id": "tgt",
+   "type": "public",
+   "label": "Target region (running the application)",
+   "x": 760,
+   "y": 170,
+   "w": 480,
+   "h": 300,
+   "color": "#8D8D8D",
+   "muted": true
+  }
+ ],
+ "nodes": [
+  {
+   "id": "req",
+   "icon": "Code",
+   "label": "Failback request\n/failback/initiate",
+   "x": 90,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "conf",
+   "icon": "SecurityServices",
+   "label": "Confirmation gate\n/failback/confirm",
+   "x": 300,
+   "y": 250,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "back",
+   "icon": "VirtualServer",
+   "label": "Application\nback in source region",
+   "x": 480,
+   "y": 380,
+   "new": true,
+   "callout": 3
+  },
+  {
+   "id": "run",
+   "icon": "VirtualServer",
+   "label": "Application running\nafter failover",
+   "x": 900,
+   "y": 250,
+   "muted": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "req",
+   "to": "conf"
+  },
+  {
+   "from": "conf",
+   "to": "back",
+   "exit": "right",
+   "entry": "top",
+   "waypoints": [
+    [
+     504,
+     274
+    ]
+   ]
+  },
+  {
+   "from": "run",
+   "to": "back",
+   "label": "data and traffic return",
+   "exit": "bottom",
+   "entry": "right",
+   "waypoints": [
+    [
+     924,
+     404
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  The failback is started",
+  "2  The confirmation gate is confirmed",
+  "3  The application runs in its source region again"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}

@@ -1,0 +1,89 @@
+{
+ "title": "Connect integrations and MSP tenants",
+ "frames": [
+  {
+   "id": "pc",
+   "type": "enterprise",
+   "label": "DR Orchestrator",
+   "x": 40,
+   "y": 170,
+   "w": 560,
+   "h": 300
+  },
+  {
+   "id": "ext",
+   "type": "public",
+   "label": "External services",
+   "x": 700,
+   "y": 170,
+   "w": 560,
+   "h": 300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "ev",
+   "icon": "Auditing",
+   "label": "Alerts and events",
+   "x": 90,
+   "y": 250,
+   "muted": true
+  },
+  {
+   "id": "int",
+   "icon": "Code",
+   "label": "Integrations and\nnotification rules",
+   "x": 300,
+   "y": 250,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "tn",
+   "icon": "Group",
+   "label": "MSP tenants",
+   "x": 90,
+   "y": 380,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "apikeys",
+   "icon": "IAM",
+   "label": "API keys",
+   "x": 300,
+   "y": 380,
+   "new": true,
+   "callout": 3
+  },
+  {
+   "id": "slack",
+   "icon": "CloudMessaging",
+   "label": "Slack, PagerDuty,\nwebhooks",
+   "x": 870,
+   "y": 250,
+   "muted": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "ev",
+   "to": "int"
+  },
+  {
+   "from": "int",
+   "to": "slack",
+   "exit": "right",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "Bold: what this tutorial sets up or runs",
+  "1  Integrations send alerts to Slack, PagerDuty and webhooks",
+  "2  MSP tenants are created",
+  "3  API keys are created"
+ ],
+ "legend_width": 620,
+ "width": 1280,
+ "height": 640
+}
