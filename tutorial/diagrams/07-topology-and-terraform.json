@@ -5,21 +5,18 @@
    "id": "src",
    "type": "public",
    "label": "Source region",
-   "x": 40,
-   "y": 170,
-   "w": 420,
-   "h": 300,
-   "color": "#8D8D8D",
-   "muted": true
+   "muted": true,
+   "color": "#8D8D8D"
+  },
+  {
+   "id": "orch",
+   "type": "enterprise",
+   "label": "DR Orchestrator"
   },
   {
    "id": "tgt",
    "type": "public",
-   "label": "Target region",
-   "x": 760,
-   "y": 170,
-   "w": 500,
-   "h": 300
+   "label": "Target region"
   }
  ],
  "nodes": [
@@ -27,25 +24,30 @@
    "id": "net",
    "icon": "Router",
    "label": "Source networking\nsubnets, security groups",
-   "x": 90,
-   "y": 250,
-   "muted": true
+   "x": 60,
+   "y": 100,
+   "in": "src",
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "gen",
    "icon": "Schematics",
    "label": "Generated Terraform",
-   "x": 300,
-   "y": 250,
+   "x": 420,
+   "y": 100,
+   "in": "orch",
    "new": true,
-   "callout": 1
+   "callout": 1,
+   "label_side": "top"
   },
   {
    "id": "exe",
    "icon": "Code",
    "label": "Terraform execution\nstatus and output",
-   "x": 300,
-   "y": 380,
+   "x": 420,
+   "y": 320,
+   "in": "orch",
    "new": true,
    "callout": 2
   },
@@ -53,17 +55,20 @@
    "id": "clone",
    "icon": "Router",
    "label": "Cloned networking",
-   "x": 900,
-   "y": 250,
+   "x": 800,
+   "y": 100,
+   "in": "tgt",
    "new": true,
-   "callout": 3
+   "callout": 3,
+   "label_side": "top"
   },
   {
    "id": "des",
    "icon": "Code",
    "label": "Destroy request",
-   "x": 1090,
-   "y": 250,
+   "x": 650,
+   "y": 320,
+   "in": "orch",
    "new": true,
    "callout": 4
   }
@@ -72,33 +77,29 @@
   {
    "from": "net",
    "to": "gen",
+   "exit": "right",
+   "entry": "left",
    "label": "clone-topology"
   },
   {
    "from": "gen",
    "to": "exe",
-   "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     400,
-     274
-    ],
-    [
-     400,
-     404
-    ]
-   ]
+   "exit": "bottom",
+   "entry": "top"
   },
   {
    "from": "gen",
-   "to": "clone"
+   "to": "clone",
+   "exit": "right",
+   "entry": "left",
+   "label": "apply"
   },
   {
    "from": "des",
    "to": "clone",
-   "exit": "left",
-   "entry": "right"
+   "exit": "right",
+   "entry": "bottom",
+   "label": "destroy"
   }
  ],
  "legend": [
@@ -107,8 +108,5 @@
   "2  Terraform executions are listed and viewed",
   "3  The cloned networking appears in the target region",
   "4  The cloned resources are destroyed"
- ],
- "legend_width": 620,
- "width": 1280,
- "height": 640
+ ]
 }

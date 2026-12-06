@@ -5,21 +5,13 @@
    "id": "src",
    "type": "public",
    "label": "Region us-south (source)",
-   "x": 40,
-   "y": 150,
-   "w": 420,
-   "h": 330,
-   "color": "#8D8D8D",
-   "muted": true
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "tgt",
    "type": "public",
-   "label": "Region us-east (target)",
-   "x": 760,
-   "y": 150,
-   "w": 480,
-   "h": 330
+   "label": "Region us-east (target)"
   }
  ],
  "nodes": [
@@ -27,24 +19,28 @@
    "id": "vsi",
    "icon": "VirtualServer",
    "label": "Application VSIs\nE-Commerce Platform",
-   "x": 120,
-   "y": 230,
-   "muted": true
+   "x": 60,
+   "y": 60,
+   "in": "src",
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "snap",
    "icon": "Snapshot",
    "label": "Snapshots",
-   "x": 320,
-   "y": 230,
-   "muted": true
+   "x": 300,
+   "y": 60,
+   "in": "src",
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "orch",
    "icon": "Code",
    "label": "DR Orchestrator\nPOST /api/v1/recovery",
-   "x": 120,
-   "y": 380,
+   "x": 300,
+   "y": 330,
    "new": true,
    "callout": 1
   },
@@ -52,8 +48,9 @@
    "id": "restored",
    "icon": "BlockVolume",
    "label": "Restored volumes",
-   "x": 840,
-   "y": 230,
+   "x": 680,
+   "y": 60,
+   "in": "tgt",
    "new": true,
    "callout": 2
   },
@@ -61,25 +58,36 @@
    "id": "rvsi",
    "icon": "VirtualServer",
    "label": "Provisioned VSIs",
-   "x": 1040,
-   "y": 230,
+   "x": 900,
+   "y": 60,
+   "in": "tgt",
    "new": true,
-   "callout": 3
+   "callout": 3,
+   "label_side": "top"
   },
   {
    "id": "dns",
    "icon": "DNS",
    "label": "DNS cutover",
-   "x": 940,
-   "y": 380,
+   "x": 900,
+   "y": 280,
+   "in": "tgt",
    "new": true,
    "callout": 4
   }
  ],
  "edges": [
   {
+   "from": "vsi",
+   "to": "snap",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
    "from": "snap",
    "to": "restored",
+   "exit": "right",
+   "entry": "left",
    "label": "copied snapshots"
   },
   {
@@ -87,11 +95,21 @@
    "to": "tgt",
    "exit": "right",
    "entry": "left",
-   "label": "request"
+   "label": "1  request"
   },
   {
    "from": "restored",
-   "to": "rvsi"
+   "to": "rvsi",
+   "exit": "right",
+   "entry": "left",
+   "label": "restore, provision"
+  },
+  {
+   "from": "rvsi",
+   "to": "dns",
+   "exit": "bottom",
+   "entry": "top",
+   "label": "cut over after you confirm"
   }
  ],
  "legend": [
@@ -100,8 +118,5 @@
   "2  Volumes are restored from snapshots in us-east",
   "3  VSIs are provisioned in us-east",
   "4  DNS is cut over once you confirm the gate"
- ],
- "legend_width": 560,
- "width": 1280,
- "height": 960
+ ]
 }

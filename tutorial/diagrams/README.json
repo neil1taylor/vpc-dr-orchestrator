@@ -4,20 +4,16 @@
   {
    "id": "pc",
    "type": "enterprise",
-   "label": "Your computer (mock mode)",
-   "x": 40,
-   "y": 170,
-   "w": 1160,
-   "h": 300
+   "label": "Your computer (mock mode)"
   },
   {
    "id": "cloud",
    "type": "public",
    "label": "IBM Cloud (optional)",
-   "x": 40,
-   "y": 520,
-   "w": 1160,
-   "h": 200
+   "x": 440,
+   "y": 330,
+   "w": 460,
+   "h": 140
   }
  ],
  "nodes": [
@@ -25,8 +21,9 @@
    "id": "s",
    "icon": "Code",
    "label": "Tutorial 01\nSet up and verify",
-   "x": 90,
-   "y": 250,
+   "x": 60,
+   "y": 100,
+   "in": "pc",
    "new": true,
    "callout": 1
   },
@@ -34,8 +31,9 @@
    "id": "d",
    "icon": "Analytics",
    "label": "Tutorials 02 to 04\nDiscover, group,\nreplicate",
-   "x": 330,
-   "y": 250,
+   "x": 290,
+   "y": 100,
+   "in": "pc",
    "new": true,
    "callout": 2
   },
@@ -43,8 +41,9 @@
    "id": "r",
    "icon": "VirtualServer",
    "label": "Tutorials 05 to 08\nFail over, fail back,\nclone, test",
-   "x": 570,
-   "y": 250,
+   "x": 520,
+   "y": 100,
+   "in": "pc",
    "new": true,
    "callout": 3
   },
@@ -52,17 +51,20 @@
    "id": "m",
    "icon": "Monitoring",
    "label": "Tutorials 09 to 12\nReports, advanced\nprotection, alerts",
-   "x": 810,
-   "y": 250,
+   "x": 760,
+   "y": 100,
+   "in": "pc",
    "new": true,
-   "callout": 4
+   "callout": 4,
+   "label_side": "top"
   },
   {
    "id": "dep",
    "icon": "Microservices",
    "label": "Tutorial 13\nDeploy to IBM Cloud",
-   "x": 1060,
-   "y": 600,
+   "x": 760,
+   "y": 380,
+   "in": "cloud",
    "new": true,
    "callout": 5
   }
@@ -70,27 +72,28 @@
  "edges": [
   {
    "from": "s",
-   "to": "d"
+   "to": "d",
+   "exit": "right",
+   "entry": "left"
   },
   {
    "from": "d",
-   "to": "r"
+   "to": "r",
+   "exit": "right",
+   "entry": "left"
   },
   {
    "from": "r",
-   "to": "m"
+   "to": "m",
+   "exit": "right",
+   "entry": "left"
   },
   {
    "from": "m",
    "to": "dep",
-   "exit": "right",
+   "exit": "bottom",
    "entry": "top",
-   "waypoints": [
-    [
-     1084,
-     274
-    ]
-   ]
+   "dashed": true
   }
  ],
  "legend": [
@@ -100,8 +103,5 @@
   "3  Recover and test",
   "4  Report and manage",
   "5  Deploy to IBM Cloud"
- ],
- "legend_width": 620,
- "width": 1280,
- "height": 960
+ ]
 }

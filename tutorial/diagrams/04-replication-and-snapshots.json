@@ -4,20 +4,12 @@
   {
    "id": "src",
    "type": "public",
-   "label": "Source region",
-   "x": 40,
-   "y": 170,
-   "w": 520,
-   "h": 300
+   "label": "Source region"
   },
   {
    "id": "tgt",
    "type": "public",
-   "label": "Target region",
-   "x": 760,
-   "y": 170,
-   "w": 500,
-   "h": 300
+   "label": "Target region"
   }
  ],
  "nodes": [
@@ -25,73 +17,82 @@
    "id": "vsi",
    "icon": "BlockVolume",
    "label": "Application volumes",
-   "x": 90,
-   "y": 250,
-   "muted": true
-  },
-  {
-   "id": "sched",
-   "icon": "Code",
-   "label": "Replication schedule",
-   "x": 90,
-   "y": 380,
-   "new": true,
-   "callout": 1
+   "x": 60,
+   "y": 100,
+   "in": "src",
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "snap",
    "icon": "Snapshot",
    "label": "Snapshots",
-   "x": 300,
-   "y": 380,
+   "x": 330,
+   "y": 100,
+   "in": "src",
    "new": true,
-   "callout": 2
+   "callout": 2,
+   "label_side": "top"
+  },
+  {
+   "id": "sched",
+   "icon": "Code",
+   "label": "Replication schedule",
+   "x": 330,
+   "y": 320,
+   "in": "src",
+   "new": true,
+   "callout": 1
   },
   {
    "id": "copy",
    "icon": "Snapshot",
    "label": "Copied snapshots",
-   "x": 900,
-   "y": 380,
+   "x": 700,
+   "y": 100,
+   "in": "tgt",
    "new": true,
-   "callout": 3
+   "callout": 3,
+   "label_side": "top"
   },
   {
    "id": "rpo",
    "icon": "Monitoring",
    "label": "RPO compliance check",
-   "x": 1090,
-   "y": 380,
+   "x": 700,
+   "y": 320,
+   "in": "tgt",
    "new": true,
    "callout": 4
   }
  ],
  "edges": [
   {
-   "from": "sched",
-   "to": "snap"
-  },
-  {
    "from": "vsi",
    "to": "snap",
-   "label": "snapshot",
    "exit": "right",
-   "entry": "top",
-   "waypoints": [
-    [
-     324,
-     274
-    ]
-   ]
+   "entry": "left",
+   "label": "snapshot"
+  },
+  {
+   "from": "sched",
+   "to": "snap",
+   "exit": "top",
+   "entry": "bottom",
+   "label": "runs"
   },
   {
    "from": "snap",
    "to": "copy",
+   "exit": "right",
+   "entry": "left",
    "label": "cross-region copy"
   },
   {
    "from": "copy",
-   "to": "rpo"
+   "to": "rpo",
+   "exit": "bottom",
+   "entry": "top"
   }
  ],
  "legend": [
@@ -100,8 +101,5 @@
   "2  Snapshots are taken",
   "3  Snapshots are copied to the target region",
   "4  The RPO is checked against the target"
- ],
- "legend_width": 620,
- "width": 1280,
- "height": 640
+ ]
 }

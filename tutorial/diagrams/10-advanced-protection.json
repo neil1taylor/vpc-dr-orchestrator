@@ -4,20 +4,12 @@
   {
    "id": "orch",
    "type": "enterprise",
-   "label": "DR Orchestrator",
-   "x": 40,
-   "y": 170,
-   "w": 420,
-   "h": 300
+   "label": "DR Orchestrator"
   },
   {
    "id": "tgt",
    "type": "public",
-   "label": "Target region",
-   "x": 620,
-   "y": 170,
-   "w": 640,
-   "h": 300
+   "label": "Target region"
   }
  ],
  "nodes": [
@@ -25,16 +17,19 @@
    "id": "orchn",
    "icon": "Microservices",
    "label": "Backend API",
-   "x": 110,
-   "y": 250,
-   "muted": true
+   "x": 60,
+   "y": 190,
+   "in": "orch",
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "stby",
    "icon": "VirtualServer",
    "label": "Standby infrastructure\nprovisioned and synced",
-   "x": 700,
-   "y": 250,
+   "x": 540,
+   "y": 40,
+   "in": "tgt",
    "new": true,
    "callout": 1
   },
@@ -42,8 +37,9 @@
    "id": "cont",
    "icon": "BlockVolume",
    "label": "Continuous replication",
-   "x": 960,
-   "y": 250,
+   "x": 540,
+   "y": 210,
+   "in": "tgt",
    "new": true,
    "callout": 2
   },
@@ -51,8 +47,9 @@
    "id": "agent",
    "icon": "Bastion",
    "label": "DR agent VSI\nregistered",
-   "x": 830,
+   "x": 540,
    "y": 380,
+   "in": "tgt",
    "new": true,
    "callout": 3
   }
@@ -61,40 +58,23 @@
   {
    "from": "orchn",
    "to": "stby",
+   "exit": "right",
+   "entry": "left",
    "label": "standby/provision and sync"
   },
   {
    "from": "orchn",
    "to": "cont",
-   "exit": "top",
-   "entry": "top",
-   "waypoints": [
-    [
-     134,
-     205
-    ],
-    [
-     984,
-     205
-    ]
-   ]
+   "exit": "right",
+   "entry": "left",
+   "label": "start replication"
   },
   {
    "from": "orchn",
    "to": "agent",
-   "label": "command",
    "exit": "right",
    "entry": "left",
-   "waypoints": [
-    [
-     250,
-     274
-    ],
-    [
-     250,
-     404
-    ]
-   ]
+   "label": "command"
   }
  ],
  "legend": [
@@ -102,8 +82,5 @@
   "1  Standby infrastructure is provisioned and synced",
   "2  Continuous replication is started",
   "3  A DR agent is registered"
- ],
- "legend_width": 620,
- "width": 1280,
- "height": 640
+ ]
 }

@@ -4,11 +4,7 @@
   {
    "id": "pc",
    "type": "enterprise",
-   "label": "DR Orchestrator",
-   "x": 40,
-   "y": 170,
-   "w": 1100,
-   "h": 300
+   "label": "DR Orchestrator"
   }
  ],
  "nodes": [
@@ -16,16 +12,19 @@
    "id": "res",
    "icon": "VirtualServer",
    "label": "Discovered resources\n(unassigned)",
-   "x": 90,
-   "y": 250,
-   "muted": true
+   "x": 60,
+   "y": 100,
+   "in": "pc",
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "app",
    "icon": "Group",
    "label": "Application\nwith a protection tier",
-   "x": 305,
-   "y": 250,
+   "x": 310,
+   "y": 100,
+   "in": "pc",
    "new": true,
    "callout": 1
   },
@@ -33,8 +32,9 @@
    "id": "assign",
    "icon": "InstanceGroup",
    "label": "Assigned resources",
-   "x": 520,
-   "y": 250,
+   "x": 560,
+   "y": 100,
+   "in": "pc",
    "new": true,
    "callout": 2
   },
@@ -42,8 +42,9 @@
    "id": "score",
    "icon": "Monitoring",
    "label": "Confidence score and\nreadiness breakdown",
-   "x": 735,
-   "y": 250,
+   "x": 800,
+   "y": 100,
+   "in": "pc",
    "new": true,
    "callout": 3
   }
@@ -52,16 +53,23 @@
   {
    "from": "res",
    "to": "app",
+   "exit": "right",
+   "entry": "left",
    "label": "create application"
   },
   {
    "from": "app",
    "to": "assign",
+   "exit": "right",
+   "entry": "left",
    "label": "assign"
   },
   {
    "from": "assign",
-   "to": "score"
+   "to": "score",
+   "exit": "right",
+   "entry": "left",
+   "label": "score"
   }
  ],
  "legend": [
@@ -69,8 +77,5 @@
   "1  An application is created with a protection tier",
   "2  Resources are assigned to it",
   "3  The confidence score and readiness are read"
- ],
- "legend_width": 620,
- "width": 1280,
- "height": 640
+ ]
 }

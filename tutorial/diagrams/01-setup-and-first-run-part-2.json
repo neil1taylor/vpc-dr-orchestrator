@@ -4,11 +4,7 @@
   {
    "id": "pc",
    "type": "enterprise",
-   "label": "Your computer",
-   "x": 40,
-   "y": 170,
-   "w": 980,
-   "h": 300
+   "label": "Your computer"
   }
  ],
  "nodes": [
@@ -16,24 +12,29 @@
    "id": "curl",
    "icon": "Browser",
    "label": "curl and jq",
-   "x": 90,
-   "y": 250,
-   "muted": true
+   "x": 60,
+   "y": 160,
+   "in": "pc",
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "be",
    "icon": "Microservices",
    "label": "Backend\nport 8080",
-   "x": 305,
-   "y": 250,
-   "muted": true
+   "x": 320,
+   "y": 160,
+   "in": "pc",
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "health",
    "icon": "MonitoringLogging",
    "label": "/api/v1/health and\n/api/v1/readiness",
-   "x": 520,
-   "y": 250,
+   "x": 640,
+   "y": 60,
+   "in": "pc",
    "new": true,
    "callout": 1
   },
@@ -41,8 +42,9 @@
    "id": "seed",
    "icon": "BlockVolume",
    "label": "Seed data\n/api/v1/applications",
-   "x": 520,
-   "y": 380,
+   "x": 640,
+   "y": 280,
+   "in": "pc",
    "new": true,
    "callout": 2
   }
@@ -51,35 +53,28 @@
   {
    "from": "curl",
    "to": "be",
+   "exit": "right",
+   "entry": "left",
    "label": "request"
   },
   {
    "from": "be",
-   "to": "health"
+   "to": "health",
+   "exit": "right",
+   "entry": "left",
+   "label": "1  check"
   },
   {
    "from": "be",
    "to": "seed",
    "exit": "right",
    "entry": "left",
-   "waypoints": [
-    [
-     415,
-     274
-    ],
-    [
-     415,
-     404
-    ]
-   ]
+   "label": "2  list"
   }
  ],
  "legend": [
   "Bold: what this tutorial sets up or runs",
   "1  The health and readiness checks respond",
   "2  The seed data lists through the API"
- ],
- "legend_width": 620,
- "width": 1280,
- "height": 640
+ ]
 }

@@ -4,11 +4,7 @@
   {
    "id": "pc",
    "type": "enterprise",
-   "label": "Your computer",
-   "x": 40,
-   "y": 170,
-   "w": 980,
-   "h": 300
+   "label": "Your computer"
   }
  ],
  "nodes": [
@@ -16,8 +12,9 @@
    "id": "clone",
    "icon": "Code",
    "label": "Repository clone\nvpc-dr-orchestrator",
-   "x": 90,
-   "y": 250,
+   "x": 60,
+   "y": 100,
+   "in": "pc",
    "new": true,
    "callout": 1
   },
@@ -25,8 +22,9 @@
    "id": "db",
    "icon": "DataServices",
    "label": "PostgreSQL\n(vpc_dr database)",
-   "x": 305,
-   "y": 250,
+   "x": 320,
+   "y": 100,
+   "in": "pc",
    "new": true,
    "callout": 2
   },
@@ -34,8 +32,9 @@
    "id": "be",
    "icon": "Microservices",
    "label": "Backend\nport 8080",
-   "x": 520,
-   "y": 250,
+   "x": 580,
+   "y": 100,
+   "in": "pc",
    "new": true,
    "callout": 3
   },
@@ -43,8 +42,9 @@
    "id": "seed",
    "icon": "BlockVolume",
    "label": "Seed data",
-   "x": 735,
-   "y": 250,
+   "x": 820,
+   "y": 100,
+   "in": "pc",
    "new": true,
    "callout": 4
   }
@@ -53,16 +53,22 @@
   {
    "from": "clone",
    "to": "db",
+   "exit": "right",
+   "entry": "left",
    "label": "configure .env"
   },
   {
    "from": "db",
    "to": "be",
+   "exit": "right",
+   "entry": "left",
    "label": "migrations"
   },
   {
    "from": "be",
    "to": "seed",
+   "exit": "right",
+   "entry": "left",
    "label": "load"
   }
  ],
@@ -72,8 +78,5 @@
   "2  PostgreSQL runs and holds the vpc_dr database",
   "3  The backend starts in mock mode on port 8080",
   "4  The seed data is loaded into the database"
- ],
- "legend_width": 620,
- "width": 1280,
- "height": 640
+ ]
 }
