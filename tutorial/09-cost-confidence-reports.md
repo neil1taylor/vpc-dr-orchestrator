@@ -1,5 +1,7 @@
 # View DR costs, dashboards and reports in the DR Orchestrator
 
+<!-- evidence: none -->
+
 Estimate DR costs per application, compare tiers, read the dashboards, and generate executive and compliance reports with the DR Orchestrator API.
 
 By the end of this tutorial you will have:
@@ -246,7 +248,7 @@ curl -s -X POST $BASE_URL/api/v1/reports/generate/executive \
   -H "Content-Type: application/json" \
   -d '{
     "account_id": "'$ACCOUNT_ID'"
-  }' | jq '{id, report_type, title, generated_at}'
+  }' | tee /tmp/response.json | jq '{id, report_type, title, generated_at}'
 ```
 
 Expected response:
@@ -263,9 +265,7 @@ Expected response:
 Save the report ID:
 
 ```bash
-export REPORT_ID=$(curl -s -X POST $BASE_URL/api/v1/reports/generate/executive \
-  -H "Content-Type: application/json" \
-  -d '{"account_id": "'$ACCOUNT_ID'"}' | jq -r '.id')
+export REPORT_ID=$(jq -r '.id' /tmp/response.json)
 echo "REPORT_ID=$REPORT_ID"
 ```
 

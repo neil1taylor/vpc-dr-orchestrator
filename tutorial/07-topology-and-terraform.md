@@ -1,5 +1,7 @@
 # Clone VPC topology and review Terraform executions
 
+<!-- evidence: none -->
+
 Clone the VPC networking of an application to the target region with the DR Orchestrator, review the Terraform it generates, and manage the executions.
 
 By the end of this tutorial you will have:
@@ -45,7 +47,7 @@ For **Business** and higher tiers, the networking is pre-provisioned. For **Crit
 Generate and execute Terraform for the application's target region:
 
 ```bash
-curl -s -X POST $BASE_URL/api/v1/applications/$APP_ID/clone-topology | jq
+curl -s -X POST $BASE_URL/api/v1/applications/$APP_ID/clone-topology | tee /tmp/response.json | jq
 ```
 
 Expected response:
@@ -62,7 +64,7 @@ Expected response:
 Save the execution ID:
 
 ```bash
-export EXEC_ID=$(curl -s -X POST $BASE_URL/api/v1/applications/$APP_ID/clone-topology | jq -r '.execution_id')
+export EXEC_ID=$(jq -r '.execution_id' /tmp/response.json)
 echo "EXEC_ID=$EXEC_ID"
 ```
 

@@ -1,5 +1,7 @@
 # Create DR applications and assign VPC resources to them
 
+<!-- evidence: none -->
+
 Create applications in the DR Orchestrator, pick a protection tier for each, assign discovered VPC resources, and read the confidence score and readiness.
 
 By the end of this tutorial you will have:
@@ -59,7 +61,7 @@ curl -s -X POST $BASE_URL/api/v1/applications \
     "source_region": "us-south",
     "target_region": "us-east",
     "account_id": "'$ACCOUNT_ID'"
-  }' | jq
+  }' | tee /tmp/response.json | jq
 ```
 
 Expected response:
@@ -83,16 +85,7 @@ The confidence score starts at 0 — it increases as you assign resources, confi
 Save the application ID:
 
 ```bash
-export NEW_APP_ID=$(curl -s -X POST $BASE_URL/api/v1/applications \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Tutorial Web App",
-    "description": "Three-tier web application for tutorial walkthrough",
-    "tier": "business",
-    "source_region": "us-south",
-    "target_region": "us-east",
-    "account_id": "'$ACCOUNT_ID'"
-  }' | jq -r '.id')
+export NEW_APP_ID=$(jq -r '.id' /tmp/response.json)
 echo "NEW_APP_ID=$NEW_APP_ID"
 ```
 

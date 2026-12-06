@@ -1,5 +1,7 @@
 # Schedule replication and copy snapshots across regions
 
+<!-- evidence: none -->
+
 Create a replication schedule for an application in the DR Orchestrator, take an on-demand snapshot, copy snapshots to the target region, and check RPO.
 
 By the end of this tutorial you will have:
@@ -52,7 +54,7 @@ curl -s -X POST $BASE_URL/api/v1/replication/schedules \
   -H "Content-Type: application/json" \
   -d '{
     "application_id": "'$APP_ID'"
-  }' | jq
+  }' | tee /tmp/response.json | jq
 ```
 
 Expected response:
@@ -75,11 +77,7 @@ Since the E-Commerce Platform is `critical` tier, the RPO target is 1 hour and s
 Save the schedule ID:
 
 ```bash
-export SCHEDULE_ID=$(curl -s -X POST $BASE_URL/api/v1/replication/schedules \
-  -H "Content-Type: application/json" \
-  -d '{
-    "application_id": "'$APP_ID'"
-  }' | jq -r '.id')
+export SCHEDULE_ID=$(jq -r '.id' /tmp/response.json)
 echo "SCHEDULE_ID=$SCHEDULE_ID"
 ```
 

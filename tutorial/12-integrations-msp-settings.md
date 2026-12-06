@@ -1,5 +1,7 @@
 # Set up integrations, MSP tenants and settings
 
+<!-- evidence: none -->
+
 Connect Slack, PagerDuty and webhooks to the DR Orchestrator, set notification rules, set up multi-tenant MSP hierarchies, and manage API keys and email.
 
 By the end of this tutorial you will have:
@@ -196,7 +198,7 @@ curl -s -X POST $BASE_URL/api/v1/tenants \
     "tenant_type": "msp_parent",
     "max_applications": 100,
     "max_accounts": 20
-  }' | jq
+  }' | tee /tmp/response.json | jq
 ```
 
 Expected response:
@@ -220,15 +222,7 @@ Expected response:
 Save the parent tenant ID:
 
 ```bash
-export PARENT_TENANT_ID=$(curl -s -X POST $BASE_URL/api/v1/tenants \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Acme Cloud Services",
-    "slug": "acme-cloud",
-    "tenant_type": "msp_parent",
-    "max_applications": 100,
-    "max_accounts": 20
-  }' | jq -r '.id')
+export PARENT_TENANT_ID=$(jq -r '.id' /tmp/response.json)
 echo "PARENT_TENANT_ID=$PARENT_TENANT_ID"
 ```
 

@@ -1,5 +1,7 @@
 # Configure standby and continuous replication for DR tiers
 
+<!-- evidence: none -->
+
 Provision standby infrastructure, set up continuous replication, and register DR agents for the Critical and Always On tiers in the DR Orchestrator.
 
 By the end of this tutorial you will have:
@@ -183,7 +185,7 @@ curl -s -X POST $BASE_URL/api/v1/applications/$PAYMENT_APP_ID/continuous-replica
     "replication_type": "db_streaming",
     "source_config": "{\"host\": \"db-primary.us-south\", \"port\": 5432, \"database\": \"payments\"}",
     "target_config": "{\"host\": \"db-replica.us-east\", \"port\": 5432, \"database\": \"payments\"}"
-  }' | jq
+  }' | tee /tmp/response.json | jq
 ```
 
 Expected response:
@@ -207,13 +209,7 @@ Expected response:
 Save the replication ID:
 
 ```bash
-export REPL_ID=$(curl -s -X POST $BASE_URL/api/v1/applications/$PAYMENT_APP_ID/continuous-replication \
-  -H "Content-Type: application/json" \
-  -d '{
-    "replication_type": "db_streaming",
-    "source_config": "{\"host\": \"db-primary.us-south\", \"port\": 5432, \"database\": \"payments\"}",
-    "target_config": "{\"host\": \"db-replica.us-east\", \"port\": 5432, \"database\": \"payments\"}"
-  }' | jq -r '.id')
+export REPL_ID=$(jq -r '.id' /tmp/response.json)
 echo "REPL_ID=$REPL_ID"
 ```
 
@@ -291,7 +287,7 @@ curl -s -X POST $BASE_URL/api/v1/agents/register \
     "region": "us-south",
     "account_id": "'$ACCOUNT_ID'",
     "capabilities": ["replication_monitor", "health_check", "failover_coordinator"]
-  }' | jq
+  }' | tee /tmp/response.json | jq
 ```
 
 Expected response:
@@ -311,14 +307,7 @@ Expected response:
 Save the agent ID:
 
 ```bash
-export AGENT_ID=$(curl -s -X POST $BASE_URL/api/v1/agents/register \
-  -H "Content-Type: application/json" \
-  -d '{
-    "vsi_id": "agent-vsi-us-south-001",
-    "region": "us-south",
-    "account_id": "'$ACCOUNT_ID'",
-    "capabilities": ["replication_monitor", "health_check", "failover_coordinator"]
-  }' | jq -r '.id')
+export AGENT_ID=$(jq -r '.id' /tmp/response.json)
 echo "AGENT_ID=$AGENT_ID"
 ```
 
