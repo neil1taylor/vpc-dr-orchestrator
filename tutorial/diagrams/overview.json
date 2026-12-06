@@ -4,11 +4,7 @@
   {
    "id": "cloud",
    "type": "public",
-   "label": "IBM Cloud",
-   "x": 40,
-   "y": 170,
-   "w": 1220,
-   "h": 320
+   "label": "IBM Cloud"
   }
  ],
  "nodes": [
@@ -16,16 +12,19 @@
    "id": "ui",
    "icon": "Browser",
    "label": "Frontend\nReact",
-   "x": 90,
-   "y": 250,
-   "muted": true
+   "x": 60,
+   "y": 170,
+   "in": "cloud",
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "cp",
    "icon": "Microservices",
    "label": "Control plane\nCode Engine",
-   "x": 330,
-   "y": 250,
+   "x": 340,
+   "y": 170,
+   "in": "cloud",
    "new": true,
    "callout": 1
   },
@@ -33,8 +32,9 @@
    "id": "db",
    "icon": "DataServices",
    "label": "PostgreSQL",
-   "x": 570,
-   "y": 250,
+   "x": 640,
+   "y": 60,
+   "in": "cloud",
    "new": true,
    "callout": 2
   },
@@ -42,16 +42,19 @@
    "id": "vpc",
    "icon": "VirtualServer",
    "label": "Protected VPC\nresources",
-   "x": 570,
-   "y": 380,
-   "muted": true
+   "x": 640,
+   "y": 280,
+   "in": "cloud",
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "snap",
    "icon": "Snapshot",
    "label": "Snapshots and\nreplication",
-   "x": 810,
-   "y": 380,
+   "x": 880,
+   "y": 280,
+   "in": "cloud",
    "new": true,
    "callout": 3
   }
@@ -59,31 +62,30 @@
  "edges": [
   {
    "from": "ui",
-   "to": "cp"
+   "to": "cp",
+   "exit": "right",
+   "entry": "left"
   },
   {
    "from": "cp",
-   "to": "db"
+   "to": "db",
+   "exit": "right",
+   "entry": "left",
+   "label": "state"
   },
   {
    "from": "cp",
    "to": "vpc",
    "exit": "right",
    "entry": "left",
-   "waypoints": [
-    [
-     440,
-     274
-    ],
-    [
-     440,
-     404
-    ]
-   ]
+   "label": "manages"
   },
   {
    "from": "vpc",
-   "to": "snap"
+   "to": "snap",
+   "exit": "right",
+   "entry": "left",
+   "label": "protected by"
   }
  ],
  "legend": [
@@ -91,8 +93,5 @@
   "1  The backend runs on IBM Cloud Code Engine",
   "2  PostgreSQL stores state",
   "3  Snapshots and replication protect VPC resources"
- ],
- "legend_width": 620,
- "width": 1280,
- "height": 640
+ ]
 }

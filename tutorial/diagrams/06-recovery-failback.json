@@ -4,22 +4,18 @@
   {
    "id": "src",
    "type": "public",
-   "label": "Source region (restored)",
-   "x": 40,
-   "y": 170,
-   "w": 560,
-   "h": 300
+   "label": "Source region (restored)"
   },
   {
    "id": "tgt",
    "type": "public",
-   "label": "Target region (running the application)",
-   "x": 760,
-   "y": 170,
-   "w": 480,
-   "h": 300,
+   "label": "Target region",
+   "muted": true,
    "color": "#8D8D8D",
-   "muted": true
+   "x": 380,
+   "y": 300,
+   "w": 420,
+   "h": 150
   }
  ],
  "nodes": [
@@ -27,8 +23,9 @@
    "id": "req",
    "icon": "Code",
    "label": "Failback request\n/failback/initiate",
-   "x": 90,
-   "y": 250,
+   "x": 60,
+   "y": 60,
+   "in": "src",
    "new": true,
    "callout": 1
   },
@@ -36,8 +33,9 @@
    "id": "conf",
    "icon": "SecurityServices",
    "label": "Confirmation gate\n/failback/confirm",
-   "x": 300,
-   "y": 250,
+   "x": 320,
+   "y": 60,
+   "in": "src",
    "new": true,
    "callout": 2
   },
@@ -45,49 +43,43 @@
    "id": "back",
    "icon": "VirtualServer",
    "label": "Application\nback in source region",
-   "x": 480,
-   "y": 380,
+   "x": 600,
+   "y": 60,
+   "in": "src",
    "new": true,
-   "callout": 3
+   "callout": 3,
+   "label_side": "top"
   },
   {
    "id": "run",
    "icon": "VirtualServer",
    "label": "Application running\nafter failover",
-   "x": 900,
-   "y": 250,
-   "muted": true
+   "x": 600,
+   "y": 330,
+   "in": "tgt",
+   "muted": true,
+   "color": "#8D8D8D"
   }
  ],
  "edges": [
   {
    "from": "req",
-   "to": "conf"
+   "to": "conf",
+   "exit": "right",
+   "entry": "left"
   },
   {
    "from": "conf",
    "to": "back",
    "exit": "right",
-   "entry": "top",
-   "waypoints": [
-    [
-     504,
-     274
-    ]
-   ]
+   "entry": "left"
   },
   {
    "from": "run",
    "to": "back",
-   "label": "data and traffic return",
-   "exit": "bottom",
-   "entry": "right",
-   "waypoints": [
-    [
-     924,
-     404
-    ]
-   ]
+   "exit": "top",
+   "entry": "bottom",
+   "label": "data and traffic return"
   }
  ],
  "legend": [
@@ -95,8 +87,5 @@
   "1  The failback is started",
   "2  The confirmation gate is confirmed",
   "3  The application runs in its source region again"
- ],
- "legend_width": 620,
- "width": 1280,
- "height": 640
+ ]
 }

@@ -4,11 +4,7 @@
   {
    "id": "cloud",
    "type": "public",
-   "label": "IBM Cloud",
-   "x": 40,
-   "y": 170,
-   "w": 1100,
-   "h": 300
+   "label": "IBM Cloud"
   }
  ],
  "nodes": [
@@ -16,8 +12,9 @@
    "id": "env",
    "icon": "Code",
    "label": "Production environment\nvariables",
-   "x": 90,
-   "y": 250,
+   "x": 60,
+   "y": 170,
+   "in": "cloud",
    "new": true,
    "callout": 1
   },
@@ -25,16 +22,19 @@
    "id": "ce",
    "icon": "Microservices",
    "label": "Code Engine apps",
-   "x": 305,
-   "y": 250,
-   "muted": true
+   "x": 340,
+   "y": 170,
+   "in": "cloud",
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "fe",
    "icon": "Browser",
    "label": "Frontend",
-   "x": 520,
-   "y": 250,
+   "x": 640,
+   "y": 60,
+   "in": "cloud",
    "new": true,
    "callout": 2
   },
@@ -42,8 +42,9 @@
    "id": "mon",
    "icon": "Monitoring",
    "label": "Monitoring and\nupdates",
-   "x": 520,
-   "y": 380,
+   "x": 640,
+   "y": 280,
+   "in": "cloud",
    "new": true,
    "callout": 3
   }
@@ -51,27 +52,24 @@
  "edges": [
   {
    "from": "env",
-   "to": "ce"
+   "to": "ce",
+   "exit": "right",
+   "entry": "left",
+   "label": "configure"
   },
   {
    "from": "ce",
-   "to": "fe"
+   "to": "fe",
+   "exit": "right",
+   "entry": "left",
+   "label": "serves"
   },
   {
    "from": "ce",
    "to": "mon",
    "exit": "right",
    "entry": "left",
-   "waypoints": [
-    [
-     415,
-     274
-    ],
-    [
-     415,
-     404
-    ]
-   ]
+   "label": "observe"
   }
  ],
  "legend": [
@@ -79,8 +77,5 @@
   "1  Production variables are set",
   "2  The frontend is reachable",
   "3  The deployment is monitored, updated, then torn down"
- ],
- "legend_width": 620,
- "width": 1280,
- "height": 640
+ ]
 }

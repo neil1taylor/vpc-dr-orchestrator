@@ -4,20 +4,18 @@
   {
    "id": "pc",
    "type": "enterprise",
-   "label": "DR Orchestrator",
-   "x": 40,
-   "y": 170,
-   "w": 560,
-   "h": 300
+   "label": "DR Orchestrator"
+  },
+  {
+   "id": "set",
+   "type": "zone",
+   "label": "Settings",
+   "in": "pc"
   },
   {
    "id": "ext",
    "type": "public",
-   "label": "External services",
-   "x": 700,
-   "y": 170,
-   "w": 560,
-   "h": 300
+   "label": "External services"
   }
  ],
  "nodes": [
@@ -25,16 +23,19 @@
    "id": "ev",
    "icon": "Auditing",
    "label": "Alerts and events",
-   "x": 90,
-   "y": 250,
-   "muted": true
+   "x": 60,
+   "y": 100,
+   "in": "pc",
+   "muted": true,
+   "color": "#8D8D8D"
   },
   {
    "id": "int",
    "icon": "Code",
    "label": "Integrations and\nnotification rules",
-   "x": 300,
-   "y": 250,
+   "x": 330,
+   "y": 100,
+   "in": "pc",
    "new": true,
    "callout": 1
   },
@@ -42,8 +43,9 @@
    "id": "tn",
    "icon": "Group",
    "label": "MSP tenants",
-   "x": 90,
-   "y": 380,
+   "x": 150,
+   "y": 320,
+   "in": "set",
    "new": true,
    "callout": 2
   },
@@ -51,8 +53,9 @@
    "id": "apikeys",
    "icon": "IAM",
    "label": "API keys",
-   "x": 300,
-   "y": 380,
+   "x": 370,
+   "y": 320,
+   "in": "set",
    "new": true,
    "callout": 3
   },
@@ -60,21 +63,27 @@
    "id": "slack",
    "icon": "CloudMessaging",
    "label": "Slack, PagerDuty,\nwebhooks",
-   "x": 870,
-   "y": 250,
-   "muted": true
+   "x": 700,
+   "y": 100,
+   "in": "ext",
+   "muted": true,
+   "color": "#8D8D8D"
   }
  ],
  "edges": [
   {
    "from": "ev",
-   "to": "int"
+   "to": "int",
+   "exit": "right",
+   "entry": "left",
+   "label": "notification rules"
   },
   {
    "from": "int",
    "to": "slack",
    "exit": "right",
-   "entry": "left"
+   "entry": "left",
+   "label": "sends alerts"
   }
  ],
  "legend": [
@@ -82,8 +91,5 @@
   "1  Integrations send alerts to Slack, PagerDuty and webhooks",
   "2  MSP tenants are created",
   "3  API keys are created"
- ],
- "legend_width": 620,
- "width": 1280,
- "height": 640
+ ]
 }
