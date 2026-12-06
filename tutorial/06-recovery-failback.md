@@ -1,5 +1,7 @@
 # Fail back an application with the DR Orchestrator
 
+<!-- evidence: none -->
+
 Return an application to its source region after a completed failover. Start the failback in the DR Orchestrator, confirm it, and verify the final state.
 
 By the end of this tutorial you will have:

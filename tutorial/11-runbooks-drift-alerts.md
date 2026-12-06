@@ -1,5 +1,7 @@
 # Generate runbooks and manage drift and alerts
 
+<!-- evidence: none -->
+
 Generate and optimize AI runbooks in the DR Orchestrator, check configuration drift, and acknowledge and resolve alerts raised for your applications.
 
 By the end of this tutorial you will have:
@@ -44,7 +46,7 @@ Runbooks are step-by-step recovery procedures tailored to an application's tier,
 ### Step 1: Generate a Runbook
 
 ```bash
-curl -s -X POST $BASE_URL/api/v1/reports/ai/generate-runbook/$APP_ID | jq
+curl -s -X POST $BASE_URL/api/v1/reports/ai/generate-runbook/$APP_ID | tee /tmp/response.json | jq
 ```
 
 Expected response:
@@ -99,7 +101,7 @@ Expected response:
 Save the runbook ID:
 
 ```bash
-export RUNBOOK_ID=$(curl -s -X POST $BASE_URL/api/v1/reports/ai/generate-runbook/$APP_ID | jq -r '.runbook_id')
+export RUNBOOK_ID=$(jq -r '.runbook_id' /tmp/response.json)
 echo "RUNBOOK_ID=$RUNBOOK_ID"
 ```
 

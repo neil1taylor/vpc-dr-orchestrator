@@ -1,5 +1,7 @@
 # Verify the DR Orchestrator API on your own computer (part 2)
 
+<!-- evidence: none -->
+
 Start the frontend, set the base URL and confirm with the health check, readiness check and seed data that the DR Orchestrator API answers. This is part 2 of 2.
 
 By the end of this tutorial you will have:
@@ -170,6 +172,10 @@ Save the first application ID:
 export APP_ID=$(curl -s $BASE_URL/api/v1/applications | jq -r '.items[0].id')
 echo "APP_ID=$APP_ID"
 ```
+
+## Clean up
+
+Tutorials 02 to 12 create records in the local database. To stop and keep your data, press Ctrl+C in the terminal that runs `make dev-backend`, then run `podman-compose stop postgres`. To remove the database and all records, run `podman-compose down -v` from the repository folder. The `-v` option deletes the `pgdata` volume that holds the data. `make dev-db` and `make seed` recreate it.
 
 ## Next Steps
 

@@ -1,5 +1,7 @@
 # Run sandbox DR tests and schedule recurring tests
 
+<!-- evidence: none -->
+
 Run a sandbox DR test for an application in the DR Orchestrator, follow its progress, read the results, and create a recurring test schedule.
 
 By the end of this tutorial you will have:
@@ -50,7 +52,7 @@ This gives you real data on whether your DR configuration meets its targets.
 ## Step 1: Run a Sandbox Test
 
 ```bash
-curl -s -X POST $BASE_URL/api/v1/tests/$APP_ID/run | jq
+curl -s -X POST $BASE_URL/api/v1/tests/$APP_ID/run | tee /tmp/response.json | jq
 ```
 
 Expected response:
@@ -77,7 +79,7 @@ Expected response:
 Save the test ID:
 
 ```bash
-export TEST_ID=$(curl -s -X POST $BASE_URL/api/v1/tests/$APP_ID/run | jq -r '.id')
+export TEST_ID=$(jq -r '.id' /tmp/response.json)
 echo "TEST_ID=$TEST_ID"
 ```
 

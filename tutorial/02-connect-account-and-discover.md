@@ -1,5 +1,7 @@
 # Connect an IBM Cloud account and discover VPC resources
 
+<!-- evidence: none -->
+
 Connect an IBM Cloud account to the DR Orchestrator, run a discovery scan of its VPC resources, review what it finds, and use the suggested groupings.
 
 By the end of this tutorial you will have:
@@ -66,7 +68,7 @@ curl -s -X POST $BASE_URL/api/v1/settings/accounts \
     "name": "Tutorial Account",
     "ibm_cloud_account_id": "tutorial-acct-001",
     "api_key": "mock-api-key-for-tutorial"
-  }' | jq
+  }' | tee /tmp/response.json | jq
 ```
 
 Expected response:
@@ -83,13 +85,7 @@ Expected response:
 Save the new account ID:
 
 ```bash
-export TUTORIAL_ACCOUNT_ID=$(curl -s -X POST $BASE_URL/api/v1/settings/accounts \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Tutorial Account",
-    "ibm_cloud_account_id": "tutorial-acct-001",
-    "api_key": "mock-api-key-for-tutorial"
-  }' | jq -r '.id')
+export TUTORIAL_ACCOUNT_ID=$(jq -r '.id' /tmp/response.json)
 echo "TUTORIAL_ACCOUNT_ID=$TUTORIAL_ACCOUNT_ID"
 ```
 
@@ -126,7 +122,7 @@ curl -s -X POST $BASE_URL/api/v1/discovery/scan \
   -d '{
     "account_id": "'$ACCOUNT_ID'",
     "region": "us-south"
-  }' | jq
+  }' | tee /tmp/response.json | jq
 ```
 
 Expected response:
@@ -156,12 +152,7 @@ Expected response:
 Save the scan ID:
 
 ```bash
-export SCAN_ID=$(curl -s -X POST $BASE_URL/api/v1/discovery/scan \
-  -H "Content-Type: application/json" \
-  -d '{
-    "account_id": "'$ACCOUNT_ID'",
-    "region": "us-south"
-  }' | jq -r '.scan_id')
+export SCAN_ID=$(jq -r '.scan_id' /tmp/response.json)
 echo "SCAN_ID=$SCAN_ID"
 ```
 

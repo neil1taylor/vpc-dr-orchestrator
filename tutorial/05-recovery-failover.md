@@ -1,5 +1,7 @@
 # Fail over an application with the DR Orchestrator
 
+<!-- evidence: none -->
+
 Start a failover for an application in the DR Orchestrator, follow its progress as a plain-language narrative, confirm the safety gate, and cancel if needed.
 
 By the end of this tutorial you will have:
@@ -59,7 +61,7 @@ curl -s -X POST $BASE_URL/api/v1/recovery \
     "application_id": "'$APP_ID'",
     "event_type": "failover",
     "target_region": "us-east"
-  }' | jq
+  }' | tee /tmp/response.json | jq
 ```
 
 Expected response:
@@ -80,13 +82,7 @@ Expected response:
 Save the recovery event ID:
 
 ```bash
-export EVENT_ID=$(curl -s -X POST $BASE_URL/api/v1/recovery \
-  -H "Content-Type: application/json" \
-  -d '{
-    "application_id": "'$APP_ID'",
-    "event_type": "failover",
-    "target_region": "us-east"
-  }' | jq -r '.id')
+export EVENT_ID=$(jq -r '.id' /tmp/response.json)
 echo "EVENT_ID=$EVENT_ID"
 ```
 
