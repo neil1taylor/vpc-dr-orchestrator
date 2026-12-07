@@ -52,17 +52,13 @@ async def get_dashboard(db: AsyncSession = Depends(get_db)):
 
     # At risk: apps with schedule but RPO exceeded (use service for accuracy)
     statuses = await replication_manager.get_all_replication_status(db)
-    at_risk_applications = sum(
-        1 for s in statuses if s["status"] == "at_risk"
-    )
+    at_risk_applications = sum(1 for s in statuses if s["status"] == "at_risk")
 
     avg_result = await db.execute(select(func.avg(Application.confidence_score)))
     avg_raw = avg_result.scalar_one()
     average_confidence = round(float(avg_raw), 1) if avg_raw is not None else 0.0
 
-    alerts_result = await db.execute(
-        select(func.count(Alert.id)).where(Alert.status == "active")
-    )
+    alerts_result = await db.execute(select(func.count(Alert.id)).where(Alert.status == "active"))
     active_alerts = alerts_result.scalar_one()
 
     # Calculate total estimated monthly cost
@@ -116,9 +112,7 @@ async def generate_executive_report(
     body: GenerateReportRequest, db: AsyncSession = Depends(get_db)
 ):
     """Generate an executive DR summary report."""
-    report = await report_generator.generate_executive_report(
-        UUID(body.account_id), db
-    )
+    report = await report_generator.generate_executive_report(UUID(body.account_id), db)
     return GeneratedReportResponse(
         id=str(report.id),
         report_type=report.report_type,
@@ -136,9 +130,7 @@ async def generate_compliance_report_full(
     body: GenerateReportRequest, db: AsyncSession = Depends(get_db)
 ):
     """Generate a compliance report with RPO/RTO tracking."""
-    report = await report_generator.generate_compliance_report(
-        UUID(body.account_id), db
-    )
+    report = await report_generator.generate_compliance_report(UUID(body.account_id), db)
     return GeneratedReportResponse(
         id=str(report.id),
         report_type=report.report_type,
@@ -152,13 +144,9 @@ async def generate_compliance_report_full(
 
 
 @router.post("/generate/cost", response_model=GeneratedReportResponse)
-async def generate_cost_report(
-    body: GenerateReportRequest, db: AsyncSession = Depends(get_db)
-):
+async def generate_cost_report(body: GenerateReportRequest, db: AsyncSession = Depends(get_db)):
     """Generate a cost analysis report."""
-    report = await report_generator.generate_cost_report(
-        UUID(body.account_id), db
-    )
+    report = await report_generator.generate_cost_report(UUID(body.account_id), db)
     return GeneratedReportResponse(
         id=str(report.id),
         report_type=report.report_type,
@@ -178,9 +166,7 @@ async def list_generated_reports(
     db: AsyncSession = Depends(get_db),
 ):
     """List previously generated reports for an account."""
-    query = select(GeneratedReport).where(
-        GeneratedReport.account_id == UUID(account_id)
-    )
+    query = select(GeneratedReport).where(GeneratedReport.account_id == UUID(account_id))
     if report_type:
         query = query.where(GeneratedReport.report_type == report_type)
     query = query.order_by(GeneratedReport.generated_at.desc())
@@ -201,13 +187,9 @@ async def list_generated_reports(
 
 
 @router.get("/generated/{report_id}", response_model=GeneratedReportResponse)
-async def get_generated_report(
-    report_id: str, db: AsyncSession = Depends(get_db)
-):
+async def get_generated_report(report_id: str, db: AsyncSession = Depends(get_db)):
     """Retrieve a specific generated report."""
-    result = await db.execute(
-        select(GeneratedReport).where(GeneratedReport.id == UUID(report_id))
-    )
+    result = await db.execute(select(GeneratedReport).where(GeneratedReport.id == UUID(report_id)))
     report = result.scalar_one_or_none()
     if not report:
         raise HTTPException(status_code=404, detail="Report not found")
@@ -235,9 +217,7 @@ async def download_generated_report(
     Query params:
         format: "json" (default) or "pdf"
     """
-    result = await db.execute(
-        select(GeneratedReport).where(GeneratedReport.id == UUID(report_id))
-    )
+    result = await db.execute(select(GeneratedReport).where(GeneratedReport.id == UUID(report_id)))
     report = result.scalar_one_or_none()
     if not report:
         raise HTTPException(status_code=404, detail="Report not found")
@@ -271,13 +251,9 @@ async def download_generated_report(
 
 
 @router.get("/readiness/{application_id}", response_model=ReadinessBreakdown)
-async def get_readiness_breakdown(
-    application_id: str, db: AsyncSession = Depends(get_db)
-):
+async def get_readiness_breakdown(application_id: str, db: AsyncSession = Depends(get_db)):
     """Get detailed readiness breakdown for an application."""
-    breakdown = await confidence_service.get_readiness_breakdown(
-        UUID(application_id), db
-    )
+    breakdown = await confidence_service.get_readiness_breakdown(UUID(application_id), db)
     return ReadinessBreakdown(**breakdown)
 
 
@@ -285,18 +261,14 @@ async def get_readiness_breakdown(
 
 
 @router.get("/metrics/snapshots", response_model=SnapshotMetrics)
-async def get_snapshot_metrics(
-    account_id: str = Query(...), db: AsyncSession = Depends(get_db)
-):
+async def get_snapshot_metrics(account_id: str = Query(...), db: AsyncSession = Depends(get_db)):
     """Get snapshot metrics for an account."""
     data = await metrics_collector.get_snapshot_metrics(UUID(account_id), db)
     return SnapshotMetrics(**data)
 
 
 @router.get("/metrics/storage", response_model=StorageMetrics)
-async def get_storage_metrics(
-    account_id: str = Query(...), db: AsyncSession = Depends(get_db)
-):
+async def get_storage_metrics(account_id: str = Query(...), db: AsyncSession = Depends(get_db)):
     """Get storage consumption metrics for an account."""
     data = await metrics_collector.get_storage_metrics(UUID(account_id), db)
     return StorageMetrics(**data)
@@ -312,9 +284,7 @@ async def get_agent_health_metrics(
 
 
 @router.get("/metrics/events", response_model=list[EventTimelineEntry])
-async def get_event_timeline(
-    account_id: str = Query(...), db: AsyncSession = Depends(get_db)
-):
+async def get_event_timeline(account_id: str = Query(...), db: AsyncSession = Depends(get_db)):
     """Get recent events timeline for an account."""
     events = await metrics_collector.get_event_timeline(UUID(account_id), db)
     return [EventTimelineEntry(**e) for e in events]
@@ -341,9 +311,7 @@ async def get_anomalies(
 
 
 @router.post("/anomalies/{anomaly_id}/resolve")
-async def resolve_anomaly(
-    anomaly_id: str, db: AsyncSession = Depends(get_db)
-):
+async def resolve_anomaly(anomaly_id: str, db: AsyncSession = Depends(get_db)):
     """Mark an anomaly as resolved."""
     from app.services.anomaly_detector import anomaly_detector
 
@@ -372,15 +340,11 @@ async def update_baselines(db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/anomalies/baselines/{resource_id}")
-async def get_resource_baselines(
-    resource_id: str, db: AsyncSession = Depends(get_db)
-):
+async def get_resource_baselines(resource_id: str, db: AsyncSession = Depends(get_db)):
     """Get statistical baselines for a specific resource."""
     from app.services.anomaly_detector import anomaly_detector
 
-    baselines = await anomaly_detector.get_resource_baselines(
-        UUID(resource_id), db
-    )
+    baselines = await anomaly_detector.get_resource_baselines(UUID(resource_id), db)
     return {"baselines": baselines}
 
 
@@ -388,9 +352,7 @@ async def get_resource_baselines(
 
 
 @router.post("/ai/generate-runbook/{application_id}")
-async def ai_generate_runbook(
-    application_id: str, db: AsyncSession = Depends(get_db)
-):
+async def ai_generate_runbook(application_id: str, db: AsyncSession = Depends(get_db)):
     """Generate an AI-powered recovery runbook for an application."""
     from app.services.ai_assist import AIAssist
 
@@ -400,9 +362,7 @@ async def ai_generate_runbook(
 
 
 @router.post("/ai/optimize-runbook/{runbook_id}")
-async def ai_optimize_runbook(
-    runbook_id: str, db: AsyncSession = Depends(get_db)
-):
+async def ai_optimize_runbook(runbook_id: str, db: AsyncSession = Depends(get_db)):
     """Get AI optimization suggestions for an existing runbook."""
     from app.services.ai_assist import AIAssist
 
@@ -412,9 +372,7 @@ async def ai_optimize_runbook(
 
 
 @router.get("/ai/explain-plan/{application_id}")
-async def ai_explain_plan(
-    application_id: str, db: AsyncSession = Depends(get_db)
-):
+async def ai_explain_plan(application_id: str, db: AsyncSession = Depends(get_db)):
     """Get a natural-language explanation of the recovery plan."""
     from app.services.ai_assist import AIAssist
 

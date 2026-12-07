@@ -54,9 +54,7 @@ class AlertingService:
                 )
                 app = app_result.scalar_one_or_none()
                 if app:
-                    recipients = await email_service.get_account_recipients(
-                        app.account_id, db
-                    )
+                    recipients = await email_service.get_account_recipients(app.account_id, db)
                 else:
                     recipients = []
             else:
@@ -125,9 +123,7 @@ class AlertingService:
 
         for app in apps:
             sched_result = await db.execute(
-                select(ReplicationSchedule).where(
-                    ReplicationSchedule.application_id == app.id
-                )
+                select(ReplicationSchedule).where(ReplicationSchedule.application_id == app.id)
             )
             schedule = sched_result.scalar_one_or_none()
 
@@ -148,8 +144,7 @@ class AlertingService:
                     severity="warning",
                     title=f"No snapshots taken: {app.name}",
                     message=(
-                        f"Application '{app.name}' has a schedule "
-                        f"but no snapshots have been taken."
+                        f"Application '{app.name}' has a schedule but no snapshots have been taken."
                     ),
                     app_id=app.id,
                 )

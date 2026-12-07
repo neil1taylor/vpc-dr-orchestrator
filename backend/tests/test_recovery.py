@@ -96,9 +96,7 @@ async def test_list_recovery_events(client: AsyncClient, test_app: Application):
 
 
 @pytest.mark.asyncio
-async def test_list_recovery_events_filter_by_app(
-    client: AsyncClient, test_app: Application
-):
+async def test_list_recovery_events_filter_by_app(client: AsyncClient, test_app: Application):
     await client.post(
         "/api/v1/recovery",
         json={
@@ -108,14 +106,10 @@ async def test_list_recovery_events_filter_by_app(
         },
     )
 
-    resp = await client.get(
-        "/api/v1/recovery", params={"application_id": str(test_app.id)}
-    )
+    resp = await client.get("/api/v1/recovery", params={"application_id": str(test_app.id)})
     assert resp.status_code == 200
     data = resp.json()
-    assert all(
-        item["application_id"] == str(test_app.id) for item in data["items"]
-    )
+    assert all(item["application_id"] == str(test_app.id) for item in data["items"])
 
 
 @pytest.mark.asyncio

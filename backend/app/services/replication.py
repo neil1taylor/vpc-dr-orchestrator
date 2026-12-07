@@ -44,18 +44,14 @@ class ReplicationManager:
     """Orchestrates snapshot scheduling and cross-region copies."""
 
     async def create_schedule(self, app_id: UUID, db: AsyncSession) -> ReplicationSchedule:
-        result = await db.execute(
-            select(Application).where(Application.id == app_id)
-        )
+        result = await db.execute(select(Application).where(Application.id == app_id))
         app = result.scalar_one_or_none()
         if not app:
             raise ValueError(f"Application {app_id} not found")
 
         # Check existing
         existing = await db.execute(
-            select(ReplicationSchedule).where(
-                ReplicationSchedule.application_id == app_id
-            )
+            select(ReplicationSchedule).where(ReplicationSchedule.application_id == app_id)
         )
         schedule = existing.scalar_one_or_none()
 
@@ -84,9 +80,7 @@ class ReplicationManager:
         return schedule
 
     async def take_snapshot(self, app_id: UUID, db: AsyncSession) -> list[Snapshot]:
-        result = await db.execute(
-            select(Application).where(Application.id == app_id)
-        )
+        result = await db.execute(select(Application).where(Application.id == app_id))
         app = result.scalar_one_or_none()
         if not app:
             raise ValueError(f"Application {app_id} not found")
@@ -119,8 +113,10 @@ class ReplicationManager:
             if snap_data.get("status") != "available" and provider_snapshot_id:
                 try:
                     snap_data = await wait_for_status(
-                        provider.get_snapshot, provider_snapshot_id,
-                        target_status="available", timeout=300,
+                        provider.get_snapshot,
+                        provider_snapshot_id,
+                        target_status="available",
+                        timeout=300,
                     )
                 except (TimeoutError, RuntimeError) as e:
                     logger.warning("Snapshot %s polling: %s", provider_snapshot_id, e)
@@ -138,16 +134,12 @@ class ReplicationManager:
 
         # Update schedule timestamps
         sched_result = await db.execute(
-            select(ReplicationSchedule).where(
-                ReplicationSchedule.application_id == app_id
-            )
+            select(ReplicationSchedule).where(ReplicationSchedule.application_id == app_id)
         )
         schedule = sched_result.scalar_one_or_none()
         if schedule:
             schedule.last_snapshot_at = now
-            schedule.next_snapshot_at = now + timedelta(
-                hours=schedule.snapshot_interval_hours
-            )
+            schedule.next_snapshot_at = now + timedelta(hours=schedule.snapshot_interval_hours)
             schedule.last_error = None
 
         await db.commit()
@@ -155,12 +147,8 @@ class ReplicationManager:
             await db.refresh(s)
         return snapshots
 
-    async def copy_snapshots_cross_region(
-        self, app_id: UUID, db: AsyncSession
-    ) -> list[Snapshot]:
-        result = await db.execute(
-            select(Application).where(Application.id == app_id)
-        )
+    async def copy_snapshots_cross_region(self, app_id: UUID, db: AsyncSession) -> list[Snapshot]:
+        result = await db.execute(select(Application).where(Application.id == app_id))
         app = result.scalar_one_or_none()
         if not app:
             raise ValueError(f"Application {app_id} not found")
@@ -204,20 +192,14 @@ class ReplicationManager:
             await db.refresh(c)
         return copies
 
-    async def get_replication_status(
-        self, app_id: UUID, db: AsyncSession
-    ) -> dict:
-        result = await db.execute(
-            select(Application).where(Application.id == app_id)
-        )
+    async def get_replication_status(self, app_id: UUID, db: AsyncSession) -> dict:
+        result = await db.execute(select(Application).where(Application.id == app_id))
         app = result.scalar_one_or_none()
         if not app:
             raise ValueError(f"Application {app_id} not found")
 
         sched_result = await db.execute(
-            select(ReplicationSchedule).where(
-                ReplicationSchedule.application_id == app_id
-            )
+            select(ReplicationSchedule).where(ReplicationSchedule.application_id == app_id)
         )
         schedule = sched_result.scalar_one_or_none()
 
@@ -257,14 +239,10 @@ class ReplicationManager:
             "application_name": app.name,
             "status": status,
             "last_snapshot_at": (
-                schedule.last_snapshot_at.isoformat()
-                if schedule.last_snapshot_at
-                else None
+                schedule.last_snapshot_at.isoformat() if schedule.last_snapshot_at else None
             ),
             "next_snapshot_at": (
-                schedule.next_snapshot_at.isoformat()
-                if schedule.next_snapshot_at
-                else None
+                schedule.next_snapshot_at.isoformat() if schedule.next_snapshot_at else None
             ),
             "rpo_target_hours": schedule.rpo_target_hours,
             "rpo_actual_hours": rpo_actual,

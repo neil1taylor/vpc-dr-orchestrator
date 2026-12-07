@@ -141,9 +141,7 @@ describe("MSPDashboardPage", () => {
     renderWithProviders(<MSPDashboardPage />);
 
     expect(
-      await screen.findByText(
-        "Manage tenants and view aggregated metrics",
-      ),
+      await screen.findByText("Manage tenants and view aggregated metrics"),
     ).toBeInTheDocument();
   });
 });

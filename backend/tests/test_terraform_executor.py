@@ -134,8 +134,10 @@ async def test_apply_raises_if_not_pending(
     db_session: AsyncSession, application: Application, tf_executor: TerraformExecutor
 ):
     execution = await tf_executor.plan(
-        hcl_content=HCL_CONTENT, working_dir=None,
-        db=db_session, application_id=application.id,
+        hcl_content=HCL_CONTENT,
+        working_dir=None,
+        db=db_session,
+        application_id=application.id,
     )
     # Apply once to move to completed
     await tf_executor.apply(execution.id, db_session)
@@ -153,8 +155,10 @@ async def test_destroy_transitions_topology_clone_to_topology_destroy(
     db_session: AsyncSession, application: Application, tf_executor: TerraformExecutor
 ):
     execution = await tf_executor.plan(
-        hcl_content=HCL_CONTENT, working_dir=None,
-        db=db_session, application_id=application.id,
+        hcl_content=HCL_CONTENT,
+        working_dir=None,
+        db=db_session,
+        application_id=application.id,
         execution_type="topology_clone",
     )
     await tf_executor.apply(execution.id, db_session)
@@ -180,8 +184,10 @@ async def test_destroy_raises_for_pending_status(
     db_session: AsyncSession, application: Application, tf_executor: TerraformExecutor
 ):
     execution = await tf_executor.plan(
-        hcl_content=HCL_CONTENT, working_dir=None,
-        db=db_session, application_id=application.id,
+        hcl_content=HCL_CONTENT,
+        working_dir=None,
+        db=db_session,
+        application_id=application.id,
     )
     # Execution is in pending state, cannot destroy
     with pytest.raises(ValueError, match="cannot be destroyed"):
@@ -196,8 +202,10 @@ async def test_get_execution_returns_execution(
     db_session: AsyncSession, application: Application, tf_executor: TerraformExecutor
 ):
     execution = await tf_executor.plan(
-        hcl_content=HCL_CONTENT, working_dir=None,
-        db=db_session, application_id=application.id,
+        hcl_content=HCL_CONTENT,
+        working_dir=None,
+        db=db_session,
+        application_id=application.id,
     )
     fetched = await tf_executor.get_execution(execution.id, db_session)
     assert fetched is not None
@@ -220,12 +228,16 @@ async def test_list_executions_returns_all(
     db_session: AsyncSession, application: Application, tf_executor: TerraformExecutor
 ):
     await tf_executor.plan(
-        hcl_content=HCL_CONTENT, working_dir=None,
-        db=db_session, application_id=application.id,
+        hcl_content=HCL_CONTENT,
+        working_dir=None,
+        db=db_session,
+        application_id=application.id,
     )
     await tf_executor.plan(
-        hcl_content=HCL_CONTENT, working_dir=None,
-        db=db_session, application_id=application.id,
+        hcl_content=HCL_CONTENT,
+        working_dir=None,
+        db=db_session,
+        application_id=application.id,
     )
     results = await tf_executor.list_executions(application_id=None, db=db_session)
     assert len(results) == 2
@@ -236,25 +248,33 @@ async def test_list_executions_filters_by_application(
     db_session: AsyncSession, account: Account, tf_executor: TerraformExecutor
 ):
     app1 = Application(
-        name="App1", tier="essential",
-        source_region="us-south", target_region="us-east",
+        name="App1",
+        tier="essential",
+        source_region="us-south",
+        target_region="us-east",
         account_id=account.id,
     )
     app2 = Application(
-        name="App2", tier="business",
-        source_region="us-south", target_region="eu-de",
+        name="App2",
+        tier="business",
+        source_region="us-south",
+        target_region="eu-de",
         account_id=account.id,
     )
     db_session.add_all([app1, app2])
     await db_session.flush()
 
     await tf_executor.plan(
-        hcl_content=HCL_CONTENT, working_dir=None,
-        db=db_session, application_id=app1.id,
+        hcl_content=HCL_CONTENT,
+        working_dir=None,
+        db=db_session,
+        application_id=app1.id,
     )
     await tf_executor.plan(
-        hcl_content=HCL_CONTENT, working_dir=None,
-        db=db_session, application_id=app2.id,
+        hcl_content=HCL_CONTENT,
+        working_dir=None,
+        db=db_session,
+        application_id=app2.id,
     )
 
     result = await tf_executor.list_executions(application_id=app1.id, db=db_session)

@@ -119,9 +119,7 @@ class TerraformExecutor:
             except TimeoutError:
                 process.kill()
                 await process.wait()
-                raise TimeoutError(
-                    f"Terraform command timed out after {timeout}s: {' '.join(cmd)}"
-                )
+                raise TimeoutError(f"Terraform command timed out after {timeout}s: {' '.join(cmd)}")
 
             stdout = stdout_bytes.decode("utf-8", errors="replace")
             stderr = stderr_bytes.decode("utf-8", errors="replace")
@@ -240,17 +238,17 @@ class TerraformExecutor:
                     "type": "ibm_is_instance",
                     "name": "dr_resource",
                     "provider": 'provider["registry.terraform.io/IBM-Cloud/ibm"]',
-                    "instances": [
-                        {"attributes": {"id": simulated_vsi_id, "status": "running"}}
-                    ],
+                    "instances": [{"attributes": {"id": simulated_vsi_id, "status": "running"}}],
                 }
             ],
         }
         execution.state_json = json.dumps(simulated_state)
-        execution.output_json = json.dumps({
-            "vsi_id": {"value": simulated_vsi_id},
-            "private_ip": {"value": "10.240.0.5"},
-        })
+        execution.output_json = json.dumps(
+            {
+                "vsi_id": {"value": simulated_vsi_id},
+                "private_ip": {"value": "10.240.0.5"},
+            }
+        )
         execution.status = "completed"
         await db.commit()
         await db.refresh(execution)
@@ -314,9 +312,7 @@ class TerraformExecutor:
 
         # Use simulation mode when mock provider is active (dev/test)
         if settings.use_mock_provider:
-            return await self._simulated_plan(
-                hcl_content, working_dir, execution, db
-            )
+            return await self._simulated_plan(hcl_content, working_dir, execution, db)
 
         # Set up workspace
         if working_dir is None:
@@ -419,8 +415,7 @@ class TerraformExecutor:
 
         if execution.status != "pending":
             raise ValueError(
-                f"Execution {execution_id} is not in pending status "
-                f"(current: {execution.status})"
+                f"Execution {execution_id} is not in pending status (current: {execution.status})"
             )
 
         # Use simulation mode when mock provider is active (dev/test)
@@ -531,8 +526,7 @@ class TerraformExecutor:
 
         if execution.status not in ("completed", "failed"):
             raise ValueError(
-                f"Execution {execution_id} cannot be destroyed "
-                f"(current status: {execution.status})"
+                f"Execution {execution_id} cannot be destroyed (current status: {execution.status})"
             )
 
         # Use simulation mode when mock provider is active (dev/test)
@@ -659,9 +653,7 @@ class TerraformExecutor:
         db: AsyncSession,
     ) -> list[TerraformExecution]:
         """List executions, optionally filtered by application."""
-        stmt = select(TerraformExecution).order_by(
-            TerraformExecution.created_at.desc()
-        )
+        stmt = select(TerraformExecution).order_by(TerraformExecution.created_at.desc())
         if application_id is not None:
             stmt = stmt.where(TerraformExecution.application_id == application_id)
         result = await db.execute(stmt)

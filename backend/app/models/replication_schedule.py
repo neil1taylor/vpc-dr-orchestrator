@@ -10,12 +10,8 @@ from app.models.base import Base, TimestampMixin, UUIDMixin
 class ReplicationSchedule(UUIDMixin, TimestampMixin, Base):
     __tablename__ = "replication_schedules"
 
-    application_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("applications.id"), unique=True
-    )
-    status: Mapped[str] = mapped_column(
-        String(50), default="active"
-    )  # active, paused, error
+    application_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("applications.id"), unique=True)
+    status: Mapped[str] = mapped_column(String(50), default="active")  # active, paused, error
     rpo_target_hours: Mapped[float] = mapped_column(Float, default=24.0)
     snapshot_interval_hours: Mapped[float] = mapped_column(Float, default=24.0)
     last_snapshot_at: Mapped[datetime | None] = mapped_column(

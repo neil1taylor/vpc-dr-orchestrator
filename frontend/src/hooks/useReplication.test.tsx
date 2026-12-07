@@ -20,19 +20,14 @@ import {
   useTakeSnapshot,
 } from "./useReplication";
 
-const mockApi = replicationApi as unknown as Record<
-  string,
-  ReturnType<typeof vi.fn>
->;
+const mockApi = replicationApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return function Wrapper({ children }: { children: ReactNode }) {
-    return (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
   };
 }
 
@@ -42,9 +37,7 @@ beforeEach(() => {
 
 describe("useReplicationStatus", () => {
   it("fetches replication status list", async () => {
-    const mockData = [
-      { application_id: "app-1", status: "active", last_snapshot: "2025-01-01" },
-    ];
+    const mockData = [{ application_id: "app-1", status: "active", last_snapshot: "2025-01-01" }];
     mockApi.listStatus.mockResolvedValue(mockData);
 
     const { result } = renderHook(() => useReplicationStatus(), {

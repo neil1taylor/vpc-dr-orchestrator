@@ -11,7 +11,12 @@ import {
   Modal,
 } from "@carbon/react";
 import { useApplication } from "../../hooks/useApplications";
-import { useStartDrill, useDrillStatus, useConfirmDrillStep, useCancelDrill } from "../../hooks/useTesting";
+import {
+  useStartDrill,
+  useDrillStatus,
+  useConfirmDrillStep,
+  useCancelDrill,
+} from "../../hooks/useTesting";
 
 interface DrillWizardProps {
   applicationId: string;
@@ -115,7 +120,9 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
             <h4 style={{ marginBottom: "1rem" }}>Step 1: Select Application</h4>
             {application ? (
               <Tile>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+                >
                   <div>
                     <p style={{ fontWeight: 600, fontSize: "1.125rem" }}>{application.name}</p>
                     <p style={{ color: "var(--cds-text-secondary)", marginTop: "0.25rem" }}>
@@ -123,8 +130,16 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
                     </p>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <Tag type="blue" size="md">{application.tier}</Tag>
-                    <p style={{ fontSize: "0.75rem", color: "var(--cds-text-secondary)", marginTop: "0.25rem" }}>
+                    <Tag type="blue" size="md">
+                      {application.tier}
+                    </Tag>
+                    <p
+                      style={{
+                        fontSize: "0.75rem",
+                        color: "var(--cds-text-secondary)",
+                        marginTop: "0.25rem",
+                      }}
+                    >
                       Confidence: {application.confidence_score}%
                     </p>
                   </div>
@@ -236,12 +251,19 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
                 id="impact-acknowledged"
                 labelText="I understand that this drill will impact production traffic and I accept the risks"
                 checked={impactAcknowledged}
-                onChange={(_: unknown, { checked }: { checked: boolean }) => setImpactAcknowledged(checked)}
+                onChange={(_: unknown, { checked }: { checked: boolean }) =>
+                  setImpactAcknowledged(checked)
+                }
               />
               <div style={{ marginTop: "1rem" }}>
                 <label
                   htmlFor="confirm-text"
-                  style={{ display: "block", fontSize: "0.875rem", color: "var(--cds-text-secondary)", marginBottom: "0.5rem" }}
+                  style={{
+                    display: "block",
+                    fontSize: "0.875rem",
+                    color: "var(--cds-text-secondary)",
+                    marginBottom: "0.5rem",
+                  }}
                 >
                   Type <strong>PROCEED</strong> to confirm:
                 </label>
@@ -292,17 +314,35 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
             {drillStatus && (
               <Tile>
                 <div style={{ marginBottom: "1rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
                     <p style={{ fontWeight: 600 }}>DNS Cutover in Progress</p>
                     <Tag
-                      type={drillStatus.status === "running" ? "blue" : drillStatus.status === "failed" ? "red" : "green"}
+                      type={
+                        drillStatus.status === "running"
+                          ? "blue"
+                          : drillStatus.status === "failed"
+                            ? "red"
+                            : "green"
+                      }
                       size="sm"
                     >
                       {drillStatus.status}
                     </Tag>
                   </div>
                   {drillStatus.dns_cutover_time_seconds != null && (
-                    <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem", marginTop: "0.5rem" }}>
+                    <p
+                      style={{
+                        color: "var(--cds-text-secondary)",
+                        fontSize: "0.875rem",
+                        marginTop: "0.5rem",
+                      }}
+                    >
                       DNS cutover completed in {drillStatus.dns_cutover_time_seconds}s
                     </p>
                   )}
@@ -312,7 +352,9 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
                   <InlineLoading description="Performing DNS cutover to target region..." />
                 )}
 
-                {(drillStatus.status === "verifying" || (drillStatus.status === "running" && drillStatus.dns_cutover_time_seconds != null)) && (
+                {(drillStatus.status === "verifying" ||
+                  (drillStatus.status === "running" &&
+                    drillStatus.dns_cutover_time_seconds != null)) && (
                   <Button
                     kind="primary"
                     size="sm"
@@ -340,11 +382,25 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
 
             <Tile style={{ marginBottom: "1rem" }}>
               <p style={{ fontWeight: 600, marginBottom: "0.5rem" }}>Verification Checklist</p>
-              <ul style={{ paddingLeft: "1.5rem", color: "var(--cds-text-secondary)", fontSize: "0.875rem" }}>
-                <li style={{ marginBottom: "0.25rem" }}>Confirm application endpoints are responding</li>
-                <li style={{ marginBottom: "0.25rem" }}>Verify database connectivity and data consistency</li>
-                <li style={{ marginBottom: "0.25rem" }}>Check load balancer health checks are passing</li>
-                <li style={{ marginBottom: "0.25rem" }}>Validate authentication and authorization flows</li>
+              <ul
+                style={{
+                  paddingLeft: "1.5rem",
+                  color: "var(--cds-text-secondary)",
+                  fontSize: "0.875rem",
+                }}
+              >
+                <li style={{ marginBottom: "0.25rem" }}>
+                  Confirm application endpoints are responding
+                </li>
+                <li style={{ marginBottom: "0.25rem" }}>
+                  Verify database connectivity and data consistency
+                </li>
+                <li style={{ marginBottom: "0.25rem" }}>
+                  Check load balancer health checks are passing
+                </li>
+                <li style={{ marginBottom: "0.25rem" }}>
+                  Validate authentication and authorization flows
+                </li>
                 <li style={{ marginBottom: "0.25rem" }}>Test critical user workflows end-to-end</li>
               </ul>
             </Tile>
@@ -352,7 +408,11 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
             {drillStatus?.service_verification_passed != null && (
               <InlineNotification
                 kind={drillStatus.service_verification_passed ? "success" : "error"}
-                title={drillStatus.service_verification_passed ? "Verification Passed" : "Verification Issues Detected"}
+                title={
+                  drillStatus.service_verification_passed
+                    ? "Verification Passed"
+                    : "Verification Issues Detected"
+                }
                 subtitle={
                   drillStatus.service_verification_passed
                     ? "All automated checks passed successfully."
@@ -432,19 +492,25 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
             {drillStatus && (
               <div>
                 <Tile style={{ marginBottom: "1rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <h5>Drill Outcome</h5>
-                    <Tag
-                      type={drillStatus.status === "completed" ? "green" : "red"}
-                      size="md"
-                    >
+                    <Tag type={drillStatus.status === "completed" ? "green" : "red"} size="md">
                       {drillStatus.status === "completed" ? "Successful" : "Failed"}
                     </Tag>
                   </div>
 
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                     <div>
-                      <p style={{ fontSize: "0.75rem", color: "var(--cds-text-secondary)" }}>DNS Cutover Time</p>
+                      <p style={{ fontSize: "0.75rem", color: "var(--cds-text-secondary)" }}>
+                        DNS Cutover Time
+                      </p>
                       <p style={{ fontWeight: 600 }}>
                         {drillStatus.dns_cutover_time_seconds != null
                           ? `${drillStatus.dns_cutover_time_seconds}s`
@@ -452,7 +518,9 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
                       </p>
                     </div>
                     <div>
-                      <p style={{ fontSize: "0.75rem", color: "var(--cds-text-secondary)" }}>Service Verification</p>
+                      <p style={{ fontSize: "0.75rem", color: "var(--cds-text-secondary)" }}>
+                        Service Verification
+                      </p>
                       <p style={{ fontWeight: 600 }}>
                         {drillStatus.service_verification_passed != null
                           ? drillStatus.service_verification_passed
@@ -462,7 +530,9 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
                       </p>
                     </div>
                     <div>
-                      <p style={{ fontSize: "0.75rem", color: "var(--cds-text-secondary)" }}>Cutback Time</p>
+                      <p style={{ fontSize: "0.75rem", color: "var(--cds-text-secondary)" }}>
+                        Cutback Time
+                      </p>
                       <p style={{ fontWeight: 600 }}>
                         {drillStatus.cutback_time_seconds != null
                           ? `${drillStatus.cutback_time_seconds}s`
@@ -470,7 +540,9 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
                       </p>
                     </div>
                     <div>
-                      <p style={{ fontSize: "0.75rem", color: "var(--cds-text-secondary)" }}>Total Duration</p>
+                      <p style={{ fontSize: "0.75rem", color: "var(--cds-text-secondary)" }}>
+                        Total Duration
+                      </p>
                       <p style={{ fontWeight: 600 }}>
                         {drillStatus.total_duration_seconds != null
                           ? `${Math.round(drillStatus.total_duration_seconds / 60)} min`
@@ -484,13 +556,7 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
                   <InlineNotification
                     kind="warning"
                     title="Issues Encountered"
-                    subtitle={
-                      <ul style={{ paddingLeft: "1rem", margin: "0.5rem 0 0 0" }}>
-                        {drillStatus.issues.map((issue, i) => (
-                          <li key={i}>{issue}</li>
-                        ))}
-                      </ul>
-                    }
+                    subtitle={drillStatus.issues.join("; ")}
                     lowContrast
                     hideCloseButton
                     style={{ marginBottom: "1rem" }}
@@ -580,8 +646,8 @@ export function DrillWizard({ applicationId, onComplete, onCancel }: DrillWizard
         onRequestSubmit={handleCancelDrill}
       >
         <p>
-          Aborting the drill will initiate an immediate cutback to the primary region.
-          This may cause additional traffic disruption.
+          Aborting the drill will initiate an immediate cutback to the primary region. This may
+          cause additional traffic disruption.
         </p>
         <p style={{ marginTop: "1rem", fontWeight: 600 }}>
           Are you sure you want to abort the drill?

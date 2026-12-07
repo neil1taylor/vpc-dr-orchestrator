@@ -12,9 +12,7 @@ describe("notificationStore", () => {
   });
 
   it("addNotification adds with auto-generated id", () => {
-    useNotificationStore
-      .getState()
-      .addNotification({ kind: "success", title: "Saved" });
+    useNotificationStore.getState().addNotification({ kind: "success", title: "Saved" });
 
     const { notifications } = useNotificationStore.getState();
     expect(notifications).toHaveLength(1);
@@ -38,12 +36,8 @@ describe("notificationStore", () => {
   });
 
   it("removeNotification removes by id", () => {
-    useNotificationStore
-      .getState()
-      .addNotification({ kind: "info", title: "Keep" });
-    useNotificationStore
-      .getState()
-      .addNotification({ kind: "error", title: "Remove" });
+    useNotificationStore.getState().addNotification({ kind: "info", title: "Keep" });
+    useNotificationStore.getState().addNotification({ kind: "error", title: "Remove" });
 
     const { notifications } = useNotificationStore.getState();
     expect(notifications).toHaveLength(2);
@@ -57,9 +51,7 @@ describe("notificationStore", () => {
   });
 
   it("removeNotification with nonexistent id does nothing", () => {
-    useNotificationStore
-      .getState()
-      .addNotification({ kind: "info", title: "Stays" });
+    useNotificationStore.getState().addNotification({ kind: "info", title: "Stays" });
 
     useNotificationStore.getState().removeNotification("nonexistent-id");
 

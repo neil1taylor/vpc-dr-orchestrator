@@ -30,9 +30,7 @@ describe("PagerDutySetup", () => {
 
     expect(screen.getByText("PagerDuty Integration")).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Connect PagerDuty to receive incident alerts for DR events.",
-      ),
+      screen.getByText("Connect PagerDuty to receive incident alerts for DR events."),
     ).toBeInTheDocument();
   });
 
@@ -45,20 +43,14 @@ describe("PagerDutySetup", () => {
   it("renders integration key input", () => {
     renderWithProviders(<PagerDutySetup />);
 
-    expect(
-      screen.getByLabelText("Integration key (routing key)"),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Integration key (routing key)")).toBeInTheDocument();
   });
 
   it("renders severity mapping section", () => {
     renderWithProviders(<PagerDutySetup />);
 
     expect(screen.getByText("Severity mapping")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Map DR events to PagerDuty severity levels.",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Map DR events to PagerDuty severity levels.")).toBeInTheDocument();
     expect(screen.getByLabelText("RPO Violation")).toBeInTheDocument();
     expect(screen.getByLabelText("Recovery Failed")).toBeInTheDocument();
     expect(screen.getByLabelText("Drift Detected")).toBeInTheDocument();
@@ -95,12 +87,8 @@ describe("PagerDutySetup", () => {
       },
     };
 
-    renderWithProviders(
-      <PagerDutySetup existingConfig={existingConfig} />,
-    );
+    renderWithProviders(<PagerDutySetup existingConfig={existingConfig} />);
 
-    expect(
-      screen.getByDisplayValue("DR Orchestrator"),
-    ).toBeInTheDocument();
+    expect(screen.getByDisplayValue("DR Orchestrator")).toBeInTheDocument();
   });
 });

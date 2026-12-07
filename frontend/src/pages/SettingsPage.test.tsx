@@ -67,9 +67,7 @@ describe("SettingsPage", () => {
     renderWithProviders(<SettingsPage />);
 
     expect(screen.getByText("Settings")).toBeInTheDocument();
-    expect(
-      screen.getByText("Account connections, notifications, and team"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Account connections, notifications, and team")).toBeInTheDocument();
   });
 
   it("shows loading state for accounts", () => {
@@ -85,11 +83,7 @@ describe("SettingsPage", () => {
 
     renderWithProviders(<SettingsPage />);
 
-    expect(
-      screen.getByText(
-        /No accounts connected yet/,
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/No accounts connected yet/)).toBeInTheDocument();
   });
 
   it("renders connected accounts when available", () => {

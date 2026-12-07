@@ -127,9 +127,7 @@ class APIKeyManagerService:
 
         Returns the updated key record, or None if not found.
         """
-        result = await db.execute(
-            select(APIKey).where(APIKey.id == key_id)
-        )
+        result = await db.execute(select(APIKey).where(APIKey.id == key_id))
         api_key = result.scalar_one_or_none()
 
         if not api_key:
@@ -150,9 +148,7 @@ class APIKeyManagerService:
         Returns key metadata only — the raw key is never shown after creation.
         """
         result = await db.execute(
-            select(APIKey)
-            .where(APIKey.tenant_id == tenant_id)
-            .order_by(APIKey.created_at.desc())
+            select(APIKey).where(APIKey.tenant_id == tenant_id).order_by(APIKey.created_at.desc())
         )
         keys = result.scalars().all()
 

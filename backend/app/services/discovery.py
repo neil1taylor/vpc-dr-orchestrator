@@ -77,11 +77,27 @@ class DiscoveryService:
             pgws_task = asyncio.create_task(provider.list_public_gateways(region))
 
             (
-                vpcs, instances, subnets, volumes, sgs, acls,
-                load_balancers, vpn_gateways, floating_ips, public_gateways,
+                vpcs,
+                instances,
+                subnets,
+                volumes,
+                sgs,
+                acls,
+                load_balancers,
+                vpn_gateways,
+                floating_ips,
+                public_gateways,
             ) = await asyncio.gather(
-                vpcs_task, instances_task, subnets_task, volumes_task, sgs_task, acls_task,
-                lbs_task, vpns_task, fips_task, pgws_task,
+                vpcs_task,
+                instances_task,
+                subnets_task,
+                volumes_task,
+                sgs_task,
+                acls_task,
+                lbs_task,
+                vpns_task,
+                fips_task,
+                pgws_task,
             )
 
             # Normalize into Resource records
@@ -316,9 +332,7 @@ class DiscoveryService:
                         raw = {}
                     # VSIs have primary_network_interface.subnet.id
                     subnet_id = (
-                        raw.get("primary_network_interface", {})
-                        .get("subnet", {})
-                        .get("id", "")
+                        raw.get("primary_network_interface", {}).get("subnet", {}).get("id", "")
                     )
                     # Subnets have their own id
                     if not subnet_id and resource.resource_type == "subnet":
@@ -329,14 +343,16 @@ class DiscoveryService:
 
                 if matched:
                     assigned_resource_ids.add(resource.id)
-                    suggestions.append({
-                        "resource_id": str(resource.id),
-                        "resource_name": resource.name,
-                        "rule_id": str(rule.id),
-                        "rule_name": rule.name,
-                        "target_application_id": str(rule.target_application_id),
-                        "match_reason": match_reason,
-                    })
+                    suggestions.append(
+                        {
+                            "resource_id": str(resource.id),
+                            "resource_name": resource.name,
+                            "rule_id": str(rule.id),
+                            "rule_name": rule.name,
+                            "target_application_id": str(rule.target_application_id),
+                            "match_reason": match_reason,
+                        }
+                    )
 
         return suggestions
 
@@ -400,13 +416,15 @@ class DiscoveryService:
                 confidence += 10
 
             if indicators:
-                workloads.append({
-                    "resource_id": r.get("id") or r.get("crn"),
-                    "resource_name": name,
-                    "workload_type": workload_type,
-                    "confidence": min(confidence, 100),
-                    "indicators": indicators,
-                })
+                workloads.append(
+                    {
+                        "resource_id": r.get("id") or r.get("crn"),
+                        "resource_name": name,
+                        "workload_type": workload_type,
+                        "confidence": min(confidence, 100),
+                        "indicators": indicators,
+                    }
+                )
 
         return workloads
 

@@ -87,12 +87,8 @@ describe("HomePage", () => {
     renderWithProviders(<HomePage />);
 
     expect(screen.getByText("Dashboard")).toBeInTheDocument();
-    expect(
-      screen.getByText("Welcome to DR Orchestrator"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Connect your IBM Cloud account to get started."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Welcome to DR Orchestrator")).toBeInTheDocument();
+    expect(screen.getByText("Connect your IBM Cloud account to get started.")).toBeInTheDocument();
   });
 
   it("shows no applications message when accounts exist but no apps", () => {
@@ -115,9 +111,7 @@ describe("HomePage", () => {
 
     renderWithProviders(<HomePage />);
 
-    expect(
-      screen.getByText("No applications configured"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("No applications configured")).toBeInTheDocument();
   });
 
   it("renders full dashboard with summary tiles when data is available", () => {

@@ -90,9 +90,7 @@ async def test_get_test_history_empty(client: AsyncClient, test_app: Application
 
 
 @pytest.mark.asyncio
-async def test_run_multiple_tests_show_in_history(
-    client: AsyncClient, test_app: Application
-):
+async def test_run_multiple_tests_show_in_history(client: AsyncClient, test_app: Application):
     # Run two tests
     await client.post(f"/api/v1/tests/{test_app.id}/run")
     await client.post(f"/api/v1/tests/{test_app.id}/run")

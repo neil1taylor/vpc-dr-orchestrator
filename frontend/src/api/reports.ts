@@ -22,11 +22,9 @@ import type {
 } from "../types";
 
 export const reportsApi = {
-  getDashboard: () =>
-    apiClient.get<DashboardSummary>("/reports/dashboard").then((r) => r.data),
+  getDashboard: () => apiClient.get<DashboardSummary>("/reports/dashboard").then((r) => r.data),
 
-  getCompliance: () =>
-    apiClient.get<ComplianceReport[]>("/reports/compliance").then((r) => r.data),
+  getCompliance: () => apiClient.get<ComplianceReport[]>("/reports/compliance").then((r) => r.data),
 
   getComplianceEntries: () =>
     apiClient.get<ComplianceEntry[]>("/reports/compliance/entries").then((r) => r.data),
@@ -52,8 +50,7 @@ export const reportsApi = {
   getCostRecommendations: () =>
     apiClient.get<CostRecommendation[]>("/reports/cost/recommendations").then((r) => r.data),
 
-  getCostTrend: () =>
-    apiClient.get<CostTrend[]>("/reports/cost/trend").then((r) => r.data),
+  getCostTrend: () => apiClient.get<CostTrend[]>("/reports/cost/trend").then((r) => r.data),
 
   getExecutiveReport: () =>
     apiClient.get<ExecutiveReportData>("/reports/executive").then((r) => r.data),
@@ -76,8 +73,7 @@ export const reportsApi = {
   resolveAnomaly: (anomalyId: string) =>
     apiClient.post(`/reports/anomalies/${anomalyId}/resolve`).then((r) => r.data),
 
-  runAnomalyDetection: () =>
-    apiClient.post("/reports/anomalies/detect").then((r) => r.data),
+  runAnomalyDetection: () => apiClient.post("/reports/anomalies/detect").then((r) => r.data),
 
   // --- Phase 3: AI Features ---
 

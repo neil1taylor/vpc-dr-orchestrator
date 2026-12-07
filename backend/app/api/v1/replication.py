@@ -33,13 +33,9 @@ async def get_replication_status(app_id: UUID, db: AsyncSession = Depends(get_db
 
 
 @router.post("/schedules", response_model=CreateScheduleResponse)
-async def create_schedule(
-    payload: CreateScheduleRequest, db: AsyncSession = Depends(get_db)
-):
+async def create_schedule(payload: CreateScheduleRequest, db: AsyncSession = Depends(get_db)):
     try:
-        schedule = await replication_manager.create_schedule(
-            payload.application_id, db
-        )
+        schedule = await replication_manager.create_schedule(payload.application_id, db)
     except ValueError:
         raise HTTPException(status_code=404, detail="Application not found")
 
@@ -50,27 +46,19 @@ async def create_schedule(
         rpo_target_hours=schedule.rpo_target_hours,
         snapshot_interval_hours=schedule.snapshot_interval_hours,
         last_snapshot_at=(
-            schedule.last_snapshot_at.isoformat()
-            if schedule.last_snapshot_at
-            else None
+            schedule.last_snapshot_at.isoformat() if schedule.last_snapshot_at else None
         ),
         next_snapshot_at=(
-            schedule.next_snapshot_at.isoformat()
-            if schedule.next_snapshot_at
-            else None
+            schedule.next_snapshot_at.isoformat() if schedule.next_snapshot_at else None
         ),
         target_region=schedule.target_region,
     )
 
 
 @router.post("/snapshots", response_model=list[SnapshotResponse])
-async def take_snapshot(
-    payload: TakeSnapshotRequest, db: AsyncSession = Depends(get_db)
-):
+async def take_snapshot(payload: TakeSnapshotRequest, db: AsyncSession = Depends(get_db)):
     try:
-        snapshots = await replication_manager.take_snapshot(
-            payload.application_id, db
-        )
+        snapshots = await replication_manager.take_snapshot(payload.application_id, db)
     except ValueError:
         raise HTTPException(status_code=404, detail="Application not found")
 

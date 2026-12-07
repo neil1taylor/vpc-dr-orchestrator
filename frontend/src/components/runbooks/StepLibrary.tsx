@@ -78,7 +78,10 @@ const CATEGORIES: { key: RunbookStepCategory; label: string }[] = [
   { key: "control", label: "Control" },
 ];
 
-const CATEGORY_TAG_TYPE: Record<RunbookStepCategory, "blue" | "green" | "magenta" | "purple" | "teal"> = {
+const CATEGORY_TAG_TYPE: Record<
+  RunbookStepCategory,
+  "blue" | "green" | "magenta" | "purple" | "teal"
+> = {
   networking: "blue",
   validation: "green",
   recovery: "magenta",

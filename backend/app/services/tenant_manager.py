@@ -52,9 +52,7 @@ class TenantManagerService:
         if tenant_type == "msp_child":
             if not parent_id:
                 raise ValueError("MSP child tenants require a parent_id")
-            result = await db.execute(
-                select(Tenant).where(Tenant.id == parent_id)
-            )
+            result = await db.execute(select(Tenant).where(Tenant.id == parent_id))
             parent = result.scalar_one_or_none()
             if not parent:
                 raise ValueError(f"Parent tenant {parent_id} not found")
@@ -62,9 +60,7 @@ class TenantManagerService:
                 raise ValueError("Parent must be an msp_parent tenant")
 
         # Check slug uniqueness
-        result = await db.execute(
-            select(Tenant).where(Tenant.slug == slug)
-        )
+        result = await db.execute(select(Tenant).where(Tenant.slug == slug))
         if result.scalar_one_or_none():
             raise ValueError(f"Tenant slug '{slug}' is already taken")
 
@@ -89,9 +85,7 @@ class TenantManagerService:
 
         Returns None if the tenant does not exist.
         """
-        result = await db.execute(
-            select(Tenant).where(Tenant.id == tenant_id)
-        )
+        result = await db.execute(select(Tenant).where(Tenant.id == tenant_id))
         return result.scalar_one_or_none()
 
     async def list_tenants(
@@ -112,9 +106,7 @@ class TenantManagerService:
             )
         else:
             result = await db.execute(
-                select(Tenant)
-                .where(Tenant.parent_id.is_(None))
-                .order_by(Tenant.created_at.desc())
+                select(Tenant).where(Tenant.parent_id.is_(None)).order_by(Tenant.created_at.desc())
             )
         return list(result.scalars().all())
 
@@ -130,9 +122,7 @@ class TenantManagerService:
 
         Returns the updated tenant, or None if not found.
         """
-        result = await db.execute(
-            select(Tenant).where(Tenant.id == tenant_id)
-        )
+        result = await db.execute(select(Tenant).where(Tenant.id == tenant_id))
         tenant = result.scalar_one_or_none()
         if not tenant:
             return None
@@ -160,9 +150,7 @@ class TenantManagerService:
 
         Returns the updated tenant, or None if not found.
         """
-        result = await db.execute(
-            select(Tenant).where(Tenant.id == tenant_id)
-        )
+        result = await db.execute(select(Tenant).where(Tenant.id == tenant_id))
         tenant = result.scalar_one_or_none()
         if not tenant:
             return None
@@ -183,19 +171,13 @@ class TenantManagerService:
         belonging to this tenant.
         """
         app_count = await db.execute(
-            select(func.count(Application.id)).where(
-                Application.tenant_id == str(tenant_id)
-            )
+            select(func.count(Application.id)).where(Application.tenant_id == str(tenant_id))
         )
         account_count = await db.execute(
-            select(func.count(Account.id)).where(
-                Account.tenant_id == str(tenant_id)
-            )
+            select(func.count(Account.id)).where(Account.tenant_id == str(tenant_id))
         )
         resource_count = await db.execute(
-            select(func.count(Resource.id)).where(
-                Resource.tenant_id == str(tenant_id)
-            )
+            select(func.count(Resource.id)).where(Resource.tenant_id == str(tenant_id))
         )
 
         return {
@@ -227,26 +209,20 @@ class TenantManagerService:
         dict
             Contains 'allowed' (bool), 'current' (int), 'limit' (int or None).
         """
-        result = await db.execute(
-            select(Tenant).where(Tenant.id == tenant_id)
-        )
+        result = await db.execute(select(Tenant).where(Tenant.id == tenant_id))
         tenant = result.scalar_one_or_none()
         if not tenant:
             return {"allowed": False, "current": 0, "limit": 0, "reason": "Tenant not found"}
 
         if resource_type == "applications":
             count_result = await db.execute(
-                select(func.count(Application.id)).where(
-                    Application.tenant_id == str(tenant_id)
-                )
+                select(func.count(Application.id)).where(Application.tenant_id == str(tenant_id))
             )
             current = count_result.scalar_one()
             limit = tenant.max_applications
         elif resource_type == "accounts":
             count_result = await db.execute(
-                select(func.count(Account.id)).where(
-                    Account.tenant_id == str(tenant_id)
-                )
+                select(func.count(Account.id)).where(Account.tenant_id == str(tenant_id))
             )
             current = count_result.scalar_one()
             limit = tenant.max_accounts
@@ -265,7 +241,5 @@ class TenantManagerService:
         allowed = current < limit
         result_dict = {"allowed": allowed, "current": current, "limit": limit}
         if not allowed:
-            result_dict["reason"] = (
-                f"Quota exceeded: {current}/{limit} {resource_type}"
-            )
+            result_dict["reason"] = f"Quota exceeded: {current}/{limit} {resource_type}"
         return result_dict

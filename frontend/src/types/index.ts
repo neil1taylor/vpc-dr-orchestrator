@@ -200,7 +200,13 @@ export interface GroupingSuggestion {
 
 export interface GroupingSuggestionsResponse {
   suggestions: GroupingSuggestion[];
-  workloads: { resource_id: string; resource_name: string; workload_type: string; confidence: number; indicators: string[] }[];
+  workloads: {
+    resource_id: string;
+    resource_name: string;
+    workload_type: string;
+    confidence: number;
+    indicators: string[];
+  }[];
   total_resources: number;
 }
 
@@ -360,7 +366,13 @@ export interface K8sBackupRecord {
   namespaces: string[];
 }
 
-export type DrillStatus = "pending" | "running" | "verifying" | "cutting_back" | "completed" | "failed";
+export type DrillStatus =
+  | "pending"
+  | "running"
+  | "verifying"
+  | "cutting_back"
+  | "completed"
+  | "failed";
 
 export interface DrillResult {
   id: string;

@@ -54,19 +54,14 @@ import {
   useAICostPrediction,
 } from "./useDashboard";
 
-const mockApi = reportsApi as unknown as Record<
-  string,
-  ReturnType<typeof vi.fn>
->;
+const mockApi = reportsApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return function Wrapper({ children }: { children: ReactNode }) {
-    return (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
   };
 }
 
@@ -105,9 +100,7 @@ describe("useDashboard", () => {
 
 describe("useComplianceReport", () => {
   it("fetches compliance reports", async () => {
-    const mockData = [
-      { application_id: "app-1", compliant: true, score: 95 },
-    ];
+    const mockData = [{ application_id: "app-1", compliant: true, score: 95 }];
     mockApi.getCompliance.mockResolvedValue(mockData);
 
     const { result } = renderHook(() => useComplianceReport(), {

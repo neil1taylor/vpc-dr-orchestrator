@@ -132,9 +132,7 @@ describe("AnomalyAlert", () => {
       isLoading: false,
     });
 
-    const { container } = renderWithProviders(
-      <AnomalyAlert applicationId="app-1" />,
-    );
+    const { container } = renderWithProviders(<AnomalyAlert applicationId="app-1" />);
     expect(container.innerHTML).toBe("");
     expect(mockUseAnomalies).toHaveBeenCalledWith("app-1", false);
   });

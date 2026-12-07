@@ -22,9 +22,7 @@ class K8sCluster(UUIDMixin, TimestampMixin, Base):
     provider: Mapped[str] = mapped_column(String(20))  # iks or roks
     version: Mapped[str] = mapped_column(String(50), default="")
     worker_count: Mapped[int] = mapped_column(Integer, default=0)
-    last_backup_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    last_backup_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Velero integration fields (Phase 3)
     velero_installed: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -47,12 +45,8 @@ class K8sBackup(UUIDMixin, TimestampMixin, Base):
     cos_bucket: Mapped[str | None] = mapped_column(String(255), nullable=True)
     cos_key: Mapped[str | None] = mapped_column(Text, nullable=True)
     size_bytes: Mapped[int] = mapped_column(BigInteger, default=0)
-    started_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
-    completed_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     cluster: Mapped["K8sCluster"] = relationship(back_populates="backups")
 
@@ -68,12 +62,8 @@ class K8sApplication(UUIDMixin, TimestampMixin, Base):
     backup_schedule: Mapped[str | None] = mapped_column(
         String(100), nullable=True
     )  # cron expression
-    velero_schedule_name: Mapped[str | None] = mapped_column(
-        String(255), nullable=True
-    )
-    last_backup_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    velero_schedule_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    last_backup_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[str] = mapped_column(
         String(50), default="discovered"
     )  # discovered, protected, backup_failed

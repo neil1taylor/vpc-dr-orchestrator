@@ -1,12 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import {
-  Button,
-  Tile,
-  Tag,
-  InlineLoading,
-  InlineNotification,
-  Stack,
-} from "@carbon/react";
+import { Button, Tile, Tag, InlineLoading, InlineNotification, Stack } from "@carbon/react";
 import { Play, Stop } from "@carbon/icons-react";
 import apiClient from "../../api/client";
 
@@ -69,9 +62,7 @@ function getLagSeverity(seconds: number | null): "normal" | "warning" | "critica
   return "normal";
 }
 
-export function ContinuousReplicationStatus({
-  applicationId,
-}: ContinuousReplicationStatusProps) {
+export function ContinuousReplicationStatus({ applicationId }: ContinuousReplicationStatusProps) {
   const [streams, setStreams] = useState<ReplicationStream[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -80,18 +71,14 @@ export function ContinuousReplicationStatus({
   const fetchStatus = useCallback(async () => {
     try {
       const response = await apiClient.get<ReplicationStream[]>(
-        `/applications/${applicationId}/continuous-replication`
+        `/applications/${applicationId}/continuous-replication`,
       );
       setStreams(response.data);
     } catch (err) {
       if ((err as { response?: { status: number } }).response?.status === 404) {
         setStreams([]);
       } else {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Failed to load replication status"
-        );
+        setError(err instanceof Error ? err.message : "Failed to load replication status");
       }
     } finally {
       setLoading(false);
@@ -105,7 +92,7 @@ export function ContinuousReplicationStatus({
   // Poll every 10 seconds for lag updates when there are active streams
   useEffect(() => {
     const hasActiveStreams = streams.some(
-      (s) => s.status === "active" || s.status === "lagging" || s.status === "initializing"
+      (s) => s.status === "active" || s.status === "lagging" || s.status === "initializing",
     );
     if (!hasActiveStreams) return;
 
@@ -118,13 +105,11 @@ export function ContinuousReplicationStatus({
     setError(null);
     try {
       await apiClient.post(
-        `/applications/${applicationId}/continuous-replication/${replicationId}/start`
+        `/applications/${applicationId}/continuous-replication/${replicationId}/start`,
       );
       await fetchStatus();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to start replication"
-      );
+      setError(err instanceof Error ? err.message : "Failed to start replication");
     } finally {
       setActionLoading(null);
     }
@@ -135,13 +120,11 @@ export function ContinuousReplicationStatus({
     setError(null);
     try {
       await apiClient.post(
-        `/applications/${applicationId}/continuous-replication/${replicationId}/stop`
+        `/applications/${applicationId}/continuous-replication/${replicationId}/stop`,
       );
       await fetchStatus();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to stop replication"
-      );
+      setError(err instanceof Error ? err.message : "Failed to stop replication");
     } finally {
       setActionLoading(null);
     }
@@ -173,7 +156,9 @@ export function ContinuousReplicationStatus({
 
         {streams.length === 0 && (
           <Tile>
-            <p style={{ color: "var(--cds-text-secondary)", textAlign: "center", padding: "1.5rem" }}>
+            <p
+              style={{ color: "var(--cds-text-secondary)", textAlign: "center", padding: "1.5rem" }}
+            >
               No continuous replication streams configured for this application.
             </p>
           </Tile>
@@ -208,8 +193,7 @@ export function ContinuousReplicationStatus({
                     }}
                   >
                     <p style={{ fontWeight: 600 }}>
-                      {replicationTypeLabels[stream.replication_type] ??
-                        stream.replication_type}
+                      {replicationTypeLabels[stream.replication_type] ?? stream.replication_type}
                     </p>
                     <Tag type={tagInfo.type} size="sm">
                       {tagInfo.label}

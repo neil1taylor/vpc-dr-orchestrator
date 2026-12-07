@@ -161,13 +161,24 @@ export default function ReportsPage() {
                   </Tile>
 
                   {/* Key metrics grid */}
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem", marginBottom: "1rem" }}>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(4, 1fr)",
+                      gap: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Tile style={{ textAlign: "center" }}>
-                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>Total Applications</p>
+                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>
+                        Total Applications
+                      </p>
                       <h3 style={{ margin: "0.5rem 0" }}>{executive.total_applications}</h3>
                     </Tile>
                     <Tile style={{ textAlign: "center" }}>
-                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>Protected</p>
+                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>
+                        Protected
+                      </p>
                       <h3 style={{ margin: "0.5rem 0", color: "var(--cds-support-success)" }}>
                         {executive.protected_count}
                       </h3>
@@ -178,30 +189,41 @@ export default function ReportsPage() {
                       </p>
                     </Tile>
                     <Tile style={{ textAlign: "center" }}>
-                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>At Risk</p>
+                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>
+                        At Risk
+                      </p>
                       <h3
                         style={{
                           margin: "0.5rem 0",
-                          color: executive.at_risk_count > 0 ? "var(--cds-support-error)" : undefined,
+                          color:
+                            executive.at_risk_count > 0 ? "var(--cds-support-error)" : undefined,
                         }}
                       >
                         {executive.at_risk_count}
                       </h3>
                     </Tile>
                     <Tile style={{ textAlign: "center" }}>
-                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>Avg Confidence</p>
+                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>
+                        Avg Confidence
+                      </p>
                       <h3 style={{ margin: "0.5rem 0" }}>{executive.average_confidence}%</h3>
                     </Tile>
                   </div>
 
                   {/* Test and RTO/RPO metrics */}
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem" }}>
+                  <div
+                    style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem" }}
+                  >
                     <Tile style={{ textAlign: "center" }}>
-                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>Tests Run</p>
+                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>
+                        Tests Run
+                      </p>
                       <h3 style={{ margin: "0.5rem 0" }}>{executive.total_tests_run}</h3>
                     </Tile>
                     <Tile style={{ textAlign: "center" }}>
-                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>Tests Passed</p>
+                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>
+                        Tests Passed
+                      </p>
                       <h3 style={{ margin: "0.5rem 0", color: "var(--cds-support-success)" }}>
                         {executive.tests_passed}
                       </h3>
@@ -212,11 +234,15 @@ export default function ReportsPage() {
                       </p>
                     </Tile>
                     <Tile style={{ textAlign: "center" }}>
-                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>Mean RPO</p>
+                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>
+                        Mean RPO
+                      </p>
                       <h3 style={{ margin: "0.5rem 0" }}>{executive.mean_rpo_hours}h</h3>
                     </Tile>
                     <Tile style={{ textAlign: "center" }}>
-                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>Mean RTO</p>
+                      <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>
+                        Mean RTO
+                      </p>
                       <h3 style={{ margin: "0.5rem 0" }}>{executive.mean_rto_hours}h</h3>
                     </Tile>
                   </div>
@@ -233,7 +259,8 @@ export default function ReportsPage() {
               {!compLoading && complianceRows.length === 0 && (
                 <Tile>
                   <p style={{ color: "var(--cds-text-secondary)" }}>
-                    No compliance data available. Configure applications and enable replication to track RPO/RTO compliance.
+                    No compliance data available. Configure applications and enable replication to
+                    track RPO/RTO compliance.
                   </p>
                 </Tile>
               )}
@@ -264,13 +291,25 @@ export default function ReportsPage() {
                                   const tier = DR_TIERS[cell.value as DRTier];
                                   return (
                                     <TableCell key={cell.id}>
-                                      <Tag type={(tier?.color ?? "gray") as "green" | "blue" | "purple" | "gray"} size="sm">
+                                      <Tag
+                                        type={
+                                          (tier?.color ?? "gray") as
+                                            | "green"
+                                            | "blue"
+                                            | "purple"
+                                            | "gray"
+                                        }
+                                        size="sm"
+                                      >
                                         {tier?.label ?? cell.value}
                                       </Tag>
                                     </TableCell>
                                   );
                                 }
-                                if (cell.info.header === "rpo_compliant" || cell.info.header === "rto_compliant") {
+                                if (
+                                  cell.info.header === "rpo_compliant" ||
+                                  cell.info.header === "rto_compliant"
+                                ) {
                                   return (
                                     <TableCell key={cell.id}>
                                       <Tag type={cell.value ? "green" : "red"} size="sm">
@@ -302,7 +341,13 @@ export default function ReportsPage() {
                     Total Monthly DR Cost
                   </p>
                   <h2>{formatCurrency(costSummary.total_monthly)}/mo</h2>
-                  <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem", marginTop: "0.25rem" }}>
+                  <p
+                    style={{
+                      color: "var(--cds-text-secondary)",
+                      fontSize: "0.75rem",
+                      marginTop: "0.25rem",
+                    }}
+                  >
                     Across {costSummary.application_costs.length} applications
                   </p>
                 </Tile>
@@ -312,7 +357,14 @@ export default function ReportsPage() {
               {costTrend && costTrend.length > 0 && (
                 <Tile style={{ marginBottom: "1.5rem" }}>
                   <p style={{ fontWeight: 600, marginBottom: "0.75rem" }}>Monthly Cost Trend</p>
-                  <div style={{ display: "flex", alignItems: "flex-end", gap: "0.5rem", height: "100px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-end",
+                      gap: "0.5rem",
+                      height: "100px",
+                    }}
+                  >
                     {(() => {
                       const maxAmount = Math.max(...costTrend.map((t) => t.amount), 1);
                       return costTrend.map((entry) => {
@@ -329,7 +381,13 @@ export default function ReportsPage() {
                               justifyContent: "flex-end",
                             }}
                           >
-                            <span style={{ fontSize: "0.625rem", color: "var(--cds-text-secondary)", marginBottom: "0.25rem" }}>
+                            <span
+                              style={{
+                                fontSize: "0.625rem",
+                                color: "var(--cds-text-secondary)",
+                                marginBottom: "0.25rem",
+                              }}
+                            >
                               {formatCurrency(entry.amount)}
                             </span>
                             <div
@@ -342,7 +400,13 @@ export default function ReportsPage() {
                                 minHeight: "2px",
                               }}
                             />
-                            <span style={{ fontSize: "0.625rem", color: "var(--cds-text-secondary)", marginTop: "0.25rem" }}>
+                            <span
+                              style={{
+                                fontSize: "0.625rem",
+                                color: "var(--cds-text-secondary)",
+                                marginTop: "0.25rem",
+                              }}
+                            >
                               {entry.month}
                             </span>
                           </div>

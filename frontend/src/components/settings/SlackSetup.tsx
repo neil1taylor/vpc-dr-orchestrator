@@ -1,12 +1,5 @@
 import { useState } from "react";
-import {
-  Button,
-  Form,
-  TextInput,
-  Stack,
-  InlineNotification,
-  InlineLoading,
-} from "@carbon/react";
+import { Button, Form, TextInput, Stack, InlineNotification, InlineLoading } from "@carbon/react";
 import apiClient from "../../api/client";
 
 interface SlackConfig {
@@ -29,9 +22,10 @@ export function SlackSetup({ existingConfig, onSaveComplete }: SlackSetupProps) 
   const [testing, setTesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const isValid = workspaceName.trim().length > 0
-    && webhookUrl.trim().length > 0
-    && defaultChannel.trim().length > 0;
+  const isValid =
+    workspaceName.trim().length > 0 &&
+    webhookUrl.trim().length > 0 &&
+    defaultChannel.trim().length > 0;
 
   const handleTestConnection = async () => {
     setTesting(true);
@@ -49,9 +43,7 @@ export function SlackSetup({ existingConfig, onSaveComplete }: SlackSetupProps) 
       });
       setSuccess("Test message sent successfully to Slack.");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to send test message to Slack"
-      );
+      setError(err instanceof Error ? err.message : "Failed to send test message to Slack");
     } finally {
       setTesting(false);
     }
@@ -83,9 +75,7 @@ export function SlackSetup({ existingConfig, onSaveComplete }: SlackSetupProps) 
       setSuccess("Slack integration saved successfully.");
       onSaveComplete?.();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to save Slack integration"
-      );
+      setError(err instanceof Error ? err.message : "Failed to save Slack integration");
     } finally {
       setSaving(false);
     }
@@ -152,10 +142,7 @@ export function SlackSetup({ existingConfig, onSaveComplete }: SlackSetupProps) 
           >
             {testing ? "Testing..." : "Test Connection"}
           </Button>
-          <Button
-            type="submit"
-            disabled={!isValid || saving || testing}
-          >
+          <Button type="submit" disabled={!isValid || saving || testing}>
             {saving ? "Saving..." : "Save"}
           </Button>
           {testing && <InlineLoading description="Sending test message..." />}

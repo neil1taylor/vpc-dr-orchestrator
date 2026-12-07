@@ -67,9 +67,7 @@ describe("ReportsPage", () => {
     renderWithProviders(<ReportsPage />);
 
     expect(screen.getByText("Reports")).toBeInTheDocument();
-    expect(
-      screen.getByText("Compliance, analytics, and cost reporting"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Compliance, analytics, and cost reporting")).toBeInTheDocument();
   });
 
   it("renders report tabs", () => {
@@ -98,9 +96,7 @@ describe("ReportsPage", () => {
 
     renderWithProviders(<ReportsPage />);
 
-    expect(
-      screen.getByText("Loading executive summary..."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Loading executive summary...")).toBeInTheDocument();
   });
 
   it("renders executive report data when available", () => {

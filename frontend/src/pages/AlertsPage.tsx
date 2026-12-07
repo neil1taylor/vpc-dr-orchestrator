@@ -69,9 +69,7 @@ export default function AlertsPage() {
             id="status-filter"
             labelText="Status"
             value={statusFilter}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-              setStatusFilter(e.target.value)
-            }
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setStatusFilter(e.target.value)}
           >
             <SelectItem value="" text="All statuses" />
             <SelectItem value="active" text="Active" />
@@ -119,13 +117,11 @@ export default function AlertsPage() {
               <Table>
                 <TableHead>
                   <TableRow>
-                    {tableHeaders.map(
-                      (header: { key: string; header: string }) => (
-                        <TableHeader key={header.key} {...getHeaderProps({ header })}>
-                          {header.header}
-                        </TableHeader>
-                      ),
-                    )}
+                    {tableHeaders.map((header: { key: string; header: string }) => (
+                      <TableHeader key={header.key} {...getHeaderProps({ header })}>
+                        {header.header}
+                      </TableHeader>
+                    ))}
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -134,9 +130,7 @@ export default function AlertsPage() {
                       id: string;
                       cells: { id: string; info: { header: string }; value: string }[];
                     }) => {
-                      const alertStatus = row.cells.find(
-                        (c) => c.info.header === "Status",
-                      )?.value;
+                      const alertStatus = row.cells.find((c) => c.info.header === "Status")?.value;
                       return (
                         <TableRow key={row.id} {...getRowProps({ row })}>
                           {row.cells.map((cell) => {

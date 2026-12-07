@@ -113,9 +113,7 @@ async def test_unassign_resource(
     )
 
     # Then unassign
-    resp = await client.delete(
-        f"/api/v1/applications/{application.id}/resources/{resources[0].id}"
-    )
+    resp = await client.delete(f"/api/v1/applications/{application.id}/resources/{resources[0].id}")
     assert resp.status_code == 200
     assert resp.json()["message"] == "Resource unassigned"
 
@@ -159,9 +157,7 @@ async def test_confidence_decreases_after_unassignment(
 
     # Unassign all
     for r in resources:
-        await client.delete(
-            f"/api/v1/applications/{application.id}/resources/{r.id}"
-        )
+        await client.delete(f"/api/v1/applications/{application.id}/resources/{r.id}")
 
     resp = await client.get(f"/api/v1/applications/{application.id}")
     score_after = resp.json()["confidence_score"]
@@ -218,9 +214,7 @@ async def test_cannot_assign_cross_account_resource(
     assert "different account" in resp.json()["detail"]
 
 
-async def test_assign_nonexistent_resource(
-    client: AsyncClient, application: Application
-):
+async def test_assign_nonexistent_resource(client: AsyncClient, application: Application):
     resp = await client.post(
         f"/api/v1/applications/{application.id}/resources",
         json={"resource_ids": [str(uuid.uuid4())]},
@@ -237,7 +231,5 @@ async def test_assign_to_nonexistent_application(client: AsyncClient):
 
 
 async def test_unassign_not_found(client: AsyncClient, application: Application):
-    resp = await client.delete(
-        f"/api/v1/applications/{application.id}/resources/{uuid.uuid4()}"
-    )
+    resp = await client.delete(f"/api/v1/applications/{application.id}/resources/{uuid.uuid4()}")
     assert resp.status_code == 404

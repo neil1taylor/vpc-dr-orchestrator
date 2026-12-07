@@ -232,9 +232,7 @@ def test_compute_expiry_uses_max_retention_window():
 # ---------- apply_retention tests ----------
 
 
-async def test_apply_retention_marks_expired(
-    db_session: AsyncSession, app_with_snapshots: tuple
-):
+async def test_apply_retention_marks_expired(db_session: AsyncSession, app_with_snapshots: tuple):
     """apply_retention should mark snapshots older than retention window as expired."""
     app, vol, snapshots = app_with_snapshots
 
@@ -274,9 +272,7 @@ async def test_apply_retention_no_app_returns_zero(db_session: AsyncSession):
     assert result["total_checked"] == 0
 
 
-async def test_apply_retention_idempotent(
-    db_session: AsyncSession, app_with_snapshots: tuple
-):
+async def test_apply_retention_idempotent(db_session: AsyncSession, app_with_snapshots: tuple):
     """Running apply_retention twice should not double-mark snapshots."""
     app, vol, snapshots = app_with_snapshots
 
@@ -287,9 +283,7 @@ async def test_apply_retention_idempotent(
     assert result2["marked_expired"] == 0
 
 
-async def test_apply_retention_skips_already_expired(
-    db_session: AsyncSession, account: Account
-):
+async def test_apply_retention_skips_already_expired(db_session: AsyncSession, account: Account):
     """Snapshots already in expired status should not be marked again."""
     app = Application(
         name="Already Expired App",
@@ -335,9 +329,7 @@ async def test_apply_retention_skips_already_expired(
 # ---------- cleanup_expired tests ----------
 
 
-async def test_cleanup_expired_marks_globally(
-    db_session: AsyncSession, account: Account
-):
+async def test_cleanup_expired_marks_globally(db_session: AsyncSession, account: Account):
     """cleanup_expired should mark all snapshots past their expires_at."""
     app = Application(
         name="Cleanup App",
@@ -412,9 +404,7 @@ async def test_cleanup_expired_marks_globally(
     assert no_expiry_snap.status == "available"
 
 
-async def test_cleanup_expired_skips_already_deleted(
-    db_session: AsyncSession, account: Account
-):
+async def test_cleanup_expired_skips_already_deleted(db_session: AsyncSession, account: Account):
     """cleanup_expired should not re-process already deleted snapshots."""
     app = Application(
         name="Cleanup Already Deleted App",

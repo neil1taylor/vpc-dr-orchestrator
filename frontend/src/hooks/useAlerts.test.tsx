@@ -14,19 +14,14 @@ vi.mock("../api/alerts", () => ({
 import { alertsApi } from "../api/alerts";
 import { useAlerts, useAcknowledgeAlert, useResolveAlert } from "./useAlerts";
 
-const mockApi = alertsApi as unknown as Record<
-  string,
-  ReturnType<typeof vi.fn>
->;
+const mockApi = alertsApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return function Wrapper({ children }: { children: ReactNode }) {
-    return (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
   };
 }
 
@@ -77,10 +72,9 @@ describe("useAlerts", () => {
   it("fetches alerts with application_id filter", async () => {
     mockApi.list.mockResolvedValue([]);
 
-    const { result } = renderHook(
-      () => useAlerts({ application_id: "app-1" }),
-      { wrapper: createWrapper() }
-    );
+    const { result } = renderHook(() => useAlerts({ application_id: "app-1" }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mockApi.list).toHaveBeenCalledWith({ application_id: "app-1" });

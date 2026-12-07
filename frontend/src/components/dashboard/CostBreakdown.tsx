@@ -31,7 +31,13 @@ function extractCategories(breakdown: Record<string, CostLineItem | undefined>):
     }));
 }
 
-const categoryColors = ["var(--cds-interactive)", "var(--cds-support-info)", "var(--cds-support-success)", "var(--cds-support-warning)", "var(--cds-support-error)"];
+const categoryColors = [
+  "var(--cds-interactive)",
+  "var(--cds-support-info)",
+  "var(--cds-support-success)",
+  "var(--cds-support-warning)",
+  "var(--cds-support-error)",
+];
 
 export function CostBreakdown({ applicationId }: CostBreakdownProps) {
   const costSummaryQuery = useCostSummary();
@@ -85,7 +91,14 @@ export function CostBreakdown({ applicationId }: CostBreakdownProps) {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "1rem",
+        }}
+      >
         <h4>Cost Breakdown</h4>
         <span style={{ fontSize: "1.25rem", fontWeight: 600 }}>
           {formatCurrency(totalMonthly)}/mo
@@ -95,7 +108,15 @@ export function CostBreakdown({ applicationId }: CostBreakdownProps) {
       <Tile>
         {/* Stacked bar */}
         {totalMonthly > 0 && (
-          <div style={{ display: "flex", height: "12px", borderRadius: "6px", overflow: "hidden", marginBottom: "1rem" }}>
+          <div
+            style={{
+              display: "flex",
+              height: "12px",
+              borderRadius: "6px",
+              overflow: "hidden",
+              marginBottom: "1rem",
+            }}
+          >
             {categories.map((cat, idx) => {
               const pct = (cat.amount / totalMonthly) * 100;
               return (
@@ -124,7 +145,8 @@ export function CostBreakdown({ applicationId }: CostBreakdownProps) {
                 justifyContent: "space-between",
                 alignItems: "center",
                 padding: "0.5rem 0",
-                borderBottom: idx < categories.length - 1 ? "1px solid var(--cds-border-subtle)" : "none",
+                borderBottom:
+                  idx < categories.length - 1 ? "1px solid var(--cds-border-subtle)" : "none",
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>

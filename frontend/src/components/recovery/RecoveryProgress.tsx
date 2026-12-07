@@ -1,9 +1,4 @@
-import {
-  CheckmarkFilled,
-  CircleDash,
-  ErrorFilled,
-  InProgress,
-} from "@carbon/icons-react";
+import { CheckmarkFilled, CircleDash, ErrorFilled, InProgress } from "@carbon/icons-react";
 import { ProgressBar } from "@carbon/react";
 import type { RecoveryEvent, RecoveryStatus } from "../../types";
 
@@ -82,9 +77,7 @@ export function RecoveryProgress({ event }: RecoveryProgressProps) {
                 style={{
                   fontWeight: status === "current" ? 600 : 400,
                   color:
-                    status === "error"
-                      ? "var(--cds-support-error)"
-                      : "var(--cds-text-primary)",
+                    status === "error" ? "var(--cds-support-error)" : "var(--cds-text-primary)",
                 }}
               >
                 {step.label}

@@ -1,9 +1,5 @@
 import { useState } from "react";
-import {
-  Tag,
-  Modal,
-  InlineLoading,
-} from "@carbon/react";
+import { Tag, Modal, InlineLoading } from "@carbon/react";
 import { useQuery } from "@tanstack/react-query";
 import apiClient from "../../api/client";
 
@@ -34,9 +30,7 @@ function useDriftStatus(applicationId: string) {
   return useQuery({
     queryKey: ["drift", applicationId],
     queryFn: () =>
-      apiClient
-        .get<DriftResponse>(`/applications/${applicationId}/drift`)
-        .then((r) => r.data),
+      apiClient.get<DriftResponse>(`/applications/${applicationId}/drift`).then((r) => r.data),
     enabled: !!applicationId,
   });
 }
@@ -75,17 +69,23 @@ export function DriftStatus({ applicationId }: DriftStatusProps) {
 
   const tagType = (): "green" | "red" | "gray" => {
     switch (status) {
-      case "clean": return "green";
-      case "drifted": return "red";
-      default: return "gray";
+      case "clean":
+        return "green";
+      case "drifted":
+        return "red";
+      default:
+        return "gray";
     }
   };
 
   const tagLabel = (): string => {
     switch (status) {
-      case "clean": return "Clean";
-      case "drifted": return "Drifted";
-      default: return "Unknown";
+      case "clean":
+        return "Clean";
+      case "drifted":
+        return "Drifted";
+      default:
+        return "Unknown";
     }
   };
 
@@ -121,8 +121,8 @@ export function DriftStatus({ applicationId }: DriftStatusProps) {
         {status === "drifted" && changes.length > 0 && (
           <div>
             <p style={{ color: "var(--cds-text-secondary)", marginBottom: "1rem" }}>
-              {changes.length} configuration change{changes.length !== 1 ? "s" : ""} detected
-              that may affect DR readiness.
+              {changes.length} configuration change{changes.length !== 1 ? "s" : ""} detected that
+              may affect DR readiness.
             </p>
             <div style={{ maxHeight: "400px", overflow: "auto" }}>
               {changes.map((change, idx) => (
@@ -136,14 +136,39 @@ export function DriftStatus({ applicationId }: DriftStatusProps) {
                     borderLeft: `3px solid ${change.severity === "critical" ? "var(--cds-support-error)" : change.severity === "warning" ? "var(--cds-support-warning)" : "var(--cds-support-info)"}`,
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.25rem" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      marginBottom: "0.25rem",
+                    }}
+                  >
                     <p style={{ fontWeight: 600 }}>{change.resource_name}</p>
                     <div style={{ display: "flex", gap: "0.25rem" }}>
-                      <Tag type="gray" size="sm">{change.category}</Tag>
-                      <Tag type={change.severity === "critical" ? "red" : change.severity === "warning" ? "warm-gray" : "blue"} size="sm">{change.action}</Tag>
+                      <Tag type="gray" size="sm">
+                        {change.category}
+                      </Tag>
+                      <Tag
+                        type={
+                          change.severity === "critical"
+                            ? "red"
+                            : change.severity === "warning"
+                              ? "warm-gray"
+                              : "blue"
+                        }
+                        size="sm"
+                      >
+                        {change.action}
+                      </Tag>
                     </div>
                   </div>
-                  <p style={{ fontSize: "0.875rem", color: "var(--cds-text-secondary)", marginTop: "0.25rem" }}>
+                  <p
+                    style={{
+                      fontSize: "0.875rem",
+                      color: "var(--cds-text-secondary)",
+                      marginTop: "0.25rem",
+                    }}
+                  >
                     {change.details}
                   </p>
                 </div>

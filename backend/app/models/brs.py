@@ -25,10 +25,6 @@ class BRSBackup(UUIDMixin, TimestampMixin, Base):
     backup_id: Mapped[str] = mapped_column(String(255))
     status: Mapped[str] = mapped_column(String(50))
     size_gb: Mapped[int] = mapped_column(Integer, default=0)
-    started_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
-    completed_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     retention_days: Mapped[int] = mapped_column(Integer, default=30)

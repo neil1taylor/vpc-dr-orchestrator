@@ -76,10 +76,8 @@ export default function RecoverPage() {
     );
   };
 
-  const isRunning =
-    activeEvent?.status === "running" || activeEvent?.status === "pending";
-  const isAtGate =
-    isRunning && activeEvent?.narrative?.includes("awaiting confirmation");
+  const isRunning = activeEvent?.status === "running" || activeEvent?.status === "pending";
+  const isAtGate = isRunning && activeEvent?.narrative?.includes("awaiting confirmation");
 
   const historyHeaders = [
     { key: "app_name", header: "Application" },
@@ -163,10 +161,7 @@ export default function RecoverPage() {
                     }}
                   >
                     <h4>Recovery Progress</h4>
-                    <Tag
-                      type={STATUS_TAG[activeEvent.status]?.type ?? "gray"}
-                      size="md"
-                    >
+                    <Tag type={STATUS_TAG[activeEvent.status]?.type ?? "gray"} size="md">
                       {STATUS_TAG[activeEvent.status]?.label ?? activeEvent.status}
                     </Tag>
                   </div>
@@ -247,13 +242,11 @@ export default function RecoverPage() {
                     <Table>
                       <TableHead>
                         <TableRow>
-                          {tableHeaders.map(
-                            (header: { key: string; header: string }) => (
-                              <TableHeader key={header.key} {...getHeaderProps({ header })}>
-                                {header.header}
-                              </TableHeader>
-                            ),
-                          )}
+                          {tableHeaders.map((header: { key: string; header: string }) => (
+                            <TableHeader key={header.key} {...getHeaderProps({ header })}>
+                              {header.header}
+                            </TableHeader>
+                          ))}
                         </TableRow>
                       </TableHead>
                       <TableBody>

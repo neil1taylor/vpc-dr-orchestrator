@@ -22,9 +22,7 @@ import { useCreateApplication } from "../../hooks/useApplications";
 import { useAccounts, useRegions } from "../../hooks/useSettings";
 import { useStartScan, useScanStatus } from "../../hooks/useDiscovery";
 
-const mockUseCreateApplication = useCreateApplication as ReturnType<
-  typeof vi.fn
->;
+const mockUseCreateApplication = useCreateApplication as ReturnType<typeof vi.fn>;
 const mockUseAccounts = useAccounts as ReturnType<typeof vi.fn>;
 const mockUseRegions = useRegions as ReturnType<typeof vi.fn>;
 const mockUseStartScan = useStartScan as ReturnType<typeof vi.fn>;
@@ -67,13 +65,9 @@ describe("OnboardingWizard", () => {
   it("renders first step with application name input", () => {
     renderWithProviders(<OnboardingWizard {...defaultProps} />);
 
-    expect(
-      screen.getByText("Name your application"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Name your application")).toBeInTheDocument();
     expect(screen.getByLabelText("Application name")).toBeInTheDocument();
-    expect(
-      screen.getByLabelText("Description (optional)"),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Description (optional)")).toBeInTheDocument();
   });
 
   it("shows progress steps", () => {
@@ -123,9 +117,7 @@ describe("OnboardingWizard", () => {
     renderWithProviders(<OnboardingWizard {...defaultProps} />);
 
     expect(
-      screen.getByText(
-        "Give your application a name that your team will recognize.",
-      ),
+      screen.getByText("Give your application a name that your team will recognize."),
     ).toBeInTheDocument();
   });
 });

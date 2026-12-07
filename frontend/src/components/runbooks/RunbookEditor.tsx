@@ -27,7 +27,10 @@ const ACTION_LABELS: Record<RunbookStepAction, string> = {
   notification: "Notification",
 };
 
-const ACTION_TAG_TYPE: Record<RunbookStepAction, "blue" | "green" | "magenta" | "purple" | "teal" | "cyan" | "gray"> = {
+const ACTION_TAG_TYPE: Record<
+  RunbookStepAction,
+  "blue" | "green" | "magenta" | "purple" | "teal" | "cyan" | "gray"
+> = {
   dns_update: "blue",
   lb_activate: "cyan",
   health_check: "green",
@@ -59,7 +62,11 @@ export function RunbookEditor({ runbook, onSaved }: RunbookEditorProps) {
     const targetIndex = direction === "up" ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= newSteps.length) return;
 
-    [newSteps[index], newSteps[targetIndex]] = [newSteps[targetIndex], newSteps[index]];
+    const current = newSteps[index];
+    const target = newSteps[targetIndex];
+    if (!current || !target) return;
+    newSteps[index] = target;
+    newSteps[targetIndex] = current;
     // Recalculate order values
     newSteps.forEach((s, i) => (s.order = i + 1));
     setSteps(newSteps);
@@ -110,7 +117,14 @@ export function RunbookEditor({ runbook, onSaved }: RunbookEditorProps) {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "1rem",
+        }}
+      >
         <h4>{runbook.name}</h4>
         <div style={{ display: "flex", gap: "0.5rem" }}>
           <Button kind="tertiary" size="sm" renderIcon={Add} onClick={() => setLibraryOpen(true)}>

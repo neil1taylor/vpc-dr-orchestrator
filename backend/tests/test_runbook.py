@@ -129,9 +129,7 @@ async def test_create_default_runbook_essential(
     db_session: AsyncSession, essential_app: Application
 ):
     """Default essential runbook should have the correct steps."""
-    runbook = await engine.create_default_runbook(
-        essential_app.id, "essential", db_session
-    )
+    runbook = await engine.create_default_runbook(essential_app.id, "essential", db_session)
     assert runbook is not None
     assert runbook.application_id == essential_app.id
     assert runbook.is_default is True
@@ -149,13 +147,9 @@ async def test_create_default_runbook_essential(
         assert step["status"] == "pending"
 
 
-async def test_create_default_runbook_business(
-    db_session: AsyncSession, business_app: Application
-):
+async def test_create_default_runbook_business(db_session: AsyncSession, business_app: Application):
     """Default business runbook should include confirmation_gate and lb_activation."""
-    runbook = await engine.create_default_runbook(
-        business_app.id, "business", db_session
-    )
+    runbook = await engine.create_default_runbook(business_app.id, "business", db_session)
     steps = json.loads(runbook.steps_json)
     assert len(steps) == len(DEFAULT_RUNBOOKS["business"])
 
@@ -165,13 +159,9 @@ async def test_create_default_runbook_business(
     assert "Business" in runbook.name
 
 
-async def test_create_default_runbook_critical(
-    db_session: AsyncSession, critical_app: Application
-):
+async def test_create_default_runbook_critical(db_session: AsyncSession, critical_app: Application):
     """Default critical runbook should include slack_notification."""
-    runbook = await engine.create_default_runbook(
-        critical_app.id, "critical", db_session
-    )
+    runbook = await engine.create_default_runbook(critical_app.id, "critical", db_session)
     steps = json.loads(runbook.steps_json)
     step_ids = [s["step_id"] for s in steps]
     assert "slack_notification" in step_ids
@@ -183,9 +173,7 @@ async def test_create_default_runbook_always_on(
     db_session: AsyncSession, always_on_app: Application
 ):
     """Default always_on runbook should be the shortest (fewest steps)."""
-    runbook = await engine.create_default_runbook(
-        always_on_app.id, "always_on", db_session
-    )
+    runbook = await engine.create_default_runbook(always_on_app.id, "always_on", db_session)
     steps = json.loads(runbook.steps_json)
     assert len(steps) == len(DEFAULT_RUNBOOKS["always_on"])
 
@@ -199,9 +187,7 @@ async def test_create_default_runbook_unknown_tier_falls_back(
     db_session: AsyncSession, essential_app: Application
 ):
     """An unknown tier should fall back to essential defaults."""
-    runbook = await engine.create_default_runbook(
-        essential_app.id, "nonexistent_tier", db_session
-    )
+    runbook = await engine.create_default_runbook(essential_app.id, "nonexistent_tier", db_session)
     steps = json.loads(runbook.steps_json)
     assert len(steps) == len(DEFAULT_RUNBOOKS["essential"])
 
@@ -210,9 +196,7 @@ async def test_create_default_runbook_step_names_populated(
     db_session: AsyncSession, essential_app: Application
 ):
     """Each step should have name and description from the template."""
-    runbook = await engine.create_default_runbook(
-        essential_app.id, "essential", db_session
-    )
+    runbook = await engine.create_default_runbook(essential_app.id, "essential", db_session)
     steps = json.loads(runbook.steps_json)
     for step in steps:
         assert step["name"]  # non-empty
@@ -227,9 +211,7 @@ async def test_execute_runbook_completes_all_steps(
     db_session: AsyncSession, essential_app: Application
 ):
     """Executing a runbook should complete all steps successfully."""
-    runbook = await engine.create_default_runbook(
-        essential_app.id, "essential", db_session
-    )
+    runbook = await engine.create_default_runbook(essential_app.id, "essential", db_session)
 
     result = await engine.execute_runbook(runbook.id, {}, db_session)
     assert result["status"] == "completed"
@@ -250,9 +232,7 @@ async def test_execute_runbook_business_completes(
     db_session: AsyncSession, business_app: Application
 ):
     """Business runbook with confirmation gate should still complete."""
-    runbook = await engine.create_default_runbook(
-        business_app.id, "business", db_session
-    )
+    runbook = await engine.create_default_runbook(business_app.id, "business", db_session)
     result = await engine.execute_runbook(runbook.id, {}, db_session)
     assert result["status"] == "completed"
     assert result["steps_executed"] == len(DEFAULT_RUNBOOKS["business"])
@@ -265,13 +245,9 @@ async def test_execute_runbook_not_found(db_session: AsyncSession):
     assert "error" in result
 
 
-async def test_execute_runbook_log_ordering(
-    db_session: AsyncSession, essential_app: Application
-):
+async def test_execute_runbook_log_ordering(db_session: AsyncSession, essential_app: Application):
     """Execution log entries should be in correct order."""
-    runbook = await engine.create_default_runbook(
-        essential_app.id, "essential", db_session
-    )
+    runbook = await engine.create_default_runbook(essential_app.id, "essential", db_session)
     result = await engine.execute_runbook(runbook.id, {}, db_session)
     log = result["execution_log"]
     orders = [entry["order"] for entry in log]
@@ -308,13 +284,9 @@ async def test_get_application_runbook_nonexistent_app(db_session: AsyncSession)
     assert result is None
 
 
-async def test_get_runbook_by_id(
-    db_session: AsyncSession, essential_app: Application
-):
+async def test_get_runbook_by_id(db_session: AsyncSession, essential_app: Application):
     """get_runbook should retrieve a runbook by its ID."""
-    created = await engine.create_default_runbook(
-        essential_app.id, "essential", db_session
-    )
+    created = await engine.create_default_runbook(essential_app.id, "essential", db_session)
     fetched = await engine.get_runbook(created.id, db_session)
     assert fetched is not None
     assert fetched.id == created.id

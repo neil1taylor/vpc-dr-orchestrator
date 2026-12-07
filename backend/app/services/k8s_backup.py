@@ -69,9 +69,7 @@ class K8sBackupService:
             worker_count = raw.get("workerCount", 0)
 
             # Upsert by cluster_id
-            result = await db.execute(
-                select(K8sCluster).where(K8sCluster.cluster_id == cluster_id)
-            )
+            result = await db.execute(select(K8sCluster).where(K8sCluster.cluster_id == cluster_id))
             existing = result.scalar_one_or_none()
 
             if existing:
@@ -129,14 +127,10 @@ class K8sBackupService:
         ValueError
             If the cluster has not been discovered yet.
         """
-        result = await db.execute(
-            select(K8sCluster).where(K8sCluster.cluster_id == cluster_id)
-        )
+        result = await db.execute(select(K8sCluster).where(K8sCluster.cluster_id == cluster_id))
         cluster = result.scalar_one_or_none()
         if not cluster:
-            raise ValueError(
-                f"Cluster {cluster_id} not found. Run discover_clusters first."
-            )
+            raise ValueError(f"Cluster {cluster_id} not found. Run discover_clusters first.")
 
         cluster.application_id = app_id
         await db.commit()
@@ -172,9 +166,7 @@ class K8sBackupService:
         ValueError
             If the cluster has not been discovered.
         """
-        result = await db.execute(
-            select(K8sCluster).where(K8sCluster.cluster_id == cluster_id)
-        )
+        result = await db.execute(select(K8sCluster).where(K8sCluster.cluster_id == cluster_id))
         cluster = result.scalar_one_or_none()
         if not cluster:
             raise ValueError(f"Cluster {cluster_id} not found")
@@ -267,9 +259,7 @@ class K8sBackupService:
         ValueError
             If the cluster has not been discovered.
         """
-        result = await db.execute(
-            select(K8sCluster).where(K8sCluster.cluster_id == cluster_id)
-        )
+        result = await db.execute(select(K8sCluster).where(K8sCluster.cluster_id == cluster_id))
         cluster = result.scalar_one_or_none()
         if not cluster:
             raise ValueError(f"Cluster {cluster_id} not found")
@@ -367,9 +357,7 @@ class K8sBackupService:
             is not ``config``.
         """
         # Validate backup
-        result = await db.execute(
-            select(K8sBackup).where(K8sBackup.id == backup_id)
-        )
+        result = await db.execute(select(K8sBackup).where(K8sBackup.id == backup_id))
         backup = result.scalar_one_or_none()
         if not backup:
             raise ValueError(f"Backup {backup_id} not found")
@@ -454,9 +442,7 @@ class K8sBackupService:
             Protection status including last backup time, backup counts,
             and whether the cluster is assigned to an application.
         """
-        result = await db.execute(
-            select(K8sCluster).where(K8sCluster.cluster_id == cluster_id)
-        )
+        result = await db.execute(select(K8sCluster).where(K8sCluster.cluster_id == cluster_id))
         cluster = result.scalar_one_or_none()
         if not cluster:
             return {
@@ -494,9 +480,7 @@ class K8sBackupService:
             "protection_status": protection_status,
             "application_id": str(cluster.application_id) if cluster.application_id else None,
             "last_backup_at": (
-                cluster.last_backup_at.isoformat()
-                if cluster.last_backup_at
-                else None
+                cluster.last_backup_at.isoformat() if cluster.last_backup_at else None
             ),
             "velero_installed": cluster.velero_installed,
             "velero_version": cluster.velero_version,
@@ -540,9 +524,7 @@ class K8sBackupService:
         ValueError
             If the cluster has not been discovered.
         """
-        result = await db.execute(
-            select(K8sCluster).where(K8sCluster.cluster_id == cluster_id)
-        )
+        result = await db.execute(select(K8sCluster).where(K8sCluster.cluster_id == cluster_id))
         cluster = result.scalar_one_or_none()
         if not cluster:
             raise ValueError(f"Cluster {cluster_id} not found")
@@ -602,16 +584,13 @@ class K8sBackupService:
         ValueError
             If the cluster is not found or Velero is not installed.
         """
-        result = await db.execute(
-            select(K8sCluster).where(K8sCluster.cluster_id == cluster_id)
-        )
+        result = await db.execute(select(K8sCluster).where(K8sCluster.cluster_id == cluster_id))
         cluster = result.scalar_one_or_none()
         if not cluster:
             raise ValueError(f"Cluster {cluster_id} not found")
         if not cluster.velero_installed:
             raise ValueError(
-                f"Velero is not installed on cluster {cluster_id}. "
-                f"Run install_velero first."
+                f"Velero is not installed on cluster {cluster_id}. Run install_velero first."
             )
 
         # Upsert K8sApplication for this namespace
@@ -684,9 +663,7 @@ class K8sBackupService:
             not installed on the target cluster.
         """
         # Validate backup exists
-        result = await db.execute(
-            select(K8sBackup).where(K8sBackup.id == backup_id)
-        )
+        result = await db.execute(select(K8sBackup).where(K8sBackup.id == backup_id))
         backup = result.scalar_one_or_none()
         if not backup:
             raise ValueError(f"Backup {backup_id} not found")
@@ -701,9 +678,7 @@ class K8sBackupService:
         if not target_cluster:
             raise ValueError(f"Target cluster {target_cluster_id} not found")
         if not target_cluster.velero_installed:
-            raise ValueError(
-                f"Velero is not installed on target cluster {target_cluster_id}"
-            )
+            raise ValueError(f"Velero is not installed on target cluster {target_cluster_id}")
 
         now = datetime.now(UTC)
 

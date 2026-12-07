@@ -106,9 +106,7 @@ class ReportGenerator:
         compliance_entries: list[dict] = []
         for app in apps:
             sched_result = await db.execute(
-                select(ReplicationSchedule).where(
-                    ReplicationSchedule.application_id == app.id
-                )
+                select(ReplicationSchedule).where(ReplicationSchedule.application_id == app.id)
             )
             schedule = sched_result.scalar_one_or_none()
 
@@ -140,25 +138,25 @@ class ReportGenerator:
             except ImportError:
                 pass
 
-            compliance_entries.append({
-                "application_id": str(app.id),
-                "application_name": app.name,
-                "tier": app.tier,
-                "rpo_target": _TIER_RPO_TARGET.get(app.tier, "N/A"),
-                "rpo_actual": rpo_actual,
-                "rto_target": _TIER_RTO_TARGET.get(app.tier, "N/A"),
-                "last_test_date": last_test_date,
-                "compliant": compliant,
-                "schedule_status": schedule.status if schedule else "none",
-            })
+            compliance_entries.append(
+                {
+                    "application_id": str(app.id),
+                    "application_name": app.name,
+                    "tier": app.tier,
+                    "rpo_target": _TIER_RPO_TARGET.get(app.tier, "N/A"),
+                    "rpo_actual": rpo_actual,
+                    "rto_target": _TIER_RTO_TARGET.get(app.tier, "N/A"),
+                    "last_test_date": last_test_date,
+                    "compliant": compliant,
+                    "schedule_status": schedule.status if schedule else "none",
+                }
+            )
 
         content = {
             "compliance_entries": compliance_entries,
             "total_applications": len(apps),
             "compliant_count": sum(1 for e in compliance_entries if e["compliant"]),
-            "non_compliant_count": sum(
-                1 for e in compliance_entries if not e["compliant"]
-            ),
+            "non_compliant_count": sum(1 for e in compliance_entries if not e["compliant"]),
             "generated_at": datetime.now(UTC).isoformat(),
         }
 
@@ -175,9 +173,7 @@ class ReportGenerator:
         await db.refresh(report)
         return report
 
-    async def generate_cost_report(
-        self, account_id: UUID, db: AsyncSession
-    ) -> GeneratedReport:
+    async def generate_cost_report(self, account_id: UUID, db: AsyncSession) -> GeneratedReport:
         """Generate detailed cost analysis report."""
         apps_result = await db.execute(
             select(Application).where(Application.account_id == account_id)
@@ -204,9 +200,7 @@ class ReportGenerator:
         await db.refresh(report)
         return report
 
-    async def export_report_pdf(
-        self, report_id: UUID, db: AsyncSession
-    ) -> bytes:
+    async def export_report_pdf(self, report_id: UUID, db: AsyncSession) -> bytes:
         """Load a GeneratedReport from DB and render it as a PDF.
 
         The report's ``content_json`` is unpacked, mapped to the Jinja2
@@ -215,9 +209,7 @@ class ReportGenerator:
         """
         from weasyprint import HTML  # imported lazily so the dep is optional at import time
 
-        result = await db.execute(
-            select(GeneratedReport).where(GeneratedReport.id == report_id)
-        )
+        result = await db.execute(select(GeneratedReport).where(GeneratedReport.id == report_id))
         report = result.scalar_one_or_none()
         if not report:
             raise ValueError(f"Report {report_id} not found")
@@ -246,44 +238,52 @@ class ReportGenerator:
 
         # If the report includes an overall readiness score (executive reports)
         if "overall_readiness_score" in content:
-            summary_metrics.append({
-                "value": f"{content['overall_readiness_score']}%",
-                "label": "Overall Readiness",
-            })
+            summary_metrics.append(
+                {
+                    "value": f"{content['overall_readiness_score']}%",
+                    "label": "Overall Readiness",
+                }
+            )
 
         # Application compliance rows
         applications: list[dict] = []
         for entry in content.get("compliance_entries", []):
-            applications.append({
-                "name": entry.get("application_name", "Unknown"),
-                "tier": entry.get("tier", "N/A"),
-                "rpo_target": entry.get("rpo_target", "N/A"),
-                "rpo_actual": entry.get("rpo_actual", "N/A"),
-                "rto_target": entry.get("rto_target", "N/A"),
-                "rto_actual": entry.get("rto_actual", "N/A"),
-                "compliant": entry.get("compliant", False),
-            })
+            applications.append(
+                {
+                    "name": entry.get("application_name", "Unknown"),
+                    "tier": entry.get("tier", "N/A"),
+                    "rpo_target": entry.get("rpo_target", "N/A"),
+                    "rpo_actual": entry.get("rpo_actual", "N/A"),
+                    "rto_target": entry.get("rto_target", "N/A"),
+                    "rto_actual": entry.get("rto_actual", "N/A"),
+                    "compliant": entry.get("compliant", False),
+                }
+            )
 
         # Recovery events (available in executive reports)
         recovery_events: list[dict] = []
         for ev in content.get("recent_recovery_events", []):
-            recovery_events.append({
-                "date": ev.get("created_at", "N/A"),
-                "application": ev.get("application_name", "Unknown"),
-                "type": ev.get("event_type", "N/A"),
-                "status": ev.get("status", "N/A"),
-                "duration": ev.get("duration", "N/A"),
-            })
+            recovery_events.append(
+                {
+                    "date": ev.get("created_at", "N/A"),
+                    "application": ev.get("application_name", "Unknown"),
+                    "type": ev.get("event_type", "N/A"),
+                    "status": ev.get("status", "N/A"),
+                    "duration": ev.get("duration", "N/A"),
+                }
+            )
 
         # Cost breakdown (available in cost / executive reports)
         cost_breakdown: list[dict] = []
         cost_summary = content.get("cost_summary", content)
         for cost_item in cost_summary.get("application_costs", []):
-            cost_breakdown.append({
-                "name": cost_item.get("application_name", "Unknown"),
-                "tier": cost_item.get("tier", "N/A"),
-                "cost": cost_item.get("total_monthly", 0.0),
-            })
+            cost_breakdown.append(
+                {
+                    "name": cost_item.get("application_name", "Unknown"),
+                    "tier": cost_item.get("tier", "N/A"),
+                    "cost": cost_item.get("total_monthly", 0.0),
+                }
+            )
 
         # Render HTML with Jinja2
         env = Environment(
@@ -309,9 +309,7 @@ class ReportGenerator:
 
     # ---- Private helpers ----
 
-    async def _get_compliance_summary(
-        self, apps: list[Application], db: AsyncSession
-    ) -> dict:
+    async def _get_compliance_summary(self, apps: list[Application], db: AsyncSession) -> dict:
         """Summarize RPO/RTO compliance across all applications."""
         compliant_count = 0
         at_risk_count = 0
@@ -319,9 +317,7 @@ class ReportGenerator:
 
         for app in apps:
             sched_result = await db.execute(
-                select(ReplicationSchedule).where(
-                    ReplicationSchedule.application_id == app.id
-                )
+                select(ReplicationSchedule).where(ReplicationSchedule.application_id == app.id)
             )
             schedule = sched_result.scalar_one_or_none()
 
@@ -380,9 +376,7 @@ class ReportGenerator:
             for ev in events
         ]
 
-    async def _get_cost_summary(
-        self, apps: list[Application], db: AsyncSession
-    ) -> dict:
+    async def _get_cost_summary(self, apps: list[Application], db: AsyncSession) -> dict:
         """Aggregate cost estimates for all applications."""
         application_costs: list[dict] = []
         total_monthly = 0.0
@@ -396,19 +390,14 @@ class ReportGenerator:
         tier_totals: dict[str, float] = {}
         for cost in application_costs:
             tier = cost.get("tier", "unknown")
-            tier_totals[tier] = tier_totals.get(tier, 0.0) + cost.get(
-                "total_monthly", 0.0
-            )
+            tier_totals[tier] = tier_totals.get(tier, 0.0) + cost.get("total_monthly", 0.0)
 
         return {
             "total_monthly": round(total_monthly, 2),
             "currency": "USD",
             "application_costs": application_costs,
-            "by_tier": {
-                tier: round(val, 2) for tier, val in tier_totals.items()
-            },
+            "by_tier": {tier: round(val, 2) for tier, val in tier_totals.items()},
         }
-
 
     async def generate_branded_report(
         self,
@@ -440,7 +429,9 @@ class ReportGenerator:
             filtered_data = {
                 key: value
                 for key, value in report_data.items()
-                if key in selected_sections or key in (
+                if key in selected_sections
+                or key
+                in (
                     "generated_at",
                     "total_applications",
                 )
@@ -468,10 +459,7 @@ class ReportGenerator:
             report_type="branded",
             format="json",
             account_id=None,  # type: ignore[arg-type]
-            title=(
-                f"{company_label} DR Report — "
-                f"{datetime.now(UTC).strftime('%Y-%m-%d')}"
-            ),
+            title=(f"{company_label} DR Report — {datetime.now(UTC).strftime('%Y-%m-%d')}"),
             content_json=json.dumps(content),
             generated_at=datetime.now(UTC),
         )

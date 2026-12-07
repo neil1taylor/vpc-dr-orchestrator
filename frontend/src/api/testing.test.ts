@@ -71,9 +71,7 @@ describe("testingApi", () => {
 
   describe("listSchedules", () => {
     it("sends GET /tests/schedules", async () => {
-      const mockSchedules = [
-        { id: "sched-1", application_id: "app-1", frequency: "weekly" },
-      ];
+      const mockSchedules = [{ id: "sched-1", application_id: "app-1", frequency: "weekly" }];
       mockClient.get.mockResolvedValue({ data: mockSchedules });
 
       const result = await testingApi.listSchedules();

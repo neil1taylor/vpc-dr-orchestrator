@@ -69,9 +69,7 @@ async def calculate_confidence(application_id: UUID, db: AsyncSession) -> int:
 
     # 5. Replication health (20 points)
     sched_result = await db.execute(
-        select(ReplicationSchedule).where(
-            ReplicationSchedule.application_id == application_id
-        )
+        select(ReplicationSchedule).where(ReplicationSchedule.application_id == application_id)
     )
     schedule = sched_result.scalar_one_or_none()
     if schedule:

@@ -14,6 +14,4 @@ class DriftCheck(UUIDMixin, TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(50))  # pending, running, completed, failed
     drifts_found: Mapped[int] = mapped_column(default=0)
     drifts_json: Mapped[str] = mapped_column(Text, default="[]")
-    checked_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

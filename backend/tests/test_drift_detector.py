@@ -62,22 +62,37 @@ async def test_capture_topology_returns_categorised_resources(
     # Create various resource types
     resources = [
         Resource(
-            crn=f"crn:vpc:{uuid.uuid4()}", name="my-vpc",
-            resource_type="vpc", region="us-south", vpc_id="vpc-001",
-            status="available", application_id=application.id,
-            account_id=account.id, raw_data="{}",
+            crn=f"crn:vpc:{uuid.uuid4()}",
+            name="my-vpc",
+            resource_type="vpc",
+            region="us-south",
+            vpc_id="vpc-001",
+            status="available",
+            application_id=application.id,
+            account_id=account.id,
+            raw_data="{}",
         ),
         Resource(
-            crn=f"crn:subnet:{uuid.uuid4()}", name="my-subnet",
-            resource_type="subnet", region="us-south", vpc_id="vpc-001",
-            status="available", application_id=application.id,
-            account_id=account.id, raw_data="{}",
+            crn=f"crn:subnet:{uuid.uuid4()}",
+            name="my-subnet",
+            resource_type="subnet",
+            region="us-south",
+            vpc_id="vpc-001",
+            status="available",
+            application_id=application.id,
+            account_id=account.id,
+            raw_data="{}",
         ),
         Resource(
-            crn=f"crn:vsi:{uuid.uuid4()}", name="my-vsi",
-            resource_type="vsi", region="us-south", vpc_id="vpc-001",
-            status="running", application_id=application.id,
-            account_id=account.id, raw_data="{}",
+            crn=f"crn:vsi:{uuid.uuid4()}",
+            name="my-vsi",
+            resource_type="vsi",
+            region="us-south",
+            vpc_id="vpc-001",
+            status="running",
+            application_id=application.id,
+            account_id=account.id,
+            raw_data="{}",
         ),
     ]
     db_session.add_all(resources)
@@ -93,7 +108,8 @@ async def test_capture_topology_returns_categorised_resources(
 
 @pytest.mark.asyncio
 async def test_capture_topology_raises_for_nonexistent_app(
-    db_session: AsyncSession, drift_svc: DriftDetectorService,
+    db_session: AsyncSession,
+    drift_svc: DriftDetectorService,
 ):
     with pytest.raises(ValueError, match="not found"):
         await drift_svc.capture_topology(uuid.uuid4(), db_session)
@@ -122,13 +138,19 @@ def test_compare_topologies_detects_removed_resources(
             {"name": "vpc-a", "status": "available", "raw": {}},
             {"name": "vpc-b", "status": "available", "raw": {}},
         ],
-        "subnets": [], "security_groups": [], "instances": [], "acls": [],
+        "subnets": [],
+        "security_groups": [],
+        "instances": [],
+        "acls": [],
     }
     target = {
         "vpcs": [
             {"name": "vpc-a", "status": "available", "raw": {}},
         ],
-        "subnets": [], "security_groups": [], "instances": [], "acls": [],
+        "subnets": [],
+        "security_groups": [],
+        "instances": [],
+        "acls": [],
     }
     drifts = drift_svc.compare_topologies(source, target)
     assert len(drifts) == 1
@@ -145,7 +167,9 @@ def test_compare_topologies_detects_added_resources(
         "subnets": [
             {"name": "subnet-a", "status": "available", "raw": {}},
         ],
-        "security_groups": [], "instances": [], "acls": [],
+        "security_groups": [],
+        "instances": [],
+        "acls": [],
     }
     target = {
         "vpcs": [],
@@ -153,7 +177,9 @@ def test_compare_topologies_detects_added_resources(
             {"name": "subnet-a", "status": "available", "raw": {}},
             {"name": "subnet-extra", "status": "available", "raw": {}},
         ],
-        "security_groups": [], "instances": [], "acls": [],
+        "security_groups": [],
+        "instances": [],
+        "acls": [],
     }
     drifts = drift_svc.compare_topologies(source, target)
     assert len(drifts) == 1
@@ -192,18 +218,22 @@ def test_compare_topologies_detects_sg_rule_count_change(
     drift_svc: DriftDetectorService,
 ):
     source = {
-        "vpcs": [], "subnets": [],
+        "vpcs": [],
+        "subnets": [],
         "security_groups": [
             {"name": "sg-1", "status": "active", "raw": {"rules": [1, 2, 3]}},
         ],
-        "instances": [], "acls": [],
+        "instances": [],
+        "acls": [],
     }
     target = {
-        "vpcs": [], "subnets": [],
+        "vpcs": [],
+        "subnets": [],
         "security_groups": [
             {"name": "sg-1", "status": "active", "raw": {"rules": [1]}},
         ],
-        "instances": [], "acls": [],
+        "instances": [],
+        "acls": [],
     }
     drifts = drift_svc.compare_topologies(source, target)
     assert len(drifts) == 1

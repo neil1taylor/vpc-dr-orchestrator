@@ -61,8 +61,7 @@ class AWSVPCProvider:
 
         # Canonical query string (sorted)
         canonical_qs = "&".join(
-            f"{quote(k, safe='')}={quote(str(v), safe='')}"
-            for k, v in sorted(query_params.items())
+            f"{quote(k, safe='')}={quote(str(v), safe='')}" for k, v in sorted(query_params.items())
         )
 
         payload_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
@@ -70,22 +69,26 @@ class AWSVPCProvider:
         canonical_headers = f"host:{host}\nx-amz-date:{amz_date}\n"
         signed_headers = "host;x-amz-date"
 
-        canonical_request = "\n".join([
-            method,
-            uri,
-            canonical_qs,
-            canonical_headers,
-            signed_headers,
-            payload_hash,
-        ])
+        canonical_request = "\n".join(
+            [
+                method,
+                uri,
+                canonical_qs,
+                canonical_headers,
+                signed_headers,
+                payload_hash,
+            ]
+        )
 
         credential_scope = f"{date_stamp}/{self.region}/{service}/aws4_request"
-        string_to_sign = "\n".join([
-            "AWS4-HMAC-SHA256",
-            amz_date,
-            credential_scope,
-            hashlib.sha256(canonical_request.encode("utf-8")).hexdigest(),
-        ])
+        string_to_sign = "\n".join(
+            [
+                "AWS4-HMAC-SHA256",
+                amz_date,
+                credential_scope,
+                hashlib.sha256(canonical_request.encode("utf-8")).hexdigest(),
+            ]
+        )
 
         signing_key = self._get_signature_key(date_stamp, service)
         signature = hmac.new(
@@ -202,9 +205,7 @@ class AWSVPCProvider:
         logger.info("DescribeSnapshots returned status %s", data["status_code"])
         return [data]
 
-    async def copy_snapshot_cross_region(
-        self, snapshot_id: str, target_region: str
-    ) -> dict:
+    async def copy_snapshot_cross_region(self, snapshot_id: str, target_region: str) -> dict:
         """Copy a snapshot to a target region (CopySnapshot).
 
         This creates a new httpx client pointed at the *target* region's

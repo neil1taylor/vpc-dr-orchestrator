@@ -57,9 +57,7 @@ export function GranularRestore({
 
   const rows = backups.map((b) => ({
     ...b,
-    completed_at: b.completed_at
-      ? new Date(b.completed_at).toLocaleString()
-      : "In progress",
+    completed_at: b.completed_at ? new Date(b.completed_at).toLocaleString() : "In progress",
   }));
 
   const handleRestore = async () => {
@@ -75,9 +73,7 @@ export function GranularRestore({
       onRestoreInitiated?.(selectedBackupId);
       setConfirmOpen(false);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to initiate restore"
-      );
+      setError(err instanceof Error ? err.message : "Failed to initiate restore");
     } finally {
       setSubmitting(false);
     }
@@ -115,10 +111,7 @@ export function GranularRestore({
                 <TableRow>
                   <TableSelectAll {...getSelectionProps()} />
                   {headers.map((header) => (
-                    <TableHeader
-                      key={header.key}
-                      {...getHeaderProps({ header })}
-                    >
+                    <TableHeader {...getHeaderProps({ header })} key={header.key}>
                       {header.header}
                     </TableHeader>
                   ))}
@@ -126,7 +119,7 @@ export function GranularRestore({
               </TableHead>
               <TableBody>
                 {tableRows.map((row) => (
-                  <TableRow key={row.id} {...getRowProps({ row })}>
+                  <TableRow {...getRowProps({ row })} key={row.id}>
                     <TableSelectRow
                       {...getSelectionProps({ row })}
                       onChange={() => setSelectedBackupId(row.id)}
@@ -153,8 +146,8 @@ export function GranularRestore({
       >
         <Stack gap={5}>
           <p>
-            You are about to restore from backup <strong>{selectedBackupId}</strong>{" "}
-            for <strong>{applicationName}</strong>.
+            You are about to restore from backup <strong>{selectedBackupId}</strong> for{" "}
+            <strong>{applicationName}</strong>.
           </p>
 
           <TextInput
@@ -166,12 +159,7 @@ export function GranularRestore({
           />
 
           {error && (
-            <InlineNotification
-              kind="error"
-              title="Restore failed"
-              subtitle={error}
-              lowContrast
-            />
+            <InlineNotification kind="error" title="Restore failed" subtitle={error} lowContrast />
           )}
         </Stack>
       </Modal>

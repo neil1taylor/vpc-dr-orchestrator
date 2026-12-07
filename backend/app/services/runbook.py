@@ -136,10 +136,7 @@ class RunbookEngine:
 
     def get_template_library(self) -> list[dict]:
         """Return the available step template library."""
-        return [
-            {"id": k, **v}
-            for k, v in STEP_TEMPLATES.items()
-        ]
+        return [{"id": k, **v} for k, v in STEP_TEMPLATES.items()]
 
     async def create_default_runbook(
         self, application_id: UUID, tier: str, db: AsyncSession
@@ -149,15 +146,17 @@ class RunbookEngine:
         steps = []
         for i, step_id in enumerate(step_ids):
             template = STEP_TEMPLATES.get(step_id, {})
-            steps.append({
-                "order": i + 1,
-                "step_id": step_id,
-                "name": template.get("name", step_id),
-                "action": template.get("action", step_id),
-                "description": template.get("description", ""),
-                "params": template.get("params", {}),
-                "status": "pending",
-            })
+            steps.append(
+                {
+                    "order": i + 1,
+                    "step_id": step_id,
+                    "name": template.get("name", step_id),
+                    "action": template.get("action", step_id),
+                    "description": template.get("description", ""),
+                    "params": template.get("params", {}),
+                    "status": "pending",
+                }
+            )
 
         runbook = Runbook(
             application_id=application_id,
@@ -171,9 +170,7 @@ class RunbookEngine:
         await db.refresh(runbook)
         return runbook
 
-    async def get_runbook(
-        self, runbook_id: UUID, db: AsyncSession
-    ) -> Runbook | None:
+    async def get_runbook(self, runbook_id: UUID, db: AsyncSession) -> Runbook | None:
         result = await db.execute(select(Runbook).where(Runbook.id == runbook_id))
         return result.scalar_one_or_none()
 
@@ -192,17 +189,13 @@ class RunbookEngine:
             return runbook
 
         # Auto-create default runbook
-        app_result = await db.execute(
-            select(Application).where(Application.id == application_id)
-        )
+        app_result = await db.execute(select(Application).where(Application.id == application_id))
         app = app_result.scalar_one_or_none()
         if not app:
             return None
         return await self.create_default_runbook(application_id, app.tier, db)
 
-    async def execute_runbook(
-        self, runbook_id: UUID, context: dict, db: AsyncSession
-    ) -> dict:
+    async def execute_runbook(self, runbook_id: UUID, context: dict, db: AsyncSession) -> dict:
         """Execute a runbook step-by-step, returning execution results."""
         self._db = db
         runbook = await self.get_runbook(runbook_id, db)
@@ -215,14 +208,16 @@ class RunbookEngine:
 
         for step in steps:
             step_result = await self._execute_step(step, context)
-            execution_log.append({
-                "step": step["name"],
-                "order": step["order"],
-                "action": step["action"],
-                "status": step_result["status"],
-                "message": step_result.get("message", ""),
-                "executed_at": datetime.now(UTC).isoformat(),
-            })
+            execution_log.append(
+                {
+                    "step": step["name"],
+                    "order": step["order"],
+                    "action": step["action"],
+                    "status": step_result["status"],
+                    "message": step_result.get("message", ""),
+                    "executed_at": datetime.now(UTC).isoformat(),
+                }
+            )
 
             if step_result["status"] == "failed":
                 overall_status = "failed"
@@ -324,6 +319,7 @@ class RunbookEngine:
             return {"status": "completed", "message": "Health check skipped (no context)"}
 
         from app.providers.factory import get_vpc_provider
+
         provider = get_vpc_provider()
 
         vsi_result = await self._db.execute(
@@ -367,11 +363,13 @@ class RunbookEngine:
         """Perform DNS cutover."""
         try:
             from app.config import settings
+
             if settings.use_mock_provider:
                 return {"status": "completed", "message": "DNS records updated (mock mode)"}
 
             from app.providers.ibm_cloud.client import IBMCloudClient
             from app.providers.ibm_cloud.dns import DNSProvider
+
             client = IBMCloudClient()
             dns = DNSProvider(client)
             zones = await dns.list_zones()
@@ -391,6 +389,7 @@ class RunbookEngine:
 
         try:
             from app.services.notifications import EmailNotificationService
+
             email_svc = EmailNotificationService()
 
             app_result = await self._db.execute(
@@ -432,6 +431,7 @@ class RunbookEngine:
 
         try:
             from app.services.notification_dispatcher import NotificationDispatcher
+
             dispatcher = NotificationDispatcher()
             if app_id and self._db:
                 app_result = await self._db.execute(

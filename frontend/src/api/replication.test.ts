@@ -62,9 +62,7 @@ describe("replicationApi", () => {
 
   describe("takeSnapshot", () => {
     it("sends POST /replication/snapshots with application_id", async () => {
-      const mockSnapshots = [
-        { id: "snap-1", resource_id: "res-1", status: "creating" },
-      ];
+      const mockSnapshots = [{ id: "snap-1", resource_id: "res-1", status: "creating" }];
       mockClient.post.mockResolvedValue({ data: mockSnapshots });
 
       const result = await replicationApi.takeSnapshot("app-1");
@@ -78,9 +76,7 @@ describe("replicationApi", () => {
 
   describe("copyCrossRegion", () => {
     it("sends POST /replication/{appId}/copy-cross-region", async () => {
-      const mockCopies = [
-        { id: "snap-1", status: "copying", target_region: "us-east" },
-      ];
+      const mockCopies = [{ id: "snap-1", status: "copying", target_region: "us-east" }];
       mockClient.post.mockResolvedValue({ data: mockCopies });
 
       const result = await replicationApi.copyCrossRegion("app-1");

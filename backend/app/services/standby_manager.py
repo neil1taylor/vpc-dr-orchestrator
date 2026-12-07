@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 STANDBY_TIERS = {"critical", "always_on"}
 
 # Terraform HCL template for provisioning a standby VSI
-_STANDBY_VSI_TEMPLATE = '''\
+_STANDBY_VSI_TEMPLATE = """\
 terraform {{
   required_providers {{
     ibm = {{
@@ -52,7 +52,7 @@ resource "ibm_is_instance" "standby_{index}" {{
 
   tags = ["dr-orchestrator", "standby", "app-{app_id}"]
 }}
-'''
+"""
 
 
 class StandbyManagerService:
@@ -63,9 +63,7 @@ class StandbyManagerService:
     them with minimal RTO.
     """
 
-    async def provision_standby(
-        self, app_id: UUID, db: AsyncSession
-    ) -> list[StandbyResource]:
+    async def provision_standby(self, app_id: UUID, db: AsyncSession) -> list[StandbyResource]:
         """Provision standby VSIs in the target region for the given application.
 
         Only applicable for Critical and Always On tiers.  For each VSI
@@ -107,9 +105,7 @@ class StandbyManagerService:
                 )
             )
             if existing.scalar_one_or_none():
-                logger.info(
-                    "Standby already exists for resource %s, skipping", vsi.id
-                )
+                logger.info("Standby already exists for resource %s, skipping", vsi.id)
                 continue
 
             # Get the latest snapshot for this VSI's volumes
@@ -120,9 +116,11 @@ class StandbyManagerService:
             profile = raw.get("profile", {}).get("name", "bx2-2x8")
             image_id = raw.get("image", {}).get("id", "default-image")
             zone_name = raw.get("zone", {}).get("name", f"{app.target_region}-1")
-            subnet_id = raw.get("primary_network_interface", {}).get(
-                "subnet", {}
-            ).get("id", "default-subnet")
+            subnet_id = (
+                raw.get("primary_network_interface", {})
+                .get("subnet", {})
+                .get("id", "default-subnet")
+            )
 
             # Generate Terraform HCL for this standby VSI
             hcl = _STANDBY_VSI_TEMPLATE.format(
@@ -155,12 +153,14 @@ class StandbyManagerService:
                 status="provisioning",
                 sync_status="pending",
                 terraform_execution_id=execution.id,
-                config_json=json.dumps({
-                    "profile": profile,
-                    "image_id": image_id,
-                    "zone": zone_name,
-                    "source_vsi_name": vsi.name,
-                }),
+                config_json=json.dumps(
+                    {
+                        "profile": profile,
+                        "image_id": image_id,
+                        "zone": zone_name,
+                        "source_vsi_name": vsi.name,
+                    }
+                ),
             )
             db.add(standby)
             standby_resources.append(standby)
@@ -194,9 +194,7 @@ class StandbyManagerService:
 
         return standby_resources
 
-    async def sync_standby(
-        self, app_id: UUID, db: AsyncSession
-    ) -> list[StandbyResource]:
+    async def sync_standby(self, app_id: UUID, db: AsyncSession) -> list[StandbyResource]:
         """Ensure standby resources are up-to-date with the latest snapshots.
 
         For each ready standby resource, checks whether a newer snapshot
@@ -214,12 +212,15 @@ class StandbyManagerService:
 
         # Get the provider
         from app.config import settings
+
         if settings.use_mock_provider:
             from app.providers.mock import MockVPCProvider
+
             provider = MockVPCProvider()
         else:
             from app.providers.ibm_cloud.client import IBMCloudClient
             from app.providers.ibm_cloud.vpc import VPCProvider
+
             client = IBMCloudClient()
             client.region = app.target_region
             provider = VPCProvider(client)
@@ -262,9 +263,7 @@ class StandbyManagerService:
 
             except Exception as exc:
                 standby.sync_status = "failed"
-                logger.exception(
-                    "Failed to sync standby %s: %s", standby.id, exc
-                )
+                logger.exception("Failed to sync standby %s: %s", standby.id, exc)
 
         await db.commit()
         for s in standby_resources:
@@ -272,9 +271,7 @@ class StandbyManagerService:
 
         return standby_resources
 
-    async def activate_standby(
-        self, app_id: UUID, db: AsyncSession
-    ) -> list[StandbyResource]:
+    async def activate_standby(self, app_id: UUID, db: AsyncSession) -> list[StandbyResource]:
         """Start stopped standby VSIs and update DNS to route traffic to
         the target region.
 
@@ -291,20 +288,21 @@ class StandbyManagerService:
         standby_resources = list(result.scalars().all())
 
         if not standby_resources:
-            raise ValueError(
-                f"No ready standby resources found for application '{app.name}'."
-            )
+            raise ValueError(f"No ready standby resources found for application '{app.name}'.")
 
         activated: list[StandbyResource] = []
 
         # Get the provider
         from app.config import settings
+
         if settings.use_mock_provider:
             from app.providers.mock import MockVPCProvider
+
             provider = MockVPCProvider()
         else:
             from app.providers.ibm_cloud.client import IBMCloudClient
             from app.providers.ibm_cloud.vpc import VPCProvider
+
             client = IBMCloudClient()
             client.region = app.target_region
             provider = VPCProvider(client)
@@ -323,6 +321,7 @@ class StandbyManagerService:
 
                 # Wait for it to be running
                 from app.providers.base import wait_for_status
+
                 await wait_for_status(
                     provider.get_instance,
                     standby.target_vsi_id,
@@ -339,9 +338,7 @@ class StandbyManagerService:
                 )
             except Exception as exc:
                 standby.status = "failed"
-                logger.exception(
-                    "Failed to activate standby %s: %s", standby.id, exc
-                )
+                logger.exception("Failed to activate standby %s: %s", standby.id, exc)
 
         # Update DNS records to point to standby resources
         if activated:
@@ -353,18 +350,19 @@ class StandbyManagerService:
 
         return activated
 
-    async def decommission_standby(
-        self, app_id: UUID, db: AsyncSession
-    ) -> list[StandbyResource]:
+    async def decommission_standby(self, app_id: UUID, db: AsyncSession) -> list[StandbyResource]:
         """Tear down standby resources and their underlying infrastructure."""
         # Get the provider for stopping instances
         from app.config import settings
+
         if settings.use_mock_provider:
             from app.providers.mock import MockVPCProvider
+
             provider = MockVPCProvider()
         else:
             from app.providers.ibm_cloud.client import IBMCloudClient
             from app.providers.ibm_cloud.vpc import VPCProvider
+
             client = IBMCloudClient()
             provider = VPCProvider(client)
 
@@ -391,9 +389,7 @@ class StandbyManagerService:
                 # Destroy Terraform-managed infrastructure
                 if standby.terraform_execution_id:
                     try:
-                        await terraform_executor.destroy(
-                            standby.terraform_execution_id, db
-                        )
+                        await terraform_executor.destroy(standby.terraform_execution_id, db)
                     except ValueError:
                         logger.warning(
                             "Could not destroy terraform execution %s for standby %s",
@@ -407,9 +403,7 @@ class StandbyManagerService:
 
             except Exception as exc:
                 standby.status = "failed"
-                logger.exception(
-                    "Failed to decommission standby %s: %s", standby.id, exc
-                )
+                logger.exception("Failed to decommission standby %s: %s", standby.id, exc)
 
         await db.commit()
         for s in standby_resources:
@@ -417,9 +411,7 @@ class StandbyManagerService:
 
         return standby_resources
 
-    async def get_standby_status(
-        self, app_id: UUID, db: AsyncSession
-    ) -> dict:
+    async def get_standby_status(self, app_id: UUID, db: AsyncSession) -> dict:
         """Return status of all standby resources for the given application."""
         app = await self._get_application(app_id, db)
 
@@ -432,22 +424,20 @@ class StandbyManagerService:
 
         resources_detail = []
         for s in standby_resources:
-            resources_detail.append({
-                "id": str(s.id),
-                "source_resource_id": str(s.source_resource_id),
-                "target_vsi_id": s.target_vsi_id,
-                "target_region": s.target_region,
-                "status": s.status,
-                "sync_status": s.sync_status,
-                "last_synced_at": (
-                    s.last_synced_at.isoformat() if s.last_synced_at else None
-                ),
-                "terraform_execution_id": (
-                    str(s.terraform_execution_id)
-                    if s.terraform_execution_id
-                    else None
-                ),
-            })
+            resources_detail.append(
+                {
+                    "id": str(s.id),
+                    "source_resource_id": str(s.source_resource_id),
+                    "target_vsi_id": s.target_vsi_id,
+                    "target_region": s.target_region,
+                    "status": s.status,
+                    "sync_status": s.sync_status,
+                    "last_synced_at": (s.last_synced_at.isoformat() if s.last_synced_at else None),
+                    "terraform_execution_id": (
+                        str(s.terraform_execution_id) if s.terraform_execution_id else None
+                    ),
+                }
+            )
 
         # Aggregate status
         statuses = [s.status for s in standby_resources]
@@ -476,12 +466,8 @@ class StandbyManagerService:
 
     # -- helpers ---------------------------------------------------------------
 
-    async def _get_application(
-        self, app_id: UUID, db: AsyncSession
-    ) -> Application:
-        result = await db.execute(
-            select(Application).where(Application.id == app_id)
-        )
+    async def _get_application(self, app_id: UUID, db: AsyncSession) -> Application:
+        result = await db.execute(select(Application).where(Application.id == app_id))
         app = result.scalar_one_or_none()
         if not app:
             raise ValueError(f"Application {app_id} not found")

@@ -19,9 +19,7 @@ router = APIRouter(prefix="/recovery", tags=["recovery"])
 
 
 @router.post("", response_model=RecoveryResponse, status_code=201)
-async def initiate_recovery(
-    payload: RecoveryRequest, db: AsyncSession = Depends(get_db)
-):
+async def initiate_recovery(payload: RecoveryRequest, db: AsyncSession = Depends(get_db)):
     try:
         event = await failover_controller.initiate_failover(
             application_id=payload.application_id,
@@ -50,9 +48,7 @@ async def list_recovery_events(
     application_id: UUID | None = None,
     db: AsyncSession = Depends(get_db),
 ):
-    events = await failover_controller.list_events(
-        db, application_id=application_id
-    )
+    events = await failover_controller.list_events(db, application_id=application_id)
     return RecoveryListResponse(
         items=[
             RecoveryResponse(
@@ -72,9 +68,7 @@ async def list_recovery_events(
 
 
 @router.get("/{app_id}/timeline", response_model=TimelineResponse)
-async def get_recovery_timeline(
-    app_id: UUID, db: AsyncSession = Depends(get_db)
-):
+async def get_recovery_timeline(app_id: UUID, db: AsyncSession = Depends(get_db)):
     entries = await timeline_service.get_timeline(app_id, db)
     return TimelineResponse(
         items=[TimelineEntry(**e) for e in entries],

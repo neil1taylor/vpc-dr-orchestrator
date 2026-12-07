@@ -17,7 +17,14 @@ export function CostRecommendations() {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "1rem",
+        }}
+      >
         <h4>Cost Optimization Recommendations</h4>
         <Tag type="green" size="md">
           Potential savings: {formatCurrency(totalSavings)}/mo
@@ -25,13 +32,27 @@ export function CostRecommendations() {
       </div>
 
       {recommendations.map((rec) => {
-        const priority = priorityConfig[rec.priority] ?? priorityConfig.medium;
+        const priority = priorityConfig[rec.priority] ?? priorityConfig.medium!;
 
         return (
           <Tile key={rec.id} style={{ marginBottom: "0.5rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
+                marginBottom: "0.5rem",
+              }}
+            >
               <div style={{ flex: 1 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    marginBottom: "0.25rem",
+                  }}
+                >
                   <p style={{ fontWeight: 600 }}>{rec.title}</p>
                   <Tag type={priority.color} size="sm">
                     {priority.label}
@@ -48,7 +69,14 @@ export function CostRecommendations() {
               </div>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.5rem" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: "0.5rem",
+              }}
+            >
               <Tag type="gray" size="sm">
                 {rec.category}
               </Tag>

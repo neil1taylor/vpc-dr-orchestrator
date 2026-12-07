@@ -1,12 +1,5 @@
 import { useState } from "react";
-import {
-  Button,
-  Form,
-  TextInput,
-  Stack,
-  InlineNotification,
-  InlineLoading,
-} from "@carbon/react";
+import { Button, Form, TextInput, Stack, InlineNotification, InlineLoading } from "@carbon/react";
 import apiClient from "../../api/client";
 
 interface ServiceNowConfig {
@@ -22,27 +15,18 @@ interface ServiceNowSetupProps {
   onSaveComplete?: () => void;
 }
 
-export function ServiceNowSetup({
-  existingConfig,
-  onSaveComplete,
-}: ServiceNowSetupProps) {
-  const [instanceUrl, setInstanceUrl] = useState(
-    existingConfig?.instance_url ?? "",
-  );
+export function ServiceNowSetup({ existingConfig, onSaveComplete }: ServiceNowSetupProps) {
+  const [instanceUrl, setInstanceUrl] = useState(existingConfig?.instance_url ?? "");
   const [username, setUsername] = useState(existingConfig?.username ?? "");
   const [password, setPassword] = useState(existingConfig?.password ?? "");
-  const [category, setCategory] = useState(
-    existingConfig?.category ?? "Software",
-  );
+  const [category, setCategory] = useState(existingConfig?.category ?? "Software");
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   const isValid =
-    instanceUrl.trim().length > 0 &&
-    username.trim().length > 0 &&
-    password.trim().length > 0;
+    instanceUrl.trim().length > 0 && username.trim().length > 0 && password.trim().length > 0;
 
   const handleTest = async () => {
     setTesting(true);
@@ -61,11 +45,7 @@ export function ServiceNowSetup({
       });
       setSuccess("Connection to ServiceNow verified successfully.");
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to connect to ServiceNow instance",
-      );
+      setError(err instanceof Error ? err.message : "Failed to connect to ServiceNow instance");
     } finally {
       setTesting(false);
     }
@@ -98,11 +78,7 @@ export function ServiceNowSetup({
       setSuccess("ServiceNow integration saved successfully.");
       onSaveComplete?.();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to save ServiceNow integration",
-      );
+      setError(err instanceof Error ? err.message : "Failed to save ServiceNow integration");
     } finally {
       setSaving(false);
     }
@@ -113,8 +89,8 @@ export function ServiceNowSetup({
       <Stack gap={6}>
         <h4>ServiceNow Integration</h4>
         <p style={{ color: "var(--cds-text-secondary)" }}>
-          Connect ServiceNow to automatically create incidents and change
-          requests for DR events and planned operations.
+          Connect ServiceNow to automatically create incidents and change requests for DR events and
+          planned operations.
         </p>
 
         <TextInput
@@ -173,11 +149,7 @@ export function ServiceNowSetup({
         )}
 
         <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-          <Button
-            kind="secondary"
-            onClick={handleTest}
-            disabled={!isValid || testing || saving}
-          >
+          <Button kind="secondary" onClick={handleTest} disabled={!isValid || testing || saving}>
             {testing ? "Testing..." : "Test Connection"}
           </Button>
           <Button type="submit" disabled={!isValid || saving || testing}>

@@ -30,20 +30,14 @@ except ImportError:
 class ConfidenceService:
     """Weighted confidence scoring with detailed breakdown."""
 
-    async def calculate_readiness(
-        self, application_id: UUID, db: AsyncSession
-    ) -> int:
+    async def calculate_readiness(self, application_id: UUID, db: AsyncSession) -> int:
         """Calculate overall weighted readiness score (0-100)."""
         breakdown = await self.get_readiness_breakdown(application_id, db)
         return breakdown["total_score"]
 
-    async def get_readiness_breakdown(
-        self, application_id: UUID, db: AsyncSession
-    ) -> dict:
+    async def get_readiness_breakdown(self, application_id: UUID, db: AsyncSession) -> dict:
         """Return detailed breakdown of readiness score per component."""
-        result = await db.execute(
-            select(Application).where(Application.id == application_id)
-        )
+        result = await db.execute(select(Application).where(Application.id == application_id))
         app = result.scalar_one_or_none()
         if not app:
             return {
@@ -57,15 +51,11 @@ class ConfidenceService:
         # --- 1. Protection coverage (25 pts) ---
         # Resources assigned: 15 pts; At least one snapshot exists: 10 pts
         assigned_result = await db.execute(
-            select(func.count(Resource.id)).where(
-                Resource.application_id == application_id
-            )
+            select(func.count(Resource.id)).where(Resource.application_id == application_id)
         )
         assigned_count = assigned_result.scalar_one()
 
-        resource_ids_q = select(Resource.id).where(
-            Resource.application_id == application_id
-        )
+        resource_ids_q = select(Resource.id).where(Resource.application_id == application_id)
         snap_count_result = await db.execute(
             select(func.count(Snapshot.id)).where(
                 Snapshot.resource_id.in_(resource_ids_q),
@@ -89,9 +79,7 @@ class ConfidenceService:
 
         # --- 2. RPO compliance (25 pts) ---
         sched_result = await db.execute(
-            select(ReplicationSchedule).where(
-                ReplicationSchedule.application_id == application_id
-            )
+            select(ReplicationSchedule).where(ReplicationSchedule.application_id == application_id)
         )
         schedule = sched_result.scalar_one_or_none()
 
@@ -152,16 +140,12 @@ class ConfidenceService:
             else:
                 # Check if any test ever ran
                 any_test_result = await db.execute(
-                    select(func.count(DRTest.id)).where(
-                        DRTest.application_id == application_id
-                    )
+                    select(func.count(DRTest.id)).where(DRTest.application_id == application_id)
                 )
                 any_tests = any_test_result.scalar_one()
                 if any_tests > 0:
                     test_score = 5
-                    test_details = (
-                        f"{any_tests} test(s) recorded but none in the last 30 days"
-                    )
+                    test_details = f"{any_tests} test(s) recorded but none in the last 30 days"
 
         components["test_recency"] = {
             "label": "Test Recency",
@@ -210,9 +194,7 @@ class ConfidenceService:
 
         # Runbook exists (5 pts)
         runbook_result = await db.execute(
-            select(func.count(Runbook.id)).where(
-                Runbook.application_id == application_id
-            )
+            select(func.count(Runbook.id)).where(Runbook.application_id == application_id)
         )
         runbook_count = runbook_result.scalar_one()
         if runbook_count > 0:
@@ -228,11 +210,7 @@ class ConfidenceService:
         }
 
         total_score = min(
-            protection_score
-            + rpo_score
-            + test_score
-            + replication_score
-            + config_score,
+            protection_score + rpo_score + test_score + replication_score + config_score,
             100,
         )
 

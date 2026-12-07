@@ -55,7 +55,7 @@ export function PagerDutySetup({ existingConfig, onSaveComplete }: PagerDutySetu
   const [serviceName, setServiceName] = useState(existingConfig?.service_name ?? "");
   const [integrationKey, setIntegrationKey] = useState(existingConfig?.integration_key ?? "");
   const [severityMapping, setSeverityMapping] = useState<SeverityMapping>(
-    existingConfig?.severity_mapping ?? DEFAULT_SEVERITY_MAPPING
+    existingConfig?.severity_mapping ?? DEFAULT_SEVERITY_MAPPING,
   );
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -84,9 +84,7 @@ export function PagerDutySetup({ existingConfig, onSaveComplete }: PagerDutySetu
       });
       setSuccess("Test event sent to PagerDuty successfully.");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to send test event to PagerDuty"
-      );
+      setError(err instanceof Error ? err.message : "Failed to send test event to PagerDuty");
     } finally {
       setTesting(false);
     }
@@ -118,9 +116,7 @@ export function PagerDutySetup({ existingConfig, onSaveComplete }: PagerDutySetu
       setSuccess("PagerDuty integration saved successfully.");
       onSaveComplete?.();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to save PagerDuty integration"
-      );
+      setError(err instanceof Error ? err.message : "Failed to save PagerDuty integration");
     } finally {
       setSaving(false);
     }
@@ -153,7 +149,13 @@ export function PagerDutySetup({ existingConfig, onSaveComplete }: PagerDutySetu
 
         <div>
           <p style={{ fontWeight: 600, marginBottom: "0.5rem" }}>Severity mapping</p>
-          <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem", marginBottom: "1rem" }}>
+          <p
+            style={{
+              color: "var(--cds-text-secondary)",
+              fontSize: "0.875rem",
+              marginBottom: "1rem",
+            }}
+          >
             Map DR events to PagerDuty severity levels.
           </p>
           <Stack gap={4}>
@@ -194,17 +196,10 @@ export function PagerDutySetup({ existingConfig, onSaveComplete }: PagerDutySetu
         )}
 
         <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-          <Button
-            kind="secondary"
-            onClick={handleTest}
-            disabled={!isValid || testing || saving}
-          >
+          <Button kind="secondary" onClick={handleTest} disabled={!isValid || testing || saving}>
             {testing ? "Testing..." : "Test"}
           </Button>
-          <Button
-            type="submit"
-            disabled={!isValid || saving || testing}
-          >
+          <Button type="submit" disabled={!isValid || saving || testing}>
             {saving ? "Saving..." : "Save"}
           </Button>
           {testing && <InlineLoading description="Sending test event..." />}

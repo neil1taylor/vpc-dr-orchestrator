@@ -81,9 +81,7 @@ describe("TestPage", () => {
     renderWithProviders(<TestPage />);
 
     expect(screen.getByText("DR Tests")).toBeInTheDocument();
-    expect(
-      screen.getByText("Validate your disaster recovery readiness"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Validate your disaster recovery readiness")).toBeInTheDocument();
   });
 
   it("renders test tabs", () => {
@@ -100,9 +98,7 @@ describe("TestPage", () => {
 
     // "Run Sandbox Test" appears as both heading and button
     expect(screen.getAllByText("Run Sandbox Test").length).toBeGreaterThanOrEqual(1);
-    expect(
-      screen.getByText(/non-destructive sandbox test/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/non-destructive sandbox test/)).toBeInTheDocument();
   });
 
   it("renders application dropdown", () => {
@@ -115,18 +111,18 @@ describe("TestPage", () => {
   it("renders Run Sandbox Test button", () => {
     renderWithProviders(<TestPage />);
 
-    const buttons = screen.getAllByRole("button").filter(
-      (btn) => btn.textContent?.includes("Run Sandbox Test"),
-    );
+    const buttons = screen
+      .getAllByRole("button")
+      .filter((btn) => btn.textContent?.includes("Run Sandbox Test"));
     expect(buttons.length).toBeGreaterThan(0);
   });
 
   it("disables Run Sandbox Test button when no app is selected", () => {
     renderWithProviders(<TestPage />);
 
-    const buttons = screen.getAllByRole("button").filter(
-      (btn) => btn.textContent?.includes("Run Sandbox Test"),
-    );
+    const buttons = screen
+      .getAllByRole("button")
+      .filter((btn) => btn.textContent?.includes("Run Sandbox Test"));
     expect(buttons[0]).toBeDisabled();
   });
 });

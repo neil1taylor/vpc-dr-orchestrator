@@ -99,9 +99,7 @@ async def test_cost_summary_empty(client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_cost_summary_with_apps(
-    client: AsyncClient, app_essential: Application
-):
+async def test_cost_summary_with_apps(client: AsyncClient, app_essential: Application):
     resp = await client.get("/api/v1/reports/cost-summary")
     assert resp.status_code == 200
     data = resp.json()
@@ -128,9 +126,7 @@ async def test_compliance_returns_empty_list(client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_generate_executive_report(
-    client: AsyncClient, account: Account
-):
+async def test_generate_executive_report(client: AsyncClient, account: Account):
     resp = await client.post(
         "/api/v1/reports/generate/executive",
         json={"account_id": str(account.id)},
@@ -147,9 +143,7 @@ async def test_generate_executive_report(
 
 
 @pytest.mark.asyncio
-async def test_generate_compliance_report(
-    client: AsyncClient, account: Account
-):
+async def test_generate_compliance_report(client: AsyncClient, account: Account):
     resp = await client.post(
         "/api/v1/reports/generate/compliance",
         json={"account_id": str(account.id)},
@@ -163,9 +157,7 @@ async def test_generate_compliance_report(
 
 
 @pytest.mark.asyncio
-async def test_generate_cost_report(
-    client: AsyncClient, account: Account
-):
+async def test_generate_cost_report(client: AsyncClient, account: Account):
     resp = await client.post(
         "/api/v1/reports/generate/cost",
         json={"account_id": str(account.id)},
@@ -184,9 +176,7 @@ async def test_generate_cost_report(
 
 
 @pytest.mark.asyncio
-async def test_list_generated_reports_empty(
-    client: AsyncClient, account: Account
-):
+async def test_list_generated_reports_empty(client: AsyncClient, account: Account):
     resp = await client.get(
         "/api/v1/reports/generated",
         params={"account_id": str(account.id)},
@@ -196,9 +186,7 @@ async def test_list_generated_reports_empty(
 
 
 @pytest.mark.asyncio
-async def test_list_generated_reports_with_data(
-    client: AsyncClient, account: Account
-):
+async def test_list_generated_reports_with_data(client: AsyncClient, account: Account):
     # Generate a report first
     await client.post(
         "/api/v1/reports/generate/executive",
@@ -219,9 +207,7 @@ async def test_list_generated_reports_with_data(
 
 
 @pytest.mark.asyncio
-async def test_get_generated_report_found(
-    client: AsyncClient, account: Account
-):
+async def test_get_generated_report_found(client: AsyncClient, account: Account):
     # Generate a report first
     gen_resp = await client.post(
         "/api/v1/reports/generate/executive",

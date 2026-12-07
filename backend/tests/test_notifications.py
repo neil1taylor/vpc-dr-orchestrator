@@ -218,9 +218,7 @@ async def test_send_email_smtp_failure_returns_false():
 # ---------- get_account_recipients tests ----------
 
 
-async def test_get_account_recipients_empty(
-    db_session: AsyncSession, account: Account
-):
+async def test_get_account_recipients_empty(db_session: AsyncSession, account: Account):
     """Account with default notification_emails ('[]') returns empty list."""
     recipients = await email_service.get_account_recipients(account.id, db_session)
     assert recipients == []
@@ -230,9 +228,7 @@ async def test_get_account_recipients_populated(
     db_session: AsyncSession, account_with_emails: Account
 ):
     """Account with populated notification_emails returns the email list."""
-    recipients = await email_service.get_account_recipients(
-        account_with_emails.id, db_session
-    )
+    recipients = await email_service.get_account_recipients(account_with_emails.id, db_session)
     assert recipients == ["admin@example.com", "ops@example.com"]
 
 
@@ -262,9 +258,7 @@ async def test_get_account_recipients_malformed_json(
 # ---------- API endpoint tests: notification settings ----------
 
 
-async def test_api_get_notification_config(
-    client: AsyncClient, account: Account
-):
+async def test_api_get_notification_config(client: AsyncClient, account: Account):
     """GET /settings/notifications/{id} returns current email config."""
     resp = await client.get(f"/api/v1/settings/notifications/{account.id}")
     assert resp.status_code == 200
@@ -277,9 +271,7 @@ async def test_api_get_notification_config_with_emails(
     client: AsyncClient, account_with_emails: Account
 ):
     """GET /settings/notifications/{id} returns populated emails."""
-    resp = await client.get(
-        f"/api/v1/settings/notifications/{account_with_emails.id}"
-    )
+    resp = await client.get(f"/api/v1/settings/notifications/{account_with_emails.id}")
     assert resp.status_code == 200
     data = resp.json()
     assert data["emails"] == ["admin@example.com", "ops@example.com"]
@@ -292,9 +284,7 @@ async def test_api_get_notification_config_not_found(client: AsyncClient):
     assert resp.status_code == 404
 
 
-async def test_api_update_notification_config(
-    client: AsyncClient, account: Account
-):
+async def test_api_update_notification_config(client: AsyncClient, account: Account):
     """PUT /settings/notifications/{id} updates notification emails."""
     new_emails = ["newadmin@example.com", "team@example.com"]
     resp = await client.put(

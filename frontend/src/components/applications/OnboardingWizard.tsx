@@ -29,10 +29,14 @@ interface OnboardingWizardProps {
 }
 
 const TIER_DESCRIPTIONS: Record<DRTier, string> = {
-  essential: "For non-critical workloads. Daily snapshots with 24-hour recovery point. No pre-provisioned infrastructure.",
-  business: "For business applications. Snapshots every 4 hours with 1-2 hour recovery. VPC networking pre-provisioned.",
-  critical: "For mission-critical systems. Frequent snapshots with 15-30 minute recovery. Full standby infrastructure.",
-  always_on: "For zero-downtime requirements. Near-real-time replication with minutes to recover. Fully running standby.",
+  essential:
+    "For non-critical workloads. Daily snapshots with 24-hour recovery point. No pre-provisioned infrastructure.",
+  business:
+    "For business applications. Snapshots every 4 hours with 1-2 hour recovery. VPC networking pre-provisioned.",
+  critical:
+    "For mission-critical systems. Frequent snapshots with 15-30 minute recovery. Full standby infrastructure.",
+  always_on:
+    "For zero-downtime requirements. Near-real-time replication with minutes to recover. Fully running standby.",
 };
 
 export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps) {
@@ -45,7 +49,9 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
   const [targetRegion, setTargetRegion] = useState("");
   const [scanId, setScanId] = useState<string | null>(null);
   const [selectedResourceIds, setSelectedResourceIds] = useState<Set<string>>(new Set());
-  const [suggestedGroups, setSuggestedGroups] = useState<Array<{ name: string; resource_ids: string[] }>>([]);
+  const [suggestedGroups, setSuggestedGroups] = useState<
+    Array<{ name: string; resource_ids: string[] }>
+  >([]);
   const [groupingsLoaded, setGroupingsLoaded] = useState(false);
 
   const { data: accounts } = useAccounts();
@@ -57,7 +63,9 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
 
   const isScanning = scanData?.status === "running" || startScan.isPending;
   const resources = scanData?.resources ?? [];
-  const regionOptions = regions ?? REGIONS.map((r) => ({ name: r.name, display_name: r.displayName, status: "available" }));
+  const regionOptions =
+    regions ??
+    REGIONS.map((r) => ({ name: r.name, display_name: r.displayName, status: "available" }));
 
   const handleScan = () => {
     if (!accountId || !sourceRegion) return;
@@ -78,7 +86,14 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
 
   const handleComplete = () => {
     createApp.mutate(
-      { name, description, tier, source_region: sourceRegion, target_region: targetRegion, account_id: accountId },
+      {
+        name,
+        description,
+        tier,
+        source_region: sourceRegion,
+        target_region: targetRegion,
+        account_id: accountId,
+      },
       {
         onSuccess: (app) => {
           // Assign selected resources to the newly created application
@@ -97,12 +112,18 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
 
   const canNext = () => {
     switch (step) {
-      case 0: return name.trim().length > 0;
-      case 1: return true;
-      case 2: return accountId && sourceRegion;
-      case 3: return selectedResourceIds.size > 0;
-      case 4: return targetRegion && targetRegion !== sourceRegion;
-      default: return true;
+      case 0:
+        return name.trim().length > 0;
+      case 1:
+        return true;
+      case 2:
+        return accountId && sourceRegion;
+      case 3:
+        return selectedResourceIds.size > 0;
+      case 4:
+        return targetRegion && targetRegion !== sourceRegion;
+      default:
+        return true;
     }
   };
 
@@ -150,31 +171,50 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
             This helps us recommend the right protection level for your application.
           </p>
           <Grid narrow>
-            {(Object.entries(DR_TIERS) as [DRTier, typeof DR_TIERS[DRTier]][]).map(([key, info]) => (
-              <Column key={key} lg={8} md={4} sm={4}>
-                <Tile
-                  style={{
-                    marginBottom: "0.5rem",
-                    cursor: "pointer",
-                    border: tier === key ? "2px solid var(--cds-interactive)" : "2px solid transparent",
-                    padding: "1rem",
-                  }}
-                  onClick={() => setTier(key)}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <h4>{info.label}</h4>
-                    {tier === key && <Checkmark size={20} />}
-                  </div>
-                  <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem", margin: "0.5rem 0" }}>
-                    {TIER_DESCRIPTIONS[key]}
-                  </p>
-                  <div style={{ display: "flex", gap: "0.5rem" }}>
-                    <Tag type="gray" size="sm">RPO: {info.rpo}</Tag>
-                    <Tag type="gray" size="sm">RTO: {info.rto}</Tag>
-                  </div>
-                </Tile>
-              </Column>
-            ))}
+            {(Object.entries(DR_TIERS) as [DRTier, (typeof DR_TIERS)[DRTier]][]).map(
+              ([key, info]) => (
+                <Column key={key} lg={8} md={4} sm={4}>
+                  <Tile
+                    style={{
+                      marginBottom: "0.5rem",
+                      cursor: "pointer",
+                      border:
+                        tier === key ? "2px solid var(--cds-interactive)" : "2px solid transparent",
+                      padding: "1rem",
+                    }}
+                    onClick={() => setTier(key)}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <h4>{info.label}</h4>
+                      {tier === key && <Checkmark size={20} />}
+                    </div>
+                    <p
+                      style={{
+                        color: "var(--cds-text-secondary)",
+                        fontSize: "0.875rem",
+                        margin: "0.5rem 0",
+                      }}
+                    >
+                      {TIER_DESCRIPTIONS[key]}
+                    </p>
+                    <div style={{ display: "flex", gap: "0.5rem" }}>
+                      <Tag type="gray" size="sm">
+                        RPO: {info.rpo}
+                      </Tag>
+                      <Tag type="gray" size="sm">
+                        RTO: {info.rto}
+                      </Tag>
+                    </div>
+                  </Tile>
+                </Column>
+              ),
+            )}
           </Grid>
         </div>
       )}
@@ -186,16 +226,38 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
           <p style={{ color: "var(--cds-text-secondary)", marginBottom: "1.5rem" }}>
             Select your account and region to discover your VPC resources.
           </p>
-          <div style={{ display: "flex", gap: "1rem", alignItems: "flex-end", marginBottom: "1rem" }}>
-            <Select id="wiz-account" labelText="Account" value={accountId} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAccountId(e.target.value)}>
+          <div
+            style={{ display: "flex", gap: "1rem", alignItems: "flex-end", marginBottom: "1rem" }}
+          >
+            <Select
+              id="wiz-account"
+              labelText="Account"
+              value={accountId}
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAccountId(e.target.value)}
+            >
               <SelectItem value="" text="Select account..." />
-              {accounts?.map((a) => <SelectItem key={a.id} value={a.id} text={a.name} />)}
+              {accounts?.map((a) => (
+                <SelectItem key={a.id} value={a.id} text={a.name} />
+              ))}
             </Select>
-            <Select id="wiz-region" labelText="Source Region" value={sourceRegion} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setSourceRegion(e.target.value)}>
+            <Select
+              id="wiz-region"
+              labelText="Source Region"
+              value={sourceRegion}
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                setSourceRegion(e.target.value)
+              }
+            >
               <SelectItem value="" text="Select region..." />
-              {regionOptions.map((r) => <SelectItem key={r.name} value={r.name} text={r.display_name} />)}
+              {regionOptions.map((r) => (
+                <SelectItem key={r.name} value={r.name} text={r.display_name} />
+              ))}
             </Select>
-            <Button onClick={handleScan} disabled={!accountId || !sourceRegion || isScanning} size="md">
+            <Button
+              onClick={handleScan}
+              disabled={!accountId || !sourceRegion || isScanning}
+              size="md"
+            >
               Scan
             </Button>
           </div>
@@ -236,7 +298,13 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
           )}
           {suggestedGroups.length > 0 && (
             <div style={{ marginBottom: "1rem" }}>
-              <p style={{ fontSize: "0.875rem", color: "var(--cds-text-secondary)", marginBottom: "0.5rem" }}>
+              <p
+                style={{
+                  fontSize: "0.875rem",
+                  color: "var(--cds-text-secondary)",
+                  marginBottom: "0.5rem",
+                }}
+              >
                 AI-suggested groups:
               </p>
               <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
@@ -281,11 +349,18 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
           <p style={{ color: "var(--cds-text-secondary)", marginBottom: "1.5rem" }}>
             Choose a target region for disaster recovery.
           </p>
-          <Select id="wiz-target" labelText="Target Region" value={targetRegion} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setTargetRegion(e.target.value)}>
+          <Select
+            id="wiz-target"
+            labelText="Target Region"
+            value={targetRegion}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setTargetRegion(e.target.value)}
+          >
             <SelectItem value="" text="Select target region..." />
-            {regionOptions.filter((r) => r.name !== sourceRegion).map((r) => (
-              <SelectItem key={r.name} value={r.name} text={r.display_name} />
-            ))}
+            {regionOptions
+              .filter((r) => r.name !== sourceRegion)
+              .map((r) => (
+                <SelectItem key={r.name} value={r.name} text={r.display_name} />
+              ))}
           </Select>
         </div>
       )}
@@ -293,12 +368,18 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
       {/* Step 5: You're protected */}
       {step === 5 && (
         <div style={{ textAlign: "center" }}>
-          <Checkmark size={48} style={{ color: "var(--cds-support-success)", marginBottom: "1rem" }} />
+          <Checkmark
+            size={48}
+            style={{ color: "var(--cds-support-success)", marginBottom: "1rem" }}
+          />
           <h3 style={{ marginBottom: "1rem" }}>You're protected!</h3>
           <p style={{ color: "var(--cds-text-secondary)", marginBottom: "1.5rem" }}>
-            "{name}" will be protected with {DR_TIERS[tier].label} tier (RPO: {DR_TIERS[tier].rpo}, RTO: {DR_TIERS[tier].rto}).
-            {selectedResourceIds.size} resources from {REGIONS.find((r) => r.name === sourceRegion)?.displayName ?? sourceRegion} will
-            be recoverable to {REGIONS.find((r) => r.name === targetRegion)?.displayName ?? targetRegion}.
+            "{name}" will be protected with {DR_TIERS[tier].label} tier (RPO: {DR_TIERS[tier].rpo},
+            RTO: {DR_TIERS[tier].rto}).
+            {selectedResourceIds.size} resources from{" "}
+            {REGIONS.find((r) => r.name === sourceRegion)?.displayName ?? sourceRegion} will be
+            recoverable to{" "}
+            {REGIONS.find((r) => r.name === targetRegion)?.displayName ?? targetRegion}.
           </p>
           <Button onClick={handleComplete} disabled={createApp.isPending}>
             {createApp.isPending ? "Creating..." : "Create Application"}
@@ -309,7 +390,11 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
       {/* Navigation */}
       {step < 5 && (
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: "2rem" }}>
-          <Button kind="secondary" renderIcon={ArrowLeft} onClick={step === 0 ? onCancel : () => setStep(step - 1)}>
+          <Button
+            kind="secondary"
+            renderIcon={ArrowLeft}
+            onClick={step === 0 ? onCancel : () => setStep(step - 1)}
+          >
             {step === 0 ? "Cancel" : "Back"}
           </Button>
           <Button renderIcon={ArrowRight} onClick={() => setStep(step + 1)} disabled={!canNext()}>

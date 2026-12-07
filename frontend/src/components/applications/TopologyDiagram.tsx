@@ -45,19 +45,33 @@ export function TopologyDiagram({ resources, sourceRegion, targetRegion }: Topol
       {/* Source side */}
       <div style={{ flex: 1 }}>
         <div style={{ textAlign: "center", marginBottom: "1rem" }}>
-          <Tag type="blue" size="md">{sourceRegion} (Source)</Tag>
+          <Tag type="blue" size="md">
+            {sourceRegion} (Source)
+          </Tag>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: "0.5rem" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
+            gap: "0.5rem",
+          }}
+        >
           {sortedTypes.map((type) =>
-            grouped[type].map((r) => (
+            (grouped[type] ?? []).map((r) => (
               <Tile key={r.id} style={{ padding: "0.5rem", fontSize: "0.75rem" }}>
-                <Tag type={RESOURCE_COLORS[type] as "blue" | "teal" | "cyan" | "purple" | "gray"} size="sm" style={{ marginBottom: "0.25rem" }}>
+                <Tag
+                  type={RESOURCE_COLORS[type] as "blue" | "teal" | "cyan" | "purple" | "gray"}
+                  size="sm"
+                  style={{ marginBottom: "0.25rem" }}
+                >
                   {RESOURCE_ICONS[type] ?? type}
                 </Tag>
                 <p style={{ fontWeight: 500, wordBreak: "break-word" }}>{r.name}</p>
-                <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.625rem" }}>{r.status}</p>
+                <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.625rem" }}>
+                  {r.status}
+                </p>
               </Tile>
-            ))
+            )),
           )}
         </div>
       </div>
@@ -70,19 +84,41 @@ export function TopologyDiagram({ resources, sourceRegion, targetRegion }: Topol
       {/* Target side */}
       <div style={{ flex: 1 }}>
         <div style={{ textAlign: "center", marginBottom: "1rem" }}>
-          <Tag type="green" size="md">{targetRegion} (Target)</Tag>
+          <Tag type="green" size="md">
+            {targetRegion} (Target)
+          </Tag>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: "0.5rem" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
+            gap: "0.5rem",
+          }}
+        >
           {sortedTypes.map((type) =>
-            grouped[type].map((r) => (
-              <Tile key={`target-${r.id}`} style={{ padding: "0.5rem", fontSize: "0.75rem", opacity: 0.6, borderStyle: "dashed" }}>
-                <Tag type={RESOURCE_COLORS[type] as "blue" | "teal" | "cyan" | "purple" | "gray"} size="sm" style={{ marginBottom: "0.25rem" }}>
+            (grouped[type] ?? []).map((r) => (
+              <Tile
+                key={`target-${r.id}`}
+                style={{
+                  padding: "0.5rem",
+                  fontSize: "0.75rem",
+                  opacity: 0.6,
+                  borderStyle: "dashed",
+                }}
+              >
+                <Tag
+                  type={RESOURCE_COLORS[type] as "blue" | "teal" | "cyan" | "purple" | "gray"}
+                  size="sm"
+                  style={{ marginBottom: "0.25rem" }}
+                >
                   {RESOURCE_ICONS[type] ?? type}
                 </Tag>
                 <p style={{ fontWeight: 500, wordBreak: "break-word" }}>{r.name}-dr</p>
-                <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.625rem" }}>pending clone</p>
+                <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.625rem" }}>
+                  pending clone
+                </p>
               </Tile>
-            ))
+            )),
           )}
         </div>
       </div>

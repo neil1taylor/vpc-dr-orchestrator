@@ -1,5 +1,6 @@
 import { Tile, Tag } from "@carbon/react";
 import { Activity, Camera, WarningAlt, Misuse, Bot } from "@carbon/icons-react";
+import type { CarbonIconType } from "@carbon/icons-react";
 import { useNavigate } from "react-router-dom";
 import { useSystemEvents } from "../../hooks/useDashboard";
 import { formatDate } from "../../utils/formatters";
@@ -7,7 +8,7 @@ import type { SystemEventType } from "../../types";
 
 const eventConfig: Record<
   SystemEventType,
-  { icon: React.ComponentType<{ size: number }>; color: string; tagColor: "green" | "blue" | "red" | "gray" | "purple" }
+  { icon: CarbonIconType; color: string; tagColor: "green" | "blue" | "red" | "gray" | "purple" }
 > = {
   recovery: { icon: Activity, color: "var(--cds-support-info)", tagColor: "blue" },
   snapshot: { icon: Camera, color: "var(--cds-support-success)", tagColor: "green" },
@@ -37,7 +38,14 @@ export function EventTimeline() {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "1rem",
+        }}
+      >
         <h4>Recent Events</h4>
         <a
           href="/alerts"
@@ -45,7 +53,12 @@ export function EventTimeline() {
             e.preventDefault();
             navigate("/alerts");
           }}
-          style={{ fontSize: "0.875rem", color: "var(--cds-link-primary)", cursor: "pointer", textDecoration: "none" }}
+          style={{
+            fontSize: "0.875rem",
+            color: "var(--cds-link-primary)",
+            cursor: "pointer",
+            textDecoration: "none",
+          }}
         >
           View All
         </a>
@@ -66,23 +79,47 @@ export function EventTimeline() {
                   alignItems: "flex-start",
                   gap: "0.75rem",
                   padding: "0.75rem 0",
-                  borderBottom: idx < events.length - 1 ? "1px solid var(--cds-border-subtle)" : "none",
+                  borderBottom:
+                    idx < events.length - 1 ? "1px solid var(--cds-border-subtle)" : "none",
                 }}
               >
                 {/* Timeline line + icon */}
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: "24px", paddingTop: "2px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    minWidth: "24px",
+                    paddingTop: "2px",
+                  }}
+                >
                   <IconComponent size={16} />
                 </div>
 
                 {/* Event content */}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
+                      gap: "0.5rem",
+                    }}
+                  >
                     <p style={{ fontSize: "0.875rem", lineHeight: "1.4" }}>{event.description}</p>
                     <Tag type={tagColor} size="sm" style={{ flexShrink: 0 }}>
                       {event.status}
                     </Tag>
                   </div>
-                  <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.25rem", fontSize: "0.75rem", color: "var(--cds-text-secondary)" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "0.75rem",
+                      marginTop: "0.25rem",
+                      fontSize: "0.75rem",
+                      color: "var(--cds-text-secondary)",
+                    }}
+                  >
                     <span>{formatDate(event.timestamp)}</span>
                     {event.application_name && <span>{event.application_name}</span>}
                     <Tag type={config.tagColor} size="sm">

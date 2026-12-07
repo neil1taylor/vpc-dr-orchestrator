@@ -45,7 +45,9 @@ async def application(db_session: AsyncSession, account: Account) -> Application
 
 @pytest.fixture
 async def resource(
-    db_session: AsyncSession, account: Account, application: Application,
+    db_session: AsyncSession,
+    account: Account,
+    application: Application,
 ) -> Resource:
     res = Resource(
         crn=f"crn:v1:volume:{uuid.uuid4()}",
@@ -298,13 +300,17 @@ async def test_get_anomalies_filters_by_application_id(
     detector: AnomalyDetectorService,
 ):
     app1 = Application(
-        name="App1", tier="essential",
-        source_region="us-south", target_region="us-east",
+        name="App1",
+        tier="essential",
+        source_region="us-south",
+        target_region="us-east",
         account_id=account.id,
     )
     app2 = Application(
-        name="App2", tier="business",
-        source_region="us-south", target_region="eu-de",
+        name="App2",
+        tier="business",
+        source_region="us-south",
+        target_region="eu-de",
         account_id=account.id,
     )
     db_session.add_all([app1, app2])
@@ -329,9 +335,7 @@ async def test_get_anomalies_filters_by_application_id(
     db_session.add_all([a1, a2])
     await db_session.flush()
 
-    anomalies = await detector.get_anomalies(
-        db_session, application_id=app1.id
-    )
+    anomalies = await detector.get_anomalies(db_session, application_id=app1.id)
     assert len(anomalies) == 1
     assert anomalies[0]["application_id"] == str(app1.id)
 

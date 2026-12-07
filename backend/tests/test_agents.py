@@ -55,9 +55,7 @@ async def test_register_agent(client: AsyncClient, account: Account):
 
 
 @pytest.mark.asyncio
-async def test_heartbeat_transitions_to_active(
-    client: AsyncClient, account: Account
-):
+async def test_heartbeat_transitions_to_active(client: AsyncClient, account: Account):
     agent_data = await _register_agent(client, account)
     agent_id = agent_data["id"]
     assert agent_data["status"] == "registering"
@@ -93,9 +91,7 @@ async def test_list_agents(client: AsyncClient, account: Account):
 
 
 @pytest.mark.asyncio
-async def test_list_agents_filter_by_account(
-    client: AsyncClient, account: Account
-):
+async def test_list_agents_filter_by_account(client: AsyncClient, account: Account):
     await _register_agent(client, account)
 
     resp = await client.get(
@@ -136,9 +132,7 @@ async def test_get_agent_not_found(client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_dispatch_command_to_active_agent(
-    client: AsyncClient, account: Account
-):
+async def test_dispatch_command_to_active_agent(client: AsyncClient, account: Account):
     agent_data = await _register_agent(client, account)
     agent_id = agent_data["id"]
 
@@ -160,9 +154,7 @@ async def test_dispatch_command_to_active_agent(
 
 
 @pytest.mark.asyncio
-async def test_dispatch_command_to_inactive_agent(
-    client: AsyncClient, account: Account
-):
+async def test_dispatch_command_to_inactive_agent(client: AsyncClient, account: Account):
     agent_data = await _register_agent(client, account)
     agent_id = agent_data["id"]
     # Agent is still in "registering" status (no heartbeat sent)

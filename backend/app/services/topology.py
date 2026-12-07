@@ -58,9 +58,7 @@ class TopologyCloner:
 
         Handles: VPCs, subnets, security groups, and network ACLs.
         """
-        result = await db.execute(
-            select(Application).where(Application.id == application_id)
-        )
+        result = await db.execute(select(Application).where(Application.id == application_id))
         app = result.scalar_one_or_none()
         if not app:
             return {"error": "Application not found"}
@@ -82,11 +80,13 @@ class TopologyCloner:
         parsed = []
         for r in resources:
             raw = json.loads(r.raw_data) if r.raw_data and r.raw_data != "{}" else {}
-            parsed.append({
-                "resource": r,
-                "raw": raw,
-                "type": r.resource_type,
-            })
+            parsed.append(
+                {
+                    "resource": r,
+                    "raw": raw,
+                    "type": r.resource_type,
+                }
+            )
 
         # Collect unique VPCs referenced by the application's resources
         vpc_ids = set()
@@ -110,9 +110,7 @@ class TopologyCloner:
                 None,
             )
             vpc_name = (
-                vpc_resource["raw"].get("name", f"dr-vpc-{i}")
-                if vpc_resource
-                else f"dr-vpc-{i}"
+                vpc_resource["raw"].get("name", f"dr-vpc-{i}") if vpc_resource else f"dr-vpc-{i}"
             )
             hcl_blocks.append(self._generate_vpc_block(tf_name, vpc_name, target_region))
 
@@ -150,9 +148,7 @@ class TopologyCloner:
             tf_vpc = vpc_map.get(vpc_id, "dr_vpc_0")
             name = raw.get("name", f"dr-acl-{i}")
             rules = raw.get("rules", [])
-            hcl_blocks.append(
-                self._generate_network_acl_block(f"dr_acl_{i}", name, tf_vpc, rules)
-            )
+            hcl_blocks.append(self._generate_network_acl_block(f"dr_acl_{i}", name, tf_vpc, rules))
 
         # Build a map of source subnet IDs → Terraform resource names
         subnet_tf_map: dict[str, str] = {}
@@ -170,9 +166,7 @@ class TopologyCloner:
             source_zone = raw.get("zone", {}).get("name", "")
             target_zone = _remap_zone(source_zone, target_region)
             hcl_blocks.append(
-                self._generate_public_gateway_block(
-                    f"dr_pgw_{i}", raw, tf_vpc, target_zone
-                )
+                self._generate_public_gateway_block(f"dr_pgw_{i}", raw, tf_vpc, target_zone)
             )
 
         # Load balancer blocks
@@ -183,13 +177,9 @@ class TopologyCloner:
             tf_vpc = vpc_map.get(vpc_id, "dr_vpc_0")
             # Resolve subnet Terraform names from source subnet IDs
             lb_subnet_ids = [s.get("id", "") for s in raw.get("subnets", [])]
-            lb_subnet_tfs = [
-                subnet_tf_map[sid] for sid in lb_subnet_ids if sid in subnet_tf_map
-            ]
+            lb_subnet_tfs = [subnet_tf_map[sid] for sid in lb_subnet_ids if sid in subnet_tf_map]
             hcl_blocks.append(
-                self._generate_load_balancer_block(
-                    f"dr_lb_{i}", raw, tf_vpc, lb_subnet_tfs
-                )
+                self._generate_load_balancer_block(f"dr_lb_{i}", raw, tf_vpc, lb_subnet_tfs)
             )
 
         # VPN gateway blocks
@@ -202,9 +192,7 @@ class TopologyCloner:
             vpn_subnet_id = raw.get("subnet", {}).get("id", "")
             vpn_subnet_tf = subnet_tf_map.get(vpn_subnet_id, "dr_subnet_0")
             hcl_blocks.append(
-                self._generate_vpn_gateway_block(
-                    f"dr_vpn_{i}", raw, tf_vpc, vpn_subnet_tf
-                )
+                self._generate_vpn_gateway_block(f"dr_vpn_{i}", raw, tf_vpc, vpn_subnet_tf)
             )
 
         # Floating IP blocks
@@ -223,9 +211,7 @@ class TopologyCloner:
                 # Leave as None; the DR instance doesn't exist yet
                 target_instance_tf = None
             hcl_blocks.append(
-                self._generate_floating_ip_block(
-                    f"dr_fip_{i}", raw, target_instance_tf
-                )
+                self._generate_floating_ip_block(f"dr_fip_{i}", raw, target_instance_tf)
             )
 
         terraform_hcl = "\n".join(hcl_blocks)
@@ -304,9 +290,7 @@ resource "ibm_is_vpc" "{tf_name}" {{
 }}'''
 
     @staticmethod
-    def _generate_subnet_block(
-        tf_name: str, name: str, vpc_tf: str, zone: str, cidr: str
-    ) -> str:
+    def _generate_subnet_block(tf_name: str, name: str, vpc_tf: str, zone: str, cidr: str) -> str:
         return f'''
 resource "ibm_is_subnet" "{tf_name}" {{
   name            = "{name}-dr"
@@ -317,9 +301,7 @@ resource "ibm_is_subnet" "{tf_name}" {{
 }}'''
 
     @staticmethod
-    def _generate_network_acl_block(
-        tf_name: str, name: str, vpc_tf: str, rules: list[dict]
-    ) -> str:
+    def _generate_network_acl_block(tf_name: str, name: str, vpc_tf: str, rules: list[dict]) -> str:
         lines = [
             f'resource "ibm_is_network_acl" "{tf_name}" {{',
             f'  name = "{name}-dr"',
@@ -421,9 +403,11 @@ resource "ibm_is_subnet" "{tf_name}" {{
         profile = lb_data.get("profile", "network-fixed")
 
         # Subnet references — map source subnet IDs to Terraform refs
-        subnet_refs = ", ".join(
-            f"ibm_is_subnet.{st}.id" for st in subnet_tfs
-        ) if subnet_tfs else "ibm_is_subnet.dr_subnet_0.id"
+        subnet_refs = (
+            ", ".join(f"ibm_is_subnet.{st}.id" for st in subnet_tfs)
+            if subnet_tfs
+            else "ibm_is_subnet.dr_subnet_0.id"
+        )
 
         lines = [
             f'resource "ibm_is_lb" "{tf_name}" {{',
@@ -485,9 +469,7 @@ resource "ibm_is_subnet" "{tf_name}" {{
             protocol = listener.get("protocol", "http")
             # Reference the first pool if available
             default_pool_ref = (
-                f"ibm_is_lb_pool.{pool_tf_names[0]}.pool_id"
-                if pool_tf_names
-                else "null"
+                f"ibm_is_lb_pool.{pool_tf_names[0]}.pool_id" if pool_tf_names else "null"
             )
 
             lines.append("")
@@ -563,8 +545,7 @@ resource "ibm_is_subnet" "{tf_name}" {{
 
         if target_instance_tf:
             lines.append(
-                f"  target = ibm_is_instance.{target_instance_tf}"
-                f".primary_network_interface[0].id"
+                f"  target = ibm_is_instance.{target_instance_tf}.primary_network_interface[0].id"
             )
         else:
             lines.append("  # No target instance — assign manually after recovery")
@@ -574,9 +555,7 @@ resource "ibm_is_subnet" "{tf_name}" {{
         return "\n".join(lines)
 
     @staticmethod
-    def _generate_public_gateway_block(
-        tf_name: str, gw_data: dict, vpc_tf: str, zone: str
-    ) -> str:
+    def _generate_public_gateway_block(tf_name: str, gw_data: dict, vpc_tf: str, zone: str) -> str:
         """Generate Terraform HCL for a public gateway."""
         name = gw_data.get("name", f"{tf_name}-pgw")
 

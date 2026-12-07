@@ -28,6 +28,4 @@ class ContinuousReplication(UUIDMixin, TimestampMixin, Base):
     status: Mapped[str] = mapped_column(
         String(50), default="initializing"
     )  # initializing, active, lagging, failed, stopped
-    agent_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("dr_agents.id"), nullable=True
-    )
+    agent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("dr_agents.id"), nullable=True)

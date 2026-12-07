@@ -30,9 +30,7 @@ describe("SlackSetup", () => {
 
     expect(screen.getByText("Slack Integration")).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Configure a Slack webhook to receive DR notifications in your workspace.",
-      ),
+      screen.getByText("Configure a Slack webhook to receive DR notifications in your workspace."),
     ).toBeInTheDocument();
   });
 
@@ -73,9 +71,7 @@ describe("SlackSetup", () => {
 
     expect(screen.getByDisplayValue("Acme Inc")).toBeInTheDocument();
     expect(
-      screen.getByDisplayValue(
-        "https://hooks.slack.com/services/T00/B00/xxxx",
-      ),
+      screen.getByDisplayValue("https://hooks.slack.com/services/T00/B00/xxxx"),
     ).toBeInTheDocument();
     expect(screen.getByDisplayValue("#dr-alerts")).toBeInTheDocument();
   });

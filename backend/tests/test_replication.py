@@ -88,9 +88,7 @@ async def test_take_snapshot(client: AsyncClient, app_with_volumes: Application)
 
 
 @pytest.mark.asyncio
-async def test_replication_status_protected(
-    client: AsyncClient, app_with_volumes: Application
-):
+async def test_replication_status_protected(client: AsyncClient, app_with_volumes: Application):
     # Create schedule and take snapshot
     await client.post(
         "/api/v1/replication/schedules",
@@ -110,9 +108,7 @@ async def test_replication_status_protected(
 
 
 @pytest.mark.asyncio
-async def test_replication_status_unprotected(
-    client: AsyncClient, app_with_volumes: Application
-):
+async def test_replication_status_unprotected(client: AsyncClient, app_with_volumes: Application):
     resp = await client.get(f"/api/v1/replication/{app_with_volumes.id}")
     assert resp.status_code == 200
     data = resp.json()
@@ -132,9 +128,7 @@ async def test_copy_cross_region(client: AsyncClient, app_with_volumes: Applicat
         json={"application_id": str(app_with_volumes.id)},
     )
 
-    resp = await client.post(
-        f"/api/v1/replication/{app_with_volumes.id}/copy-cross-region"
-    )
+    resp = await client.post(f"/api/v1/replication/{app_with_volumes.id}/copy-cross-region")
     assert resp.status_code == 200
     data = resp.json()
     assert len(data) == 2
@@ -143,9 +137,7 @@ async def test_copy_cross_region(client: AsyncClient, app_with_volumes: Applicat
 
 
 @pytest.mark.asyncio
-async def test_list_all_replication_status(
-    client: AsyncClient, app_with_volumes: Application
-):
+async def test_list_all_replication_status(client: AsyncClient, app_with_volumes: Application):
     resp = await client.get("/api/v1/replication")
     assert resp.status_code == 200
     data = resp.json()

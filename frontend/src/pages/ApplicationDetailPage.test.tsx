@@ -46,7 +46,11 @@ vi.mock("../components/applications/K8sClusterProtection", () => ({
 
 import { useApplication } from "../hooks/useApplications";
 import { useResources, useAssignResources, useUnassignResource } from "../hooks/useResources";
-import { useAppReplicationStatus, useCreateSchedule, useTakeSnapshot } from "../hooks/useReplication";
+import {
+  useAppReplicationStatus,
+  useCreateSchedule,
+  useTakeSnapshot,
+} from "../hooks/useReplication";
 import { useApplicationCost } from "../hooks/useDashboard";
 
 const mockUseApplication = useApplication as ReturnType<typeof vi.fn>;

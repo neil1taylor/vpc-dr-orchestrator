@@ -78,27 +78,37 @@ async def velero_cluster(db_session: AsyncSession) -> K8sCluster:
 def mock_provider():
     """Create a mock K8s provider for discovery and config operations."""
     provider = AsyncMock()
-    provider.list_clusters = AsyncMock(return_value=[
-        {
-            "id": "cls-new-001",
-            "name": "discovered-cluster",
-            "state": "normal",
-            "type": "iks",
-            "masterKubeVersion": "1.29.0",
-            "workerCount": 4,
-        }
-    ])
+    provider.list_clusters = AsyncMock(
+        return_value=[
+            {
+                "id": "cls-new-001",
+                "name": "discovered-cluster",
+                "state": "normal",
+                "type": "iks",
+                "masterKubeVersion": "1.29.0",
+                "workerCount": 4,
+            }
+        ]
+    )
     provider.get_cluster_config = AsyncMock(return_value={"kubeconfig": "test"})
-    provider.get_cluster = AsyncMock(return_value={
-        "id": "cls-abc-123", "name": "test-cluster", "state": "normal",
-    })
-    provider.list_worker_pools = AsyncMock(return_value=[
-        {"name": "default", "workerCount": 3},
-    ])
-    provider.list_pvcs = AsyncMock(return_value=[
-        {"name": "data-pvc", "volumeID": "vol-001", "namespace": "default"},
-        {"name": "logs-pvc", "volumeID": "vol-002", "namespace": "default"},
-    ])
+    provider.get_cluster = AsyncMock(
+        return_value={
+            "id": "cls-abc-123",
+            "name": "test-cluster",
+            "state": "normal",
+        }
+    )
+    provider.list_worker_pools = AsyncMock(
+        return_value=[
+            {"name": "default", "workerCount": 3},
+        ]
+    )
+    provider.list_pvcs = AsyncMock(
+        return_value=[
+            {"name": "data-pvc", "volumeID": "vol-001", "namespace": "default"},
+            {"name": "logs-pvc", "volumeID": "vol-002", "namespace": "default"},
+        ]
+    )
     return provider
 
 
@@ -155,7 +165,9 @@ async def test_discover_clusters_updates_existing(
     await db_session.flush()
 
     clusters = await k8s_service.discover_clusters(
-        account_id=account.id, region="us-south", db=db_session,
+        account_id=account.id,
+        region="us-south",
+        db=db_session,
     )
     assert len(clusters) == 1
     assert clusters[0].name == "discovered-cluster"
@@ -205,7 +217,8 @@ async def test_backup_cluster_config_creates_completed_backup(
     k8s_service: K8sBackupService,
 ):
     backup = await k8s_service.backup_cluster_config(
-        cluster_id=cluster.cluster_id, db=db_session,
+        cluster_id=cluster.cluster_id,
+        db=db_session,
     )
     assert backup.backup_type == "config"
     assert backup.status == "completed"
@@ -222,7 +235,8 @@ async def test_backup_cluster_config_raises_for_unknown_cluster(
 ):
     with pytest.raises(ValueError, match="not found"):
         await k8s_service.backup_cluster_config(
-            cluster_id="cls-nonexistent", db=db_session,
+            cluster_id="cls-nonexistent",
+            db=db_session,
         )
 
 
@@ -236,7 +250,8 @@ async def test_backup_cluster_config_handles_provider_failure(
     mock_provider.get_cluster_config.side_effect = RuntimeError("API error")
 
     backup = await k8s_service.backup_cluster_config(
-        cluster_id=cluster.cluster_id, db=db_session,
+        cluster_id=cluster.cluster_id,
+        db=db_session,
     )
     assert backup.status == "failed"
     assert backup.completed_at is not None
@@ -252,7 +267,8 @@ async def test_backup_pvs_creates_completed_backup(
     k8s_service: K8sBackupService,
 ):
     backup = await k8s_service.backup_pvs(
-        cluster_id=cluster.cluster_id, db=db_session,
+        cluster_id=cluster.cluster_id,
+        db=db_session,
     )
     assert backup.backup_type == "pv"
     assert backup.status == "completed"
@@ -266,7 +282,8 @@ async def test_backup_pvs_raises_for_unknown_cluster(
 ):
     with pytest.raises(ValueError, match="not found"):
         await k8s_service.backup_pvs(
-            cluster_id="cls-nonexistent", db=db_session,
+            cluster_id="cls-nonexistent",
+            db=db_session,
         )
 
 
@@ -281,7 +298,8 @@ async def test_restore_cluster_config_returns_status(
 ):
     # Create a completed config backup
     backup = await k8s_service.backup_cluster_config(
-        cluster_id=cluster.cluster_id, db=db_session,
+        cluster_id=cluster.cluster_id,
+        db=db_session,
     )
 
     result = await k8s_service.restore_cluster_config(
@@ -316,7 +334,8 @@ async def test_restore_cluster_config_raises_for_wrong_backup_type(
 ):
     # Create a PV backup (not config)
     backup = await k8s_service.backup_pvs(
-        cluster_id=cluster.cluster_id, db=db_session,
+        cluster_id=cluster.cluster_id,
+        db=db_session,
     )
     with pytest.raises(ValueError, match="expected 'config'"):
         await k8s_service.restore_cluster_config(
@@ -336,14 +355,17 @@ async def test_get_backup_history_returns_backups(
     k8s_service: K8sBackupService,
 ):
     await k8s_service.backup_cluster_config(
-        cluster_id=cluster.cluster_id, db=db_session,
+        cluster_id=cluster.cluster_id,
+        db=db_session,
     )
     await k8s_service.backup_pvs(
-        cluster_id=cluster.cluster_id, db=db_session,
+        cluster_id=cluster.cluster_id,
+        db=db_session,
     )
 
     history = await k8s_service.get_backup_history(
-        cluster_id=cluster.cluster_id, db=db_session,
+        cluster_id=cluster.cluster_id,
+        db=db_session,
     )
     assert len(history) == 2
     types = {b.backup_type for b in history}
@@ -357,7 +379,8 @@ async def test_get_backup_history_returns_empty_for_unknown_cluster(
     k8s_service: K8sBackupService,
 ):
     history = await k8s_service.get_backup_history(
-        cluster_id="cls-nonexistent", db=db_session,
+        cluster_id="cls-nonexistent",
+        db=db_session,
     )
     assert history == []
 
@@ -372,7 +395,8 @@ async def test_get_cluster_status_unprotected(
     k8s_service: K8sBackupService,
 ):
     status = await k8s_service.get_cluster_status(
-        cluster_id=cluster.cluster_id, db=db_session,
+        cluster_id=cluster.cluster_id,
+        db=db_session,
     )
     assert status["cluster_name"] == "test-cluster"
     assert status["protection_status"] == "unprotected"
@@ -388,14 +412,18 @@ async def test_get_cluster_status_protected_after_backup(
 ):
     # Protect and backup
     await k8s_service.protect_cluster(
-        cluster_id=cluster.cluster_id, app_id=application.id, db=db_session,
+        cluster_id=cluster.cluster_id,
+        app_id=application.id,
+        db=db_session,
     )
     await k8s_service.backup_cluster_config(
-        cluster_id=cluster.cluster_id, db=db_session,
+        cluster_id=cluster.cluster_id,
+        db=db_session,
     )
 
     status = await k8s_service.get_cluster_status(
-        cluster_id=cluster.cluster_id, db=db_session,
+        cluster_id=cluster.cluster_id,
+        db=db_session,
     )
     assert status["protection_status"] == "protected"
     assert status["backup_counts"]["config"] == 1
@@ -407,7 +435,8 @@ async def test_get_cluster_status_unknown_for_missing_cluster(
     k8s_service: K8sBackupService,
 ):
     status = await k8s_service.get_cluster_status(
-        cluster_id="cls-nonexistent", db=db_session,
+        cluster_id="cls-nonexistent",
+        db=db_session,
     )
     assert status["status"] == "unknown"
 
@@ -611,7 +640,8 @@ async def test_list_k8s_applications_returns_apps(
     )
 
     apps = await k8s_service.list_k8s_applications(
-        cluster_id=velero_cluster.cluster_id, db=db_session,
+        cluster_id=velero_cluster.cluster_id,
+        db=db_session,
     )
     assert len(apps) == 2
     namespaces = {a.namespace for a in apps}
@@ -625,6 +655,7 @@ async def test_list_k8s_applications_returns_empty_for_unknown_cluster(
     k8s_service: K8sBackupService,
 ):
     apps = await k8s_service.list_k8s_applications(
-        cluster_id="cls-nonexistent", db=db_session,
+        cluster_id="cls-nonexistent",
+        db=db_session,
     )
     assert apps == []

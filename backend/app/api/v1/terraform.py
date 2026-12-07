@@ -43,9 +43,7 @@ async def list_executions(
     # Get paginated results
     offset = (page - 1) * page_size
     items_stmt = (
-        base_stmt.order_by(TerraformExecution.created_at.desc())
-        .offset(offset)
-        .limit(page_size)
+        base_stmt.order_by(TerraformExecution.created_at.desc()).offset(offset).limit(page_size)
     )
     items_result = await db.execute(items_stmt)
     executions = list(items_result.scalars().all())

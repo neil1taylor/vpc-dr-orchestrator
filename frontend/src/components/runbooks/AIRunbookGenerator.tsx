@@ -1,16 +1,13 @@
 import { useState } from "react";
-import {
-  Button,
-  InlineLoading,
-  Tile,
-  Tag,
-  InlineNotification,
-} from "@carbon/react";
+import { Button, InlineLoading, Tile, Tag, InlineNotification } from "@carbon/react";
 import { WatsonHealthAiResults, Checkmark, Close } from "@carbon/icons-react";
 import { useAIGenerateRunbook } from "../../hooks/useDashboard";
 import type { AIRunbookStep } from "../../types";
 
-const ACTION_TAG_TYPE: Record<string, "blue" | "green" | "magenta" | "purple" | "teal" | "cyan" | "gray"> = {
+const ACTION_TAG_TYPE: Record<
+  string,
+  "blue" | "green" | "magenta" | "purple" | "teal" | "cyan" | "gray"
+> = {
   dns_cutover: "blue",
   lb_activation: "cyan",
   health_check: "green",
@@ -77,7 +74,13 @@ export function AIRunbookGenerator({ applicationId, onGenerated }: AIRunbookGene
       {generateMutation.isPending && (
         <div style={{ marginBottom: "1rem" }}>
           <InlineLoading description="Generating AI-powered runbook steps..." />
-          <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem", marginTop: "0.5rem" }}>
+          <p
+            style={{
+              color: "var(--cds-text-secondary)",
+              fontSize: "0.875rem",
+              marginTop: "0.5rem",
+            }}
+          >
             Analyzing application topology and generating optimal recovery steps...
           </p>
         </div>
@@ -97,7 +100,14 @@ export function AIRunbookGenerator({ applicationId, onGenerated }: AIRunbookGene
       {/* Generated steps preview */}
       {generatedSteps && (
         <div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "1rem",
+            }}
+          >
             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
               <h5>AI-Generated Steps</h5>
               <Tag type="purple" size="sm">
@@ -121,16 +131,26 @@ export function AIRunbookGenerator({ applicationId, onGenerated }: AIRunbookGene
             {generatedSteps.map((step, index) => (
               <Tile key={`ai-step-${index}`} style={{ padding: "0.75rem 1rem" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                  <span style={{ color: "var(--cds-text-secondary)", fontWeight: 600, minWidth: "1.5rem" }}>
+                  <span
+                    style={{
+                      color: "var(--cds-text-secondary)",
+                      fontWeight: 600,
+                      minWidth: "1.5rem",
+                    }}
+                  >
                     {step.order || index + 1}
                   </span>
                   <div style={{ flex: 1 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.5rem",
+                        marginBottom: "0.25rem",
+                      }}
+                    >
                       <span style={{ fontWeight: 600 }}>{step.name}</span>
-                      <Tag
-                        type={ACTION_TAG_TYPE[step.action] ?? "gray"}
-                        size="sm"
-                      >
+                      <Tag type={ACTION_TAG_TYPE[step.action] ?? "gray"} size="sm">
                         {step.action}
                       </Tag>
                     </div>

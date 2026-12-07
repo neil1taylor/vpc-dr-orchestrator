@@ -30,7 +30,14 @@ export function AgentHealth() {
   if (!agents || agents.length === 0) {
     return (
       <div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "1rem",
+          }}
+        >
           <h4>DR Agents</h4>
           <Button
             kind="ghost"
@@ -58,7 +65,14 @@ export function AgentHealth() {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "1rem",
+        }}
+      >
         <h4>DR Agents</h4>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           {isFetching && <InlineLoading description="" />}
@@ -99,7 +113,13 @@ export function AgentHealth() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
                 <p style={{ fontWeight: 600 }}>{agent.name}</p>
-                <p style={{ fontSize: "0.75rem", color: "var(--cds-text-secondary)", marginTop: "0.25rem" }}>
+                <p
+                  style={{
+                    fontSize: "0.75rem",
+                    color: "var(--cds-text-secondary)",
+                    marginTop: "0.25rem",
+                  }}
+                >
                   VSI: {agent.vsi_id} | {agent.region} | v{agent.version}
                 </p>
               </div>

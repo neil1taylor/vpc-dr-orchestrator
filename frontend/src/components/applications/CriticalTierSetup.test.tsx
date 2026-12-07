@@ -32,47 +32,31 @@ describe("CriticalTierSetup", () => {
   it("shows loading state initially", () => {
     mockGet.mockReturnValue(new Promise(() => {})); // Never resolves
 
-    renderWithProviders(
-      <CriticalTierSetup applicationId="app-1" tier="critical" />,
-    );
+    renderWithProviders(<CriticalTierSetup applicationId="app-1" tier="critical" />);
 
-    expect(
-      screen.getByText("Loading standby status..."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Loading standby status...")).toBeInTheDocument();
   });
 
   it("renders critical tier heading and provision button when no standby", async () => {
     // Simulate 404 - no standby configured
     mockGet.mockRejectedValue({ response: { status: 404 } });
 
-    renderWithProviders(
-      <CriticalTierSetup applicationId="app-1" tier="critical" />,
-    );
+    renderWithProviders(<CriticalTierSetup applicationId="app-1" tier="critical" />);
 
+    expect(await screen.findByText("Critical Tier Setup")).toBeInTheDocument();
     expect(
-      await screen.findByText("Critical Tier Setup"),
+      screen.getByText("Provision a full standby infrastructure (stopped) for rapid failover."),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Provision a full standby infrastructure (stopped) for rapid failover.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("No standby environment configured"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("No standby environment configured")).toBeInTheDocument();
     expect(screen.getByText("Provision Standby")).toBeInTheDocument();
   });
 
   it("renders always_on tier heading", async () => {
     mockGet.mockRejectedValue({ response: { status: 404 } });
 
-    renderWithProviders(
-      <CriticalTierSetup applicationId="app-1" tier="always_on" />,
-    );
+    renderWithProviders(<CriticalTierSetup applicationId="app-1" tier="always_on" />);
 
-    expect(
-      await screen.findByText("Always On Tier Setup"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Always On Tier Setup")).toBeInTheDocument();
     expect(
       screen.getByText(
         "Provision and maintain a fully running standby environment for near-zero RPO.",
@@ -101,13 +85,9 @@ describe("CriticalTierSetup", () => {
       },
     });
 
-    renderWithProviders(
-      <CriticalTierSetup applicationId="app-1" tier="critical" />,
-    );
+    renderWithProviders(<CriticalTierSetup applicationId="app-1" tier="critical" />);
 
-    expect(
-      await screen.findByText("web-server-standby"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("web-server-standby")).toBeInTheDocument();
     expect(screen.getByText("Provisioned")).toBeInTheDocument();
     expect(screen.getByText("Standby ready")).toBeInTheDocument();
   });

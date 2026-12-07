@@ -56,9 +56,7 @@ describe("FailbackWizard", () => {
   it("shows first step content by default", () => {
     renderWithProviders(<FailbackWizard {...defaultProps} />);
 
-    expect(
-      screen.getByText("Step 1: Confirm Source"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Step 1: Confirm Source")).toBeInTheDocument();
     expect(
       screen.getByText(
         "Verify that the original source environment is healthy and ready to receive traffic.",
@@ -69,9 +67,7 @@ describe("FailbackWizard", () => {
   it("renders action button for first step", () => {
     renderWithProviders(<FailbackWizard {...defaultProps} />);
 
-    expect(
-      screen.getByText("Confirm Source Ready"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Confirm Source Ready")).toBeInTheDocument();
   });
 
   it("shows Back button which is disabled on first step", () => {

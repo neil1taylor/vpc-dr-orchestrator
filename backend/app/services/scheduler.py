@@ -94,9 +94,7 @@ class SnapshotScheduler:
                 try:
                     alerts = await self._alerting.check_rpo_compliance(db)
                     if alerts:
-                        logger.warning(
-                            "RPO compliance check created %d alerts", len(alerts)
-                        )
+                        logger.warning("RPO compliance check created %d alerts", len(alerts))
                     self._last_rpo_check = now
                 except Exception:
                     logger.exception("RPO compliance check failed")
@@ -104,8 +102,7 @@ class SnapshotScheduler:
             # Periodic drift checks (every 30 minutes)
             if (
                 self._last_drift_check_at is None
-                or (now - self._last_drift_check_at).total_seconds()
-                >= DRIFT_CHECK_INTERVAL_SECONDS
+                or (now - self._last_drift_check_at).total_seconds() >= DRIFT_CHECK_INTERVAL_SECONDS
             ):
                 await self._process_drift_checks(db, now)
                 self._last_drift_check_at = now
@@ -127,9 +124,7 @@ class SnapshotScheduler:
             from app.models.application import Application
             from app.services.drift_detector import drift_detector
 
-            result = await db.execute(
-                select(Application).where(Application.status == "active")
-            )
+            result = await db.execute(select(Application).where(Application.status == "active"))
             active_apps = result.scalars().all()
 
             for app in active_apps:
@@ -146,9 +141,7 @@ class SnapshotScheduler:
                         import json
 
                         drifts = json.loads(drift_check.drifts_json)
-                        critical_drifts = [
-                            d for d in drifts if d.get("severity") == "critical"
-                        ]
+                        critical_drifts = [d for d in drifts if d.get("severity") == "critical"]
                         if critical_drifts:
                             drift_summary = "; ".join(
                                 f"{d['category']}: {d['resource_name']}"
@@ -174,8 +167,7 @@ class SnapshotScheduler:
                                 )
                             except Exception:
                                 logger.warning(
-                                    "Failed to dispatch drift_critical notification "
-                                    "for app %s",
+                                    "Failed to dispatch drift_critical notification for app %s",
                                     app.id,
                                 )
                     else:
@@ -205,16 +197,13 @@ class SnapshotScheduler:
             for schedule in due_test_schedules:
                 try:
                     logger.info(
-                        "Triggering scheduled DR test for application %s "
-                        "(schedule %s, type=%s)",
+                        "Triggering scheduled DR test for application %s (schedule %s, type=%s)",
                         schedule.application_id,
                         schedule.id,
                         schedule.test_type,
                     )
 
-                    await test_manager.run_sandbox_test(
-                        schedule.application_id, db
-                    )
+                    await test_manager.run_sandbox_test(schedule.application_id, db)
 
                     # Update last_run_at and compute next_run_at
                     schedule.last_run_at = now
@@ -230,16 +219,14 @@ class SnapshotScheduler:
                     await db.commit()
 
                     logger.info(
-                        "Scheduled DR test triggered for application %s, "
-                        "next run at %s",
+                        "Scheduled DR test triggered for application %s, next run at %s",
                         schedule.application_id,
                         schedule.next_run_at,
                     )
 
                 except Exception:
                     logger.exception(
-                        "Failed to trigger scheduled DR test for application %s "
-                        "(schedule %s)",
+                        "Failed to trigger scheduled DR test for application %s (schedule %s)",
                         schedule.application_id,
                         schedule.id,
                     )
@@ -252,16 +239,12 @@ class SnapshotScheduler:
         from app.models.account import Account
         from app.services.report_generator import report_generator
 
-        result = await db.execute(
-            select(Account).where(Account.status == "active")
-        )
+        result = await db.execute(select(Account).where(Account.status == "active"))
         accounts = result.scalars().all()
 
         for account in accounts:
             try:
-                report = await report_generator.generate_compliance_report(
-                    account.id, db
-                )
+                report = await report_generator.generate_compliance_report(account.id, db)
                 logger.info(
                     "Generated monthly compliance report for account %s (report %s)",
                     account.id,
@@ -273,9 +256,7 @@ class SnapshotScheduler:
                     account.id,
                 )
 
-    async def _process_schedule(
-        self, schedule: ReplicationSchedule, db
-    ) -> None:
+    async def _process_schedule(self, schedule: ReplicationSchedule, db) -> None:
         """Take a snapshot, copy cross-region, and apply retention for a schedule."""
         app_id = schedule.application_id
         logger.info("Processing due schedule for application %s", app_id)
@@ -285,7 +266,8 @@ class SnapshotScheduler:
             snapshots = await self._replication.take_snapshot(app_id, db)
             logger.info(
                 "Created %d snapshots for application %s",
-                len(snapshots), app_id,
+                len(snapshots),
+                app_id,
             )
 
             # Copy cross-region if target region is configured
@@ -293,7 +275,8 @@ class SnapshotScheduler:
                 copies = await self._replication.copy_snapshots_cross_region(app_id, db)
                 logger.info(
                     "Copied %d snapshots cross-region for application %s",
-                    len(copies), app_id,
+                    len(copies),
+                    app_id,
                 )
 
             # Apply retention policy
@@ -301,16 +284,16 @@ class SnapshotScheduler:
             if retention_result["marked_expired"] > 0:
                 logger.info(
                     "Marked %d expired snapshots for application %s",
-                    retention_result["marked_expired"], app_id,
+                    retention_result["marked_expired"],
+                    app_id,
                 )
 
             # Update confidence score
             try:
                 from app.models.application import Application
                 from app.services.confidence_service import confidence_service
-                app_result = await db.execute(
-                    select(Application).where(Application.id == app_id)
-                )
+
+                app_result = await db.execute(select(Application).where(Application.id == app_id))
                 app = app_result.scalar_one_or_none()
                 if app:
                     score = await confidence_service.calculate_readiness(app_id, db)
@@ -342,9 +325,7 @@ class SnapshotScheduler:
             try:
                 from app.models.application import Application
 
-                app_result = await db.execute(
-                    select(Application).where(Application.id == app_id)
-                )
+                app_result = await db.execute(select(Application).where(Application.id == app_id))
                 app = app_result.scalar_one_or_none()
                 if app:
                     await self._dispatcher.dispatch(
@@ -353,8 +334,7 @@ class SnapshotScheduler:
                         payload={
                             "title": f"Snapshot failed for {app.name}",
                             "message": (
-                                f"Scheduled snapshot cycle for application "
-                                f"'{app.name}' failed: {e}"
+                                f"Scheduled snapshot cycle for application '{app.name}' failed: {e}"
                             ),
                             "application_name": app.name,
                             "error": str(e),

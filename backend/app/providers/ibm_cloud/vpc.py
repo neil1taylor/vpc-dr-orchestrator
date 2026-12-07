@@ -85,9 +85,7 @@ class VPCProvider:
         url = f"{self._base_url(r)}/snapshots/{snapshot_id}"
         return await self.client.request("GET", url, params=self._params())
 
-    async def copy_snapshot_cross_region(
-        self, snapshot_id: str, target_region: str
-    ) -> dict:
+    async def copy_snapshot_cross_region(self, snapshot_id: str, target_region: str) -> dict:
         """Copy a snapshot to a target region using cross-region snapshot copy."""
         # Get source snapshot to get its CRN
         source = await self.get_snapshot(snapshot_id)
@@ -200,13 +198,9 @@ class VPCProvider:
     async def start_instance(self, instance_id: str, region: str | None = None) -> dict:
         r = region or self.client.region
         url = f"{self._base_url(r)}/instances/{instance_id}/actions"
-        return await self.client.request(
-            "POST", url, params=self._params(), json={"type": "start"}
-        )
+        return await self.client.request("POST", url, params=self._params(), json={"type": "start"})
 
     async def stop_instance(self, instance_id: str, region: str | None = None) -> dict:
         r = region or self.client.region
         url = f"{self._base_url(r)}/instances/{instance_id}/actions"
-        return await self.client.request(
-            "POST", url, params=self._params(), json={"type": "stop"}
-        )
+        return await self.client.request("POST", url, params=self._params(), json={"type": "stop"})

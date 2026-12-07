@@ -144,7 +144,9 @@ export function CreateApplicationModal({ open, onClose }: CreateApplicationModal
         onRequestSubmit={handleSubmit}
         onRequestClose={onClose}
         primaryButtonDisabled={!isValid || createMutation.isPending}
-      />
+      >
+        {null}
+      </ModalFooter>
     </ComposedModal>
   );
 }

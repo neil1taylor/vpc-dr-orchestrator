@@ -11,18 +11,12 @@ class Tenant(UUIDMixin, TimestampMixin, Base):
 
     name: Mapped[str] = mapped_column(String(255))
     slug: Mapped[str] = mapped_column(String(255), unique=True)
-    tenant_type: Mapped[str] = mapped_column(
-        String(50)
-    )  # direct, msp_parent, msp_child
-    parent_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("tenants.id"), nullable=True
-    )
+    tenant_type: Mapped[str] = mapped_column(String(50))  # direct, msp_parent, msp_child
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tenants.id"), nullable=True)
     settings_json: Mapped[str] = mapped_column(Text, default="{}")
     max_applications: Mapped[int | None] = mapped_column(Integer, nullable=True)
     max_accounts: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    status: Mapped[str] = mapped_column(
-        String(50), default="active"
-    )  # active, suspended, deleted
+    status: Mapped[str] = mapped_column(String(50), default="active")  # active, suspended, deleted
 
     # Self-referential relationship for MSP parent/child
     children: Mapped[list["Tenant"]] = relationship(

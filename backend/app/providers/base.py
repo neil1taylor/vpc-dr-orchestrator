@@ -27,19 +27,18 @@ async def wait_for_status(
         if status == target_status:
             return result
         if status in ("failed", "deleting", "deleted"):
-            raise RuntimeError(
-                f"Resource {resource_id} reached terminal status '{status}'"
-            )
+            raise RuntimeError(f"Resource {resource_id} reached terminal status '{status}'")
         logger.debug(
             "Waiting for %s status=%s (want %s), elapsed=%.0fs",
-            resource_id, status, target_status, elapsed,
+            resource_id,
+            status,
+            target_status,
+            elapsed,
         )
         await asyncio.sleep(current_interval)
         elapsed += current_interval
         current_interval = min(current_interval * 1.5, 30)
-    raise TimeoutError(
-        f"Resource {resource_id} did not reach '{target_status}' within {timeout}s"
-    )
+    raise TimeoutError(f"Resource {resource_id} did not reach '{target_status}' within {timeout}s")
 
 
 @runtime_checkable
@@ -66,13 +65,9 @@ class CloudProvider(Protocol):
 
     async def delete_snapshot(self, snapshot_id: str) -> None: ...
 
-    async def copy_snapshot_cross_region(
-        self, snapshot_id: str, target_region: str
-    ) -> dict: ...
+    async def copy_snapshot_cross_region(self, snapshot_id: str, target_region: str) -> dict: ...
 
-    async def create_volume_from_snapshot(
-        self, snapshot_id: str, name: str, zone: str
-    ) -> dict: ...
+    async def create_volume_from_snapshot(self, snapshot_id: str, name: str, zone: str) -> dict: ...
 
     async def get_volume(self, volume_id: str) -> dict: ...
 

@@ -44,7 +44,9 @@ async def application(db_session: AsyncSession, account: Account) -> Application
 
 @pytest.fixture
 async def resource(
-    db_session: AsyncSession, account: Account, application: Application,
+    db_session: AsyncSession,
+    account: Account,
+    application: Application,
 ) -> Resource:
     res = Resource(
         crn=f"crn:v1:volume:{uuid.uuid4()}",
@@ -340,28 +342,42 @@ async def test_get_predictions_filters_by_application(
 ):
     now = datetime.now(UTC)
     app1 = Application(
-        name="App1", tier="essential",
-        source_region="us-south", target_region="us-east",
+        name="App1",
+        tier="essential",
+        source_region="us-south",
+        target_region="us-east",
         account_id=account.id,
     )
     app2 = Application(
-        name="App2", tier="business",
-        source_region="us-south", target_region="eu-de",
+        name="App2",
+        tier="business",
+        source_region="us-south",
+        target_region="eu-de",
         account_id=account.id,
     )
     db_session.add_all([app1, app2])
     await db_session.flush()
 
-    db_session.add(FailurePrediction(
-        application_id=app1.id, prediction_type="rpo_breach",
-        probability=0.9, predicted_at=now + timedelta(hours=12),
-        confidence=0.8, resolved=False,
-    ))
-    db_session.add(FailurePrediction(
-        application_id=app2.id, prediction_type="capacity_exhaustion",
-        probability=0.6, predicted_at=now + timedelta(days=10),
-        confidence=0.5, resolved=False,
-    ))
+    db_session.add(
+        FailurePrediction(
+            application_id=app1.id,
+            prediction_type="rpo_breach",
+            probability=0.9,
+            predicted_at=now + timedelta(hours=12),
+            confidence=0.8,
+            resolved=False,
+        )
+    )
+    db_session.add(
+        FailurePrediction(
+            application_id=app2.id,
+            prediction_type="capacity_exhaustion",
+            probability=0.6,
+            predicted_at=now + timedelta(days=10),
+            confidence=0.5,
+            resolved=False,
+        )
+    )
     await db_session.flush()
 
     predictions = await pa_service.get_predictions(app1.id, db_session)

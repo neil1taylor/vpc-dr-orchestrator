@@ -15,12 +15,6 @@ class APIKey(UUIDMixin, TimestampMixin, Base):
     key_hash: Mapped[str] = mapped_column(String(255))
     key_prefix: Mapped[str] = mapped_column(String(8))  # first 8 chars for identification
     scopes: Mapped[str] = mapped_column(Text, default="[]")  # JSON array of scope strings
-    expires_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
-    last_used_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
-    status: Mapped[str] = mapped_column(
-        String(50), default="active"
-    )  # active, revoked
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    status: Mapped[str] = mapped_column(String(50), default="active")  # active, revoked

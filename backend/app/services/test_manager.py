@@ -40,9 +40,7 @@ def _get_provider(target_region: str):
         from app.providers.ibm_cloud.client import IBMCloudClient
         from app.providers.ibm_cloud.vpc import VPCProvider
 
-        client = IBMCloudClient(
-            api_key=settings.ibm_cloud_api_key, region=target_region
-        )
+        client = IBMCloudClient(api_key=settings.ibm_cloud_api_key, region=target_region)
         return VPCProvider(client)
 
 
@@ -65,9 +63,7 @@ class TestManager:
         that provisions a real sandbox VPC, restores snapshots, starts
         instances, validates services, and tears down.
         """
-        result = await db.execute(
-            select(Application).where(Application.id == application_id)
-        )
+        result = await db.execute(select(Application).where(Application.id == application_id))
         app = result.scalar_one_or_none()
         if not app:
             raise ValueError(f"Application {application_id} not found")
@@ -104,9 +100,7 @@ class TestManager:
         status: str,
     ) -> DRTest:
         """Re-read and update the test status in the database."""
-        result = await db.execute(
-            select(DRTest).where(DRTest.id == uuid.UUID(test_id))
-        )
+        result = await db.execute(select(DRTest).where(DRTest.id == uuid.UUID(test_id)))
         test = result.scalar_one()
         test.status = status
         await db.commit()
@@ -135,9 +129,7 @@ class TestManager:
         async with await self._get_session() as db:
             try:
                 # Mark as started
-                result = await db.execute(
-                    select(DRTest).where(DRTest.id == uuid.UUID(test_id))
-                )
+                result = await db.execute(select(DRTest).where(DRTest.id == uuid.UUID(test_id)))
                 test = result.scalar_one()
                 test.started_at = datetime.now(UTC)
                 await db.commit()
@@ -156,9 +148,7 @@ class TestManager:
                 try:
                     # Generate Terraform HCL via TopologyCloner
                     cloner = TopologyCloner()
-                    clone_result = await cloner.clone_topology(
-                        application_id, target_region, db
-                    )
+                    clone_result = await cloner.clone_topology(application_id, target_region, db)
                     hcl_content = clone_result.get("terraform_hcl", "")
 
                     if not hcl_content:
@@ -176,9 +166,7 @@ class TestManager:
                     )
 
                     if execution.status == "failed":
-                        raise RuntimeError(
-                            f"Terraform plan failed: {execution.error_message}"
-                        )
+                        raise RuntimeError(f"Terraform plan failed: {execution.error_message}")
 
                     terraform_execution_id = execution.id
 
@@ -186,21 +174,13 @@ class TestManager:
                     execution = await terraform_executor.apply(execution.id, db)
 
                     if execution.status != "completed":
-                        raise RuntimeError(
-                            f"Terraform apply failed: {execution.error_message}"
-                        )
+                        raise RuntimeError(f"Terraform apply failed: {execution.error_message}")
 
                     # Extract sandbox VPC ID from Terraform output
-                    output_data = (
-                        json.loads(execution.output_json)
-                        if execution.output_json
-                        else {}
-                    )
+                    output_data = json.loads(execution.output_json) if execution.output_json else {}
                     # Try to get VPC ID from terraform output; fall back to
                     # parsing state for the first ibm_is_vpc resource
-                    sandbox_vpc_id = output_data.get("sandbox_vpc_id", {}).get(
-                        "value"
-                    )
+                    sandbox_vpc_id = output_data.get("sandbox_vpc_id", {}).get("value")
                     if not sandbox_vpc_id and execution.state_json:
                         try:
                             state = json.loads(execution.state_json)
@@ -209,9 +189,7 @@ class TestManager:
                                     instances = resource.get("instances", [])
                                     if instances:
                                         sandbox_vpc_id = (
-                                            instances[0]
-                                            .get("attributes", {})
-                                            .get("id")
+                                            instances[0].get("attributes", {}).get("id")
                                         )
                                         break
                         except (json.JSONDecodeError, KeyError):
@@ -221,9 +199,7 @@ class TestManager:
                         sandbox_vpc_id = f"vpc-sandbox-{test_id[:8]}"
 
                     # Store sandbox VPC ID on the test record
-                    result = await db.execute(
-                        select(DRTest).where(DRTest.id == uuid.UUID(test_id))
-                    )
+                    result = await db.execute(select(DRTest).where(DRTest.id == uuid.UUID(test_id)))
                     test = result.scalar_one()
                     test.sandbox_vpc_id = sandbox_vpc_id
                     await db.commit()
@@ -240,9 +216,7 @@ class TestManager:
                     step_results["create_sandbox_vpc"] = {
                         "status": "failed",
                         "error": str(e),
-                        "duration_seconds": (
-                            datetime.now(UTC) - step_start
-                        ).total_seconds(),
+                        "duration_seconds": (datetime.now(UTC) - step_start).total_seconds(),
                     }
                     raise
 
@@ -325,9 +299,7 @@ class TestManager:
                     step_results["restore_snapshots"] = {
                         "status": "failed",
                         "error": str(e),
-                        "duration_seconds": (
-                            datetime.now(UTC) - step_start
-                        ).total_seconds(),
+                        "duration_seconds": (datetime.now(UTC) - step_start).total_seconds(),
                     }
                     raise
 
@@ -362,9 +334,7 @@ class TestManager:
                         # Use restored volume if available, otherwise let
                         # provider use a default boot volume
                         boot_vol_id = (
-                            restored_volumes[i]["id"]
-                            if i < len(restored_volumes)
-                            else "auto"
+                            restored_volumes[i]["id"] if i < len(restored_volumes) else "auto"
                         )
 
                         # We need a subnet ID from the sandbox VPC.
@@ -402,9 +372,7 @@ class TestManager:
                     step_results["start_instances"] = {
                         "status": "failed",
                         "error": str(e),
-                        "duration_seconds": (
-                            datetime.now(UTC) - step_start
-                        ).total_seconds(),
+                        "duration_seconds": (datetime.now(UTC) - step_start).total_seconds(),
                     }
                     raise
 
@@ -460,9 +428,7 @@ class TestManager:
                     step_results["validate_services"] = {
                         "status": "failed",
                         "error": str(e),
-                        "duration_seconds": (
-                            datetime.now(UTC) - step_start
-                        ).total_seconds(),
+                        "duration_seconds": (datetime.now(UTC) - step_start).total_seconds(),
                     }
                     raise
 
@@ -471,9 +437,7 @@ class TestManager:
                 step_start = datetime.now(UTC)
 
                 try:
-                    teardown_result = await self._teardown_sandbox(
-                        terraform_execution_id, db
-                    )
+                    teardown_result = await self._teardown_sandbox(terraform_execution_id, db)
                     step_duration = (datetime.now(UTC) - step_start).total_seconds()
                     step_results["teardown"] = {
                         "status": "success",
@@ -484,9 +448,7 @@ class TestManager:
                     step_results["teardown"] = {
                         "status": "failed",
                         "error": str(e),
-                        "duration_seconds": (
-                            datetime.now(UTC) - step_start
-                        ).total_seconds(),
+                        "duration_seconds": (datetime.now(UTC) - step_start).total_seconds(),
                     }
                     # Log but don't re-raise — teardown failure shouldn't
                     # mask a successful test
@@ -500,15 +462,11 @@ class TestManager:
 
                 # RTO = (validation_pass_time - test_start_time)
                 if validation_pass_time:
-                    rto_seconds = int(
-                        (validation_pass_time - start_time).total_seconds()
-                    )
+                    rto_seconds = int((validation_pass_time - start_time).total_seconds())
                 else:
                     rto_seconds = int((end_time - start_time).total_seconds())
 
-                result = await db.execute(
-                    select(DRTest).where(DRTest.id == uuid.UUID(test_id))
-                )
+                result = await db.execute(select(DRTest).where(DRTest.id == uuid.UUID(test_id)))
                 test = result.scalar_one()
 
                 if self._cancelled.get(test_id):
@@ -524,9 +482,7 @@ class TestManager:
                         "rpo_seconds": rpo_seconds,
                         "sandbox_vpc": sandbox_vpc_id,
                         "terraform_execution_id": (
-                            str(terraform_execution_id)
-                            if terraform_execution_id
-                            else None
+                            str(terraform_execution_id) if terraform_execution_id else None
                         ),
                     }
 
@@ -586,15 +542,11 @@ class TestManager:
                 # Test was cancelled — ensure teardown still happens
                 await self._ensure_teardown(terraform_execution_id, test_id, db)
                 try:
-                    result = await db.execute(
-                        select(DRTest).where(DRTest.id == uuid.UUID(test_id))
-                    )
+                    result = await db.execute(select(DRTest).where(DRTest.id == uuid.UUID(test_id)))
                     test = result.scalar_one()
                     test.status = "failed"
                     test.completed_at = datetime.now(UTC)
-                    test.results_json = json.dumps(
-                        {"_summary": {"outcome": "cancelled"}}
-                    )
+                    test.results_json = json.dumps({"_summary": {"outcome": "cancelled"}})
                     await db.commit()
                 except Exception:
                     pass
@@ -604,9 +556,7 @@ class TestManager:
                 await self._ensure_teardown(terraform_execution_id, test_id, db)
 
                 try:
-                    result = await db.execute(
-                        select(DRTest).where(DRTest.id == uuid.UUID(test_id))
-                    )
+                    result = await db.execute(select(DRTest).where(DRTest.id == uuid.UUID(test_id)))
                     test = result.scalar_one()
                     test.status = "failed"
                     test.completed_at = datetime.now(UTC)
@@ -661,9 +611,7 @@ class TestManager:
             from app.models.terraform_execution import TerraformExecution
 
             result = await db.execute(
-                select(TerraformExecution).where(
-                    TerraformExecution.id == terraform_execution_id
-                )
+                select(TerraformExecution).where(TerraformExecution.id == terraform_execution_id)
             )
             execution = result.scalar_one_or_none()
             if not execution or not execution.state_json:
@@ -723,9 +671,7 @@ class TestManager:
         try:
             await self._teardown_sandbox(terraform_execution_id, db)
         except Exception:
-            logger.error(
-                "Best-effort teardown failed for test %s", test_id, exc_info=True
-            )
+            logger.error("Best-effort teardown failed for test %s", test_id, exc_info=True)
 
     async def _calculate_rpo(
         self,
@@ -739,9 +685,7 @@ class TestManager:
         try:
             # Get resource IDs for this application
             res_result = await db.execute(
-                select(Resource.id).where(
-                    Resource.application_id == application_id
-                )
+                select(Resource.id).where(Resource.application_id == application_id)
             )
             resource_ids = [row[0] for row in res_result.all()]
 
@@ -859,9 +803,7 @@ class TestManager:
         if test and test.status not in ("completed", "failed"):
             test.status = "failed"
             test.completed_at = datetime.now(UTC)
-            test.results_json = json.dumps(
-                {"_summary": {"outcome": "cancelled"}}
-            )
+            test.results_json = json.dumps({"_summary": {"outcome": "cancelled"}})
             await db.commit()
             await db.refresh(test)
         return test

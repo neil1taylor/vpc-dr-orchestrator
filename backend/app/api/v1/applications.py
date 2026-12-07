@@ -260,12 +260,8 @@ async def get_drift_history(
                 "id": str(d.id),
                 "status": d.status,
                 "drifts_found": d.drifts_found,
-                "checked_at": (
-                    d.checked_at.isoformat() if d.checked_at else None
-                ),
-                "created_at": (
-                    d.created_at.isoformat() if d.created_at else None
-                ),
+                "checked_at": (d.checked_at.isoformat() if d.checked_at else None),
+                "created_at": (d.created_at.isoformat() if d.created_at else None),
             }
             for d in history
         ]

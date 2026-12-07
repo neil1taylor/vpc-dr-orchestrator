@@ -88,9 +88,7 @@ describe("DiscoveryPanel", () => {
 
     renderWithProviders(<DiscoveryPanel />);
 
-    expect(
-      screen.getByText("Scanning VPC resources..."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Scanning VPC resources...")).toBeInTheDocument();
   });
 
   it("renders resource table when scan completes with resources", () => {

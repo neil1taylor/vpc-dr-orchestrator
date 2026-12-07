@@ -20,19 +20,14 @@ import {
   useK8sBackups,
 } from "./useK8s";
 
-const mockApi = k8sApi as unknown as Record<
-  string,
-  ReturnType<typeof vi.fn>
->;
+const mockApi = k8sApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return function Wrapper({ children }: { children: ReactNode }) {
-    return (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
   };
 }
 
@@ -97,9 +92,7 @@ describe("useDiscoverK8sClusters", () => {
   });
 
   it("handles discovery error", async () => {
-    mockApi.discoverClusters.mockRejectedValue(
-      new Error("No K8s access configured")
-    );
+    mockApi.discoverClusters.mockRejectedValue(new Error("No K8s access configured"));
 
     const { result } = renderHook(() => useDiscoverK8sClusters(), {
       wrapper: createWrapper(),
@@ -131,9 +124,7 @@ describe("useBackupK8sCluster", () => {
   });
 
   it("handles backup error", async () => {
-    mockApi.backupCluster.mockRejectedValue(
-      new Error("Cluster not reachable")
-    );
+    mockApi.backupCluster.mockRejectedValue(new Error("Cluster not reachable"));
 
     const { result } = renderHook(() => useBackupK8sCluster(), {
       wrapper: createWrapper(),

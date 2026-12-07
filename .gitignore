@@ -57,12 +57,9 @@ terraform/terraform.tfvars
 # Docker
 *.log
 
-# Alembic
-backend/alembic/versions/*.py
-!backend/alembic/versions/.gitkeep
-
 # Claude Code
 .claude/
 
 # Ruff cache
 .ruff_cache/
+*.tsbuildinfo

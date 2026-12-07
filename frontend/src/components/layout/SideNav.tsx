@@ -1,8 +1,4 @@
-import {
-  SideNav as CarbonSideNav,
-  SideNavItems,
-  SideNavLink,
-} from "@carbon/react";
+import { SideNav as CarbonSideNav, SideNavItems, SideNavLink } from "@carbon/react";
 import {
   Dashboard,
   Application,

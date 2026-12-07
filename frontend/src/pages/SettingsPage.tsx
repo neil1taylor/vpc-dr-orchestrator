@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   Button,
   TextInput,
+  PasswordInput,
   Grid,
   Column,
   Tile,
@@ -117,9 +118,7 @@ export default function SettingsPage() {
         <InlineNotification
           kind="error"
           title="Error"
-          subtitle={
-            (connectMutation.error as Error)?.message || "Failed to connect account"
-          }
+          subtitle={(connectMutation.error as Error)?.message || "Failed to connect account"}
           lowContrast
           style={{ marginBottom: "1rem" }}
         />
@@ -148,14 +147,12 @@ export default function SettingsPage() {
               />
             </Column>
             <Column lg={5} md={4} sm={4}>
-              <TextInput.PasswordInput
+              <PasswordInput
                 id="api-key"
                 labelText="API key"
                 placeholder="Enter API key"
                 value={apiKey}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setApiKey(e.target.value)
-                }
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setApiKey(e.target.value)}
               />
             </Column>
           </Grid>
@@ -203,7 +200,9 @@ export default function SettingsPage() {
                   <Checkmark size={16} style={{ color: "var(--cds-support-success)" }} />
                   <strong>{acct.name}</strong>
                   {selectedAccountId === acct.id && (
-                    <Tag type="blue" size="sm">Selected</Tag>
+                    <Tag type="blue" size="sm">
+                      Selected
+                    </Tag>
                   )}
                 </div>
                 <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem" }}>
@@ -223,15 +222,36 @@ export default function SettingsPage() {
 
           <Tile style={{ padding: "1.5rem" }}>
             <h4 style={{ marginBottom: "1rem" }}>Email Recipients</h4>
-            <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem", marginBottom: "1rem" }}>
+            <p
+              style={{
+                color: "var(--cds-text-secondary)",
+                fontSize: "0.875rem",
+                marginBottom: "1rem",
+              }}
+            >
               Add email addresses to receive DR alerts and recovery notifications.
             </p>
 
             {notifEmails.map((email) => (
-              <div key={email} style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem" }}>
+              <div
+                key={email}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  marginBottom: "0.25rem",
+                }}
+              >
                 <Email size={16} />
                 <span>{email}</span>
-                <Button kind="ghost" size="sm" hasIconOnly renderIcon={TrashCan} iconDescription="Remove" onClick={() => removeEmail(email)} />
+                <Button
+                  kind="ghost"
+                  size="sm"
+                  hasIconOnly
+                  renderIcon={TrashCan}
+                  iconDescription="Remove"
+                  onClick={() => removeEmail(email)}
+                />
               </div>
             ))}
 
@@ -254,16 +274,32 @@ export default function SettingsPage() {
               <Button size="sm" onClick={saveNotifConfig} disabled={notifLoading}>
                 Save Settings
               </Button>
-              <Button kind="tertiary" size="sm" onClick={sendTestEmail} disabled={notifEmails.length === 0}>
+              <Button
+                kind="tertiary"
+                size="sm"
+                onClick={sendTestEmail}
+                disabled={notifEmails.length === 0}
+              >
                 Send Test Email
               </Button>
             </div>
 
             {testEmailStatus === "sent" && (
-              <InlineNotification kind="success" title="Test email sent" lowContrast style={{ marginTop: "0.5rem" }} />
+              <InlineNotification
+                kind="success"
+                title="Test email sent"
+                lowContrast
+                style={{ marginTop: "0.5rem" }}
+              />
             )}
             {testEmailStatus === "failed" && (
-              <InlineNotification kind="error" title="Test email failed" subtitle="Check SMTP configuration" lowContrast style={{ marginTop: "0.5rem" }} />
+              <InlineNotification
+                kind="error"
+                title="Test email failed"
+                subtitle="Check SMTP configuration"
+                lowContrast
+                style={{ marginTop: "0.5rem" }}
+              />
             )}
           </Tile>
         </div>

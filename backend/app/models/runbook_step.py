@@ -22,9 +22,7 @@ class RunbookStep(UUIDMixin, TimestampMixin, Base):
     )  # networking, validation, recovery, notification, control
     params_schema_json: Mapped[str] = mapped_column(Text, default="{}")
     is_builtin: Mapped[bool] = mapped_column(Boolean, default=True)
-    account_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("accounts.id"), nullable=True
-    )
+    account_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("accounts.id"), nullable=True)
 
 
 class RunbookExecution(UUIDMixin, TimestampMixin, Base):
@@ -36,15 +34,9 @@ class RunbookExecution(UUIDMixin, TimestampMixin, Base):
     recovery_event_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("recovery_events.id"), nullable=True
     )
-    status: Mapped[str] = mapped_column(
-        String(50)
-    )  # running, completed, failed, cancelled
+    status: Mapped[str] = mapped_column(String(50))  # running, completed, failed, cancelled
     current_step: Mapped[int] = mapped_column(Integer, default=0)
     total_steps: Mapped[int] = mapped_column(Integer, default=0)
     execution_log_json: Mapped[str] = mapped_column(Text, default="[]")
-    started_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
-    completed_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

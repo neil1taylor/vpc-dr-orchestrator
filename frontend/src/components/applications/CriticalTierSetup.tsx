@@ -42,13 +42,20 @@ const PROVISIONING_STEPS = [
   "Verify standby readiness",
 ];
 
-const resourceStatusTag = (status: StandbyResource["status"]): { type: "green" | "blue" | "gray" | "red" | "purple"; label: string } => {
+const resourceStatusTag = (
+  status: StandbyResource["status"],
+): { type: "green" | "blue" | "gray" | "red" | "purple"; label: string } => {
   switch (status) {
-    case "synced": return { type: "green", label: "Synced" };
-    case "provisioned": return { type: "blue", label: "Provisioned" };
-    case "provisioning": return { type: "purple", label: "Provisioning" };
-    case "error": return { type: "red", label: "Error" };
-    default: return { type: "gray", label: "Pending" };
+    case "synced":
+      return { type: "green", label: "Synced" };
+    case "provisioned":
+      return { type: "blue", label: "Provisioned" };
+    case "provisioning":
+      return { type: "purple", label: "Provisioning" };
+    case "error":
+      return { type: "red", label: "Error" };
+    default:
+      return { type: "gray", label: "Pending" };
   }
 };
 
@@ -63,9 +70,7 @@ export function CriticalTierSetup({ applicationId, tier }: CriticalTierSetupProp
 
   const fetchStatus = useCallback(async () => {
     try {
-      const response = await apiClient.get<StandbyStatus>(
-        `/applications/${applicationId}/standby`
-      );
+      const response = await apiClient.get<StandbyStatus>(`/applications/${applicationId}/standby`);
       setStandbyStatus(response.data);
 
       // Stop polling once provisioning is complete or has errored
@@ -78,9 +83,7 @@ export function CriticalTierSetup({ applicationId, tier }: CriticalTierSetupProp
       if ((err as { response?: { status: number } }).response?.status === 404) {
         setStandbyStatus(null);
       } else {
-        setError(
-          err instanceof Error ? err.message : "Failed to load standby status"
-        );
+        setError(err instanceof Error ? err.message : "Failed to load standby status");
       }
     } finally {
       setLoading(false);
@@ -106,9 +109,7 @@ export function CriticalTierSetup({ applicationId, tier }: CriticalTierSetupProp
       setPollingEnabled(true);
       await fetchStatus();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to start standby provisioning"
-      );
+      setError(err instanceof Error ? err.message : "Failed to start standby provisioning");
     } finally {
       setProvisioning(false);
     }
@@ -118,9 +119,10 @@ export function CriticalTierSetup({ applicationId, tier }: CriticalTierSetupProp
     return <InlineLoading description="Loading standby status..." />;
   }
 
-  const isProvisioned = standbyStatus?.overall_status === "provisioned"
-    || standbyStatus?.overall_status === "synced";
-  const isProvisioningInProgress = standbyStatus?.overall_status === "provisioning" || pollingEnabled;
+  const isProvisioned =
+    standbyStatus?.overall_status === "provisioned" || standbyStatus?.overall_status === "synced";
+  const isProvisioningInProgress =
+    standbyStatus?.overall_status === "provisioning" || pollingEnabled;
   const currentStep = standbyStatus?.current_step ?? 0;
   const resources = standbyStatus?.resources ?? [];
 
@@ -176,7 +178,13 @@ export function CriticalTierSetup({ applicationId, tier }: CriticalTierSetupProp
               const tagInfo = resourceStatusTag(resource.status);
               return (
                 <Tile key={resource.id} style={{ marginBottom: "0.5rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
                     <div>
                       <p style={{ fontWeight: 600 }}>{resource.resource_name}</p>
                       <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>
@@ -189,21 +197,31 @@ export function CriticalTierSetup({ applicationId, tier }: CriticalTierSetupProp
                       </p>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                      {resource.status === "provisioning" && (
-                        <InlineLoading description="" />
-                      )}
+                      {resource.status === "provisioning" && <InlineLoading description="" />}
                       <Tag type={tagInfo.type} size="sm">
                         {tagInfo.label}
                       </Tag>
                     </div>
                   </div>
                   {resource.last_synced_at && (
-                    <p style={{ fontSize: "0.75rem", color: "var(--cds-text-helper)", marginTop: "0.25rem" }}>
+                    <p
+                      style={{
+                        fontSize: "0.75rem",
+                        color: "var(--cds-text-helper)",
+                        marginTop: "0.25rem",
+                      }}
+                    >
                       Last synced: {new Date(resource.last_synced_at).toLocaleString()}
                     </p>
                   )}
                   {resource.error_message && (
-                    <p style={{ fontSize: "0.75rem", color: "var(--cds-support-error)", marginTop: "0.25rem" }}>
+                    <p
+                      style={{
+                        fontSize: "0.75rem",
+                        color: "var(--cds-support-error)",
+                        marginTop: "0.25rem",
+                      }}
+                    >
                       {resource.error_message}
                     </p>
                   )}
@@ -217,10 +235,12 @@ export function CriticalTierSetup({ applicationId, tier }: CriticalTierSetupProp
         {!standbyStatus && (
           <Tile>
             <div style={{ textAlign: "center", padding: "2rem" }}>
-              <p style={{ fontWeight: 600, marginBottom: "0.5rem" }}>No standby environment configured</p>
+              <p style={{ fontWeight: 600, marginBottom: "0.5rem" }}>
+                No standby environment configured
+              </p>
               <p style={{ color: "var(--cds-text-secondary)", marginBottom: "1.5rem" }}>
-                Provision a standby environment to enable {tierLabel} tier protection.
-                This will create matching infrastructure in the target region.
+                Provision a standby environment to enable {tierLabel} tier protection. This will
+                create matching infrastructure in the target region.
               </p>
             </div>
           </Tile>
@@ -229,10 +249,7 @@ export function CriticalTierSetup({ applicationId, tier }: CriticalTierSetupProp
         {/* Provision button */}
         {!isProvisioned && !isProvisioningInProgress && (
           <div>
-            <Button
-              onClick={handleProvision}
-              disabled={provisioning}
-            >
+            <Button onClick={handleProvision} disabled={provisioning}>
               {provisioning ? "Starting Provisioning..." : "Provision Standby"}
             </Button>
           </div>

@@ -29,9 +29,7 @@ class BRSManager:
         calls to ``configure_policy``.
         """
         # Validate application exists
-        app_result = await db.execute(
-            select(Application).where(Application.id == application_id)
-        )
+        app_result = await db.execute(select(Application).where(Application.id == application_id))
         app = app_result.scalar_one_or_none()
         if not app:
             raise ValueError(f"Application {application_id} not found")
@@ -52,19 +50,19 @@ class BRSManager:
         config = BRSConfig(
             application_id=application_id,
             status="pending",
-            config_json=json.dumps({
-                "application_name": app.name,
-                "source_region": app.source_region,
-                "target_region": app.target_region,
-                "tier": app.tier,
-            }),
+            config_json=json.dumps(
+                {
+                    "application_name": app.name,
+                    "source_region": app.source_region,
+                    "target_region": app.target_region,
+                    "tier": app.tier,
+                }
+            ),
         )
         db.add(config)
         await db.commit()
         await db.refresh(config)
-        logger.info(
-            "Created BRS config %s for application %s", config.id, application_id
-        )
+        logger.info("Created BRS config %s for application %s", config.id, application_id)
         return config
 
     async def configure_policy(
@@ -85,9 +83,7 @@ class BRSManager:
         retention_days:
             Number of days to retain backups.
         """
-        result = await db.execute(
-            select(BRSConfig).where(BRSConfig.id == config_id)
-        )
+        result = await db.execute(select(BRSConfig).where(BRSConfig.id == config_id))
         config = result.scalar_one_or_none()
         if not config:
             raise ValueError(f"BRS config {config_id} not found")
@@ -138,9 +134,7 @@ class BRSManager:
         status is updated to ``restoring``.  In production this will call
         ``BRSProvider.restore_backup`` and track the restore job.
         """
-        result = await db.execute(
-            select(BRSBackup).where(BRSBackup.id == backup_id)
-        )
+        result = await db.execute(select(BRSBackup).where(BRSBackup.id == backup_id))
         backup = result.scalar_one_or_none()
         if not backup:
             raise ValueError(f"BRS backup {backup_id} not found")
@@ -163,9 +157,7 @@ class BRSManager:
     ) -> dict:
         """Return BRS protection status for an application."""
         # Validate application
-        app_result = await db.execute(
-            select(Application).where(Application.id == application_id)
-        )
+        app_result = await db.execute(select(Application).where(Application.id == application_id))
         app = app_result.scalar_one_or_none()
         if not app:
             raise ValueError(f"Application {application_id} not found")

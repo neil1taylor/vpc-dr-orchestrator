@@ -52,10 +52,7 @@ const DEFAULT_TEMPLATE: ReportTemplate = {
   is_default: false,
 };
 
-export function ReportTemplateEditor({
-  templateId,
-  onSave,
-}: ReportTemplateEditorProps) {
+export function ReportTemplateEditor({ templateId, onSave }: ReportTemplateEditorProps) {
   const [template, setTemplate] = useState<ReportTemplate>(DEFAULT_TEMPLATE);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -126,9 +123,7 @@ export function ReportTemplateEditor({
       setSuccess("Template saved successfully.");
       onSave();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to save report template",
-      );
+      setError(err instanceof Error ? err.message : "Failed to save report template");
     } finally {
       setSaving(false);
     }
@@ -153,9 +148,7 @@ export function ReportTemplateEditor({
               labelText="Template name"
               placeholder="e.g., Monthly Client Report"
               value={template.name}
-              onChange={(e) =>
-                setTemplate((prev) => ({ ...prev, name: e.target.value }))
-              }
+              onChange={(e) => setTemplate((prev) => ({ ...prev, name: e.target.value }))}
               required
             />
 
@@ -179,9 +172,7 @@ export function ReportTemplateEditor({
               placeholder="https://example.com/logo.png"
               helperText="URL to your company logo (PNG or SVG recommended)"
               value={template.logo_url}
-              onChange={(e) =>
-                setTemplate((prev) => ({ ...prev, logo_url: e.target.value }))
-              }
+              onChange={(e) => setTemplate((prev) => ({ ...prev, logo_url: e.target.value }))}
             />
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
@@ -240,9 +231,7 @@ export function ReportTemplateEditor({
             />
 
             <div>
-              <p style={{ fontWeight: 600, marginBottom: "0.5rem" }}>
-                Report sections
-              </p>
+              <p style={{ fontWeight: 600, marginBottom: "0.5rem" }}>Report sections</p>
               <p
                 style={{
                   color: "var(--cds-text-secondary)",
@@ -259,9 +248,7 @@ export function ReportTemplateEditor({
                     id={`tpl-section-${section.key}`}
                     labelText={section.label}
                     toggled={template.sections.includes(section.key)}
-                    onToggle={(checked) =>
-                      handleSectionToggle(section.key, checked)
-                    }
+                    onToggle={(checked) => handleSectionToggle(section.key, checked)}
                     size="sm"
                   />
                 ))}
@@ -352,21 +339,21 @@ export function ReportTemplateEditor({
               </p>
             ) : (
               <Stack gap={3}>
-                {AVAILABLE_SECTIONS.filter((s) =>
-                  template.sections.includes(s.key),
-                ).map((section) => (
-                  <div
-                    key={section.key}
-                    style={{
-                      padding: "0.5rem 0.75rem",
-                      borderLeft: `3px solid ${template.secondary_color || "#393939"}`,
-                      background: "var(--cds-layer-02)",
-                      fontSize: "0.875rem",
-                    }}
-                  >
-                    {section.label}
-                  </div>
-                ))}
+                {AVAILABLE_SECTIONS.filter((s) => template.sections.includes(s.key)).map(
+                  (section) => (
+                    <div
+                      key={section.key}
+                      style={{
+                        padding: "0.5rem 0.75rem",
+                        borderLeft: `3px solid ${template.secondary_color || "#393939"}`,
+                        background: "var(--cds-layer-02)",
+                        fontSize: "0.875rem",
+                      }}
+                    >
+                      {section.label}
+                    </div>
+                  ),
+                )}
               </Stack>
             )}
           </div>

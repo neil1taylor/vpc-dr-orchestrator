@@ -44,9 +44,7 @@ class AzureVNetProvider:
         if self._token and now < self._token_expires_at - 60:
             return self._token
 
-        token_url = (
-            f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/token"
-        )
+        token_url = f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/token"
         resp = await self._http.post(
             token_url,
             data={
@@ -78,9 +76,7 @@ class AzureVNetProvider:
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
         }
-        resp = await self._http.request(
-            method, url, headers=headers, params=params, json=json
-        )
+        resp = await self._http.request(method, url, headers=headers, params=params, json=json)
         resp.raise_for_status()
         return resp.json()
 
@@ -97,17 +93,10 @@ class AzureVNetProvider:
 
         GET /subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Network/virtualNetworks
         """
-        url = (
-            f"{self._base_url(resource_group)}"
-            f"/providers/Microsoft.Network/virtualNetworks"
-        )
-        data = await self._arm_request(
-            "GET", url, params={"api-version": API_VERSION_NETWORK}
-        )
+        url = f"{self._base_url(resource_group)}/providers/Microsoft.Network/virtualNetworks"
+        data = await self._arm_request("GET", url, params={"api-version": API_VERSION_NETWORK})
         results = data.get("value", [])
-        logger.info(
-            "Listed %d VNets in resource group %s", len(results), resource_group
-        )
+        logger.info("Listed %d VNets in resource group %s", len(results), resource_group)
         return results
 
     async def list_subnets(self, resource_group: str, vnet_name: str) -> list[dict]:
@@ -119,9 +108,7 @@ class AzureVNetProvider:
             f"{self._base_url(resource_group)}"
             f"/providers/Microsoft.Network/virtualNetworks/{vnet_name}/subnets"
         )
-        data = await self._arm_request(
-            "GET", url, params={"api-version": API_VERSION_NETWORK}
-        )
+        data = await self._arm_request("GET", url, params={"api-version": API_VERSION_NETWORK})
         results = data.get("value", [])
         logger.info(
             "Listed %d subnets in VNet %s/%s",
@@ -138,17 +125,10 @@ class AzureVNetProvider:
 
         GET .../providers/Microsoft.Compute/virtualMachines
         """
-        url = (
-            f"{self._base_url(resource_group)}"
-            f"/providers/Microsoft.Compute/virtualMachines"
-        )
-        data = await self._arm_request(
-            "GET", url, params={"api-version": API_VERSION_COMPUTE}
-        )
+        url = f"{self._base_url(resource_group)}/providers/Microsoft.Compute/virtualMachines"
+        data = await self._arm_request("GET", url, params={"api-version": API_VERSION_COMPUTE})
         results = data.get("value", [])
-        logger.info(
-            "Listed %d VMs in resource group %s", len(results), resource_group
-        )
+        logger.info("Listed %d VMs in resource group %s", len(results), resource_group)
         return results
 
     # -- Network Security Groups -----------------------------------------------
@@ -158,17 +138,10 @@ class AzureVNetProvider:
 
         GET .../providers/Microsoft.Network/networkSecurityGroups
         """
-        url = (
-            f"{self._base_url(resource_group)}"
-            f"/providers/Microsoft.Network/networkSecurityGroups"
-        )
-        data = await self._arm_request(
-            "GET", url, params={"api-version": API_VERSION_NETWORK}
-        )
+        url = f"{self._base_url(resource_group)}/providers/Microsoft.Network/networkSecurityGroups"
+        data = await self._arm_request("GET", url, params={"api-version": API_VERSION_NETWORK})
         results = data.get("value", [])
-        logger.info(
-            "Listed %d NSGs in resource group %s", len(results), resource_group
-        )
+        logger.info("Listed %d NSGs in resource group %s", len(results), resource_group)
         return results
 
     # -- Disk operations -------------------------------------------------------
@@ -178,22 +151,13 @@ class AzureVNetProvider:
 
         GET .../providers/Microsoft.Compute/disks
         """
-        url = (
-            f"{self._base_url(resource_group)}"
-            f"/providers/Microsoft.Compute/disks"
-        )
-        data = await self._arm_request(
-            "GET", url, params={"api-version": API_VERSION_COMPUTE}
-        )
+        url = f"{self._base_url(resource_group)}/providers/Microsoft.Compute/disks"
+        data = await self._arm_request("GET", url, params={"api-version": API_VERSION_COMPUTE})
         results = data.get("value", [])
-        logger.info(
-            "Listed %d disks in resource group %s", len(results), resource_group
-        )
+        logger.info("Listed %d disks in resource group %s", len(results), resource_group)
         return results
 
-    async def create_snapshot(
-        self, resource_group: str, disk_name: str
-    ) -> dict:
+    async def create_snapshot(self, resource_group: str, disk_name: str) -> dict:
         """Create a snapshot from a managed disk.
 
         PUT .../providers/Microsoft.Compute/snapshots/{snapshotName}

@@ -31,7 +31,11 @@ import { CriticalTierSetup } from "../components/applications/CriticalTierSetup"
 import { K8sClusterProtection } from "../components/applications/K8sClusterProtection";
 import { useApplication } from "../hooks/useApplications";
 import { useResources, useAssignResources, useUnassignResource } from "../hooks/useResources";
-import { useAppReplicationStatus, useCreateSchedule, useTakeSnapshot } from "../hooks/useReplication";
+import {
+  useAppReplicationStatus,
+  useCreateSchedule,
+  useTakeSnapshot,
+} from "../hooks/useReplication";
 import { useApplicationCost } from "../hooks/useDashboard";
 import { DR_TIERS, REGIONS } from "../utils/constants";
 import { formatCurrency } from "../utils/formatters";
@@ -55,9 +59,7 @@ export default function ApplicationDetailPage() {
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
 
   const { data: app, isLoading } = useApplication(id!);
-  const { data: resourcesData } = useResources(
-    app ? { application_id: id, page_size: 100 } : {},
-  );
+  const { data: resourcesData } = useResources(app ? { application_id: id, page_size: 100 } : {});
   const assignResources = useAssignResources();
   const unassignResource = useUnassignResource();
   const { data: replStatus } = useAppReplicationStatus(id ?? null);
@@ -71,11 +73,14 @@ export default function ApplicationDetailPage() {
 
   if (!app) {
     return (
-      <PageHeader title="Application Not Found">
-        <Button kind="ghost" onClick={() => navigate("/applications")}>
-          Back to Applications
-        </Button>
-      </PageHeader>
+      <PageHeader
+        title="Application Not Found"
+        actions={
+          <Button kind="ghost" onClick={() => navigate("/applications")}>
+            Back to Applications
+          </Button>
+        }
+      />
     );
   }
 
@@ -124,9 +129,7 @@ export default function ApplicationDetailPage() {
           <Tab>Resources ({resources.length})</Tab>
           <Tab>Replication</Tab>
           <Tab>Topology</Tab>
-          {(app.tier === "critical" || app.tier === "always_on") && (
-            <Tab>Standby</Tab>
-          )}
+          {(app.tier === "critical" || app.tier === "always_on") && <Tab>Standby</Tab>}
           <Tab>Kubernetes</Tab>
         </TabList>
         <TabPanels>
@@ -192,16 +195,36 @@ export default function ApplicationDetailPage() {
               <div style={{ marginTop: "2rem" }}>
                 <h4 style={{ marginBottom: "0.5rem" }}>Estimated DR Cost</h4>
                 <Tile>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "0.5rem",
+                    }}
+                  >
                     <span style={{ color: "var(--cds-text-secondary)" }}>Monthly estimate</span>
-                    <span style={{ fontSize: "1.25rem", fontWeight: 600 }}>{formatCurrency(costEstimate.total_monthly)}</span>
+                    <span style={{ fontSize: "1.25rem", fontWeight: 600 }}>
+                      {formatCurrency(costEstimate.total_monthly)}
+                    </span>
                   </div>
-                  {Object.values(costEstimate.breakdown).filter(Boolean).map((item, i) => (
-                    <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.875rem", color: "var(--cds-text-secondary)", marginTop: "0.25rem" }}>
-                      <span>{item!.description}</span>
-                      <span>{formatCurrency(item!.monthly)}</span>
-                    </div>
-                  ))}
+                  {Object.values(costEstimate.breakdown)
+                    .filter(Boolean)
+                    .map((item, i) => (
+                      <div
+                        key={i}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          fontSize: "0.875rem",
+                          color: "var(--cds-text-secondary)",
+                          marginTop: "0.25rem",
+                        }}
+                      >
+                        <span>{item!.description}</span>
+                        <span>{formatCurrency(item!.monthly)}</span>
+                      </div>
+                    ))}
                 </Tile>
               </div>
             )}

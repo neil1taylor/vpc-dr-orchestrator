@@ -61,9 +61,7 @@ describe("RunbooksPage", () => {
     renderWithProviders(<RunbooksPage />);
 
     expect(screen.getByText("Runbooks")).toBeInTheDocument();
-    expect(
-      screen.getByText("Recovery runbooks and step sequences"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Recovery runbooks and step sequences")).toBeInTheDocument();
   });
 
   it("shows loading state", () => {

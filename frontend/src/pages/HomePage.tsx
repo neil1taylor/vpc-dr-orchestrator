@@ -103,8 +103,7 @@ export default function HomePage() {
             <h2
               style={{
                 margin: "0.5rem 0",
-                color:
-                  dashboard.active_alerts > 0 ? "var(--cds-support-error)" : undefined,
+                color: dashboard.active_alerts > 0 ? "var(--cds-support-error)" : undefined,
               }}
             >
               {dashboard.active_alerts}
@@ -119,7 +118,9 @@ export default function HomePage() {
           <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem" }}>
             Estimated Monthly DR Cost
           </p>
-          <h3 style={{ marginTop: "0.25rem" }}>{formatCurrency(dashboard.estimated_monthly_cost)}</h3>
+          <h3 style={{ marginTop: "0.25rem" }}>
+            {formatCurrency(dashboard.estimated_monthly_cost)}
+          </h3>
         </Tile>
       )}
 

@@ -61,13 +61,9 @@ class RetentionPolicyService:
         max_hours = max(hours for _, hours in policy)
         return captured_at + timedelta(hours=max_hours)
 
-    async def apply_retention(
-        self, application_id: UUID, db: AsyncSession
-    ) -> dict[str, int]:
+    async def apply_retention(self, application_id: UUID, db: AsyncSession) -> dict[str, int]:
         """Mark expired snapshots for an application. Returns counts."""
-        result = await db.execute(
-            select(Application).where(Application.id == application_id)
-        )
+        result = await db.execute(select(Application).where(Application.id == application_id))
         app = result.scalar_one_or_none()
         if not app:
             return {"marked_expired": 0, "total_checked": 0}

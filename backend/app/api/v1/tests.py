@@ -28,9 +28,7 @@ async def run_dr_test(
     record; the workflow runs in the background.
     """
     # Verify application exists first
-    result = await db.execute(
-        select(Application).where(Application.id == application_id)
-    )
+    result = await db.execute(select(Application).where(Application.id == application_id))
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Application not found")
 
@@ -89,9 +87,7 @@ async def create_test_schedule(
 ):
     """Create a recurring test schedule for an application."""
     # Verify application exists
-    result = await db.execute(
-        select(Application).where(Application.id == application_id)
-    )
+    result = await db.execute(select(Application).where(Application.id == application_id))
     app = result.scalar_one_or_none()
     if not app:
         raise HTTPException(status_code=404, detail="Application not found")
@@ -115,9 +111,7 @@ async def list_test_schedules(
     return [TestScheduleResponse.model_validate(s) for s in schedules]
 
 
-@router.get(
-    "/{application_id}/recovery-history", response_model=list[RecoveryResponse]
-)
+@router.get("/{application_id}/recovery-history", response_model=list[RecoveryResponse])
 async def get_recovery_test_history(
     application_id: UUID,
     db: AsyncSession = Depends(get_db),
