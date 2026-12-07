@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_username: str = ""
     smtp_password: str = ""
-    smtp_from: str = "noreply@dr-orchestrator.ibm.cloud"
+    smtp_from: str = "noreply@example.com"
     smtp_use_tls: bool = True
 
     # Terraform

@@ -127,7 +127,7 @@ async def test_send_from_template_success_with_smtp():
     svc.smtp_port = 587
     svc.smtp_username = "user"
     svc.smtp_password = "pass"
-    svc.smtp_from = "test@dr.com"
+    svc.smtp_from = "test@example.com"
     svc.smtp_use_tls = True
 
     with patch("app.services.notifications.aiosmtplib") as mock_aiosmtplib:
@@ -158,7 +158,7 @@ async def test_send_from_template_with_variables():
     svc.smtp_port = 587
     svc.smtp_username = ""
     svc.smtp_password = ""
-    svc.smtp_from = "test@dr.com"
+    svc.smtp_from = "test@example.com"
     svc.smtp_use_tls = False
 
     with patch("app.services.notifications.aiosmtplib") as mock_aiosmtplib:
@@ -200,7 +200,7 @@ async def test_send_email_smtp_failure_returns_false():
     svc = EmailNotificationService()
     svc.smtp_host = "smtp.unreachable.com"
     svc.smtp_port = 587
-    svc.smtp_from = "test@dr.com"
+    svc.smtp_from = "test@example.com"
     svc.smtp_use_tls = False
 
     with patch("app.services.notifications.aiosmtplib") as mock_aiosmtplib:
