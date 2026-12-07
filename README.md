@@ -15,7 +15,7 @@ A disaster recovery orchestration platform that protects IBM Cloud VPC applicati
 The app is open source. Download it with Git, then follow the Quick Start section:
 
 ```bash
-git clone https://github.com/neil1taylor/vpc-dr-orchestrator.git vpc_dr
+git clone https://github.com/commsology/vpc-dr-orchestrator.git vpc_dr
 cd vpc_dr
 ```
 

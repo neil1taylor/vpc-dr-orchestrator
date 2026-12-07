@@ -2,7 +2,7 @@
 
 A hands-on, terminal-first walkthrough of every feature in the DR Orchestrator platform. No browser required — just `curl`, `jq`, and your terminal.
 
-The app itself is in the [vpc-dr-orchestrator repository](https://github.com/neil1taylor/vpc-dr-orchestrator). Its [README](https://github.com/neil1taylor/vpc-dr-orchestrator#readme) says how to get and run the app.
+The app itself is in the [vpc-dr-orchestrator repository](https://github.com/commsology/vpc-dr-orchestrator). Its [README](https://github.com/commsology/vpc-dr-orchestrator#readme) says how to get and run the app.
 
 ## What You Will Build
 
