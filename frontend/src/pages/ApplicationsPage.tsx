@@ -60,7 +60,13 @@ export default function ApplicationsPage() {
               page={page}
               pageSize={pageSize}
               pageSizes={[12, 24, 48]}
-              onChange={({ page: newPage, pageSize: newSize }: { page: number; pageSize: number }) => {
+              onChange={({
+                page: newPage,
+                pageSize: newSize,
+              }: {
+                page: number;
+                pageSize: number;
+              }) => {
                 setPage(newPage);
                 setPageSize(newSize);
               }}

@@ -93,7 +93,9 @@ export function DiscoveryPanel({ applicationId, onAssign }: DiscoveryPanelProps)
     status: r.status,
   }));
 
-  const regionOptions = regions ?? REGIONS.map((r) => ({ name: r.name, display_name: r.displayName, status: "available" }));
+  const regionOptions =
+    regions ??
+    REGIONS.map((r) => ({ name: r.name, display_name: r.displayName, status: "available" }));
 
   return (
     <div>
@@ -172,16 +174,36 @@ export function DiscoveryPanel({ applicationId, onAssign }: DiscoveryPanelProps)
             <div style={{ marginTop: "0.5rem" }}>
               {suggestions.map((s, i) => (
                 <Tile key={i} style={{ marginBottom: "0.25rem", padding: "0.5rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
                     <div>
                       <strong>{s.name}</strong>
-                      <span style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem", marginLeft: "0.5rem" }}>
+                      <span
+                        style={{
+                          color: "var(--cds-text-secondary)",
+                          fontSize: "0.75rem",
+                          marginLeft: "0.5rem",
+                        }}
+                      >
                         {s.reasoning}
                       </span>
                     </div>
-                    <Tag type="blue" size="sm">{s.confidence}% confidence</Tag>
+                    <Tag type="blue" size="sm">
+                      {s.confidence}% confidence
+                    </Tag>
                   </div>
-                  <div style={{ marginTop: "0.25rem", fontSize: "0.75rem", color: "var(--cds-text-secondary)" }}>
+                  <div
+                    style={{
+                      marginTop: "0.25rem",
+                      fontSize: "0.75rem",
+                      color: "var(--cds-text-secondary)",
+                    }}
+                  >
                     {s.resource_ids.length} resources
                     {s.detected_roles.length > 0 && ` — roles: ${s.detected_roles.join(", ")}`}
                   </div>

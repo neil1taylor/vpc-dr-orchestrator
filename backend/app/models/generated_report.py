@@ -10,9 +10,7 @@ from app.models.base import Base, TimestampMixin, UUIDMixin
 class GeneratedReport(UUIDMixin, TimestampMixin, Base):
     __tablename__ = "generated_reports"
 
-    report_type: Mapped[str] = mapped_column(
-        String(100)
-    )  # executive, compliance, cost
+    report_type: Mapped[str] = mapped_column(String(100))  # executive, compliance, cost
     format: Mapped[str] = mapped_column(String(20), default="json")  # json, pdf
     account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("accounts.id"))
     title: Mapped[str] = mapped_column(String(255))

@@ -23,12 +23,8 @@ const SCHEDULE_OPTIONS = [
   { value: "0 0 * * 0", label: "Weekly" },
 ];
 
-export function BRSSetup({
-  applicationId,
-  applicationName,
-  onSetupComplete,
-}: BRSSetupProps) {
-  const [schedule, setSchedule] = useState(SCHEDULE_OPTIONS[0].value);
+export function BRSSetup({ applicationId, applicationName, onSetupComplete }: BRSSetupProps) {
+  const [schedule, setSchedule] = useState(SCHEDULE_OPTIONS[0]?.value ?? "");
   const [retentionDays, setRetentionDays] = useState(30);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,9 +43,7 @@ export function BRSSetup({
       setSuccess(true);
       onSetupComplete?.();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to enable BRS protection"
-      );
+      setError(err instanceof Error ? err.message : "Failed to enable BRS protection");
     } finally {
       setSubmitting(false);
     }
@@ -60,8 +54,8 @@ export function BRSSetup({
       <Stack gap={6}>
         <h4>Enable BRS Protection for {applicationName}</h4>
         <p>
-          Configure IBM Cloud Backup and Recovery Service to protect this
-          application with granular backup and restore capabilities.
+          Configure IBM Cloud Backup and Recovery Service to protect this application with granular
+          backup and restore capabilities.
         </p>
 
         <Select
@@ -84,14 +78,7 @@ export function BRSSetup({
           onChange={(_e, { value }) => setRetentionDays(Number(value))}
         />
 
-        {error && (
-          <InlineNotification
-            kind="error"
-            title="Error"
-            subtitle={error}
-            lowContrast
-          />
-        )}
+        {error && <InlineNotification kind="error" title="Error" subtitle={error} lowContrast />}
 
         {success && (
           <InlineNotification

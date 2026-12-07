@@ -50,9 +50,7 @@ async def list_resources(
     total = total_result.scalar_one()
 
     offset = (page - 1) * page_size
-    result = await db.execute(
-        query.order_by(Resource.name).offset(offset).limit(page_size)
-    )
+    result = await db.execute(query.order_by(Resource.name).offset(offset).limit(page_size))
     resources = result.scalars().all()
 
     return PaginatedResponse(

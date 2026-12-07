@@ -47,17 +47,13 @@ class AnomalyDetectorService:
 
         # Get all resources that have snapshots
         resources_result = await db.execute(
-            select(Resource.id).where(
-                Resource.id.in_(select(Snapshot.resource_id).distinct())
-            )
+            select(Resource.id).where(Resource.id.in_(select(Snapshot.resource_id).distinct()))
         )
         resource_ids = [row[0] for row in resources_result.all()]
 
         for resource_id in resource_ids:
             for metric in ("snapshot_size", "change_rate"):
-                counts = await self._compute_baseline_stats(
-                    resource_id, metric, db, window_days=30
-                )
+                counts = await self._compute_baseline_stats(resource_id, metric, db, window_days=30)
                 if counts["sample_count"] < 2:
                     continue
 
@@ -169,9 +165,7 @@ class AnomalyDetectorService:
         logger.info("Anomaly detection complete: %d new anomalies detected", detected)
         return {"anomalies_detected": detected}
 
-    async def _check_snapshot_size_anomalies(
-        self, db: AsyncSession, now: datetime
-    ) -> int:
+    async def _check_snapshot_size_anomalies(self, db: AsyncSession, now: datetime) -> int:
         """Check recent snapshot sizes against baselines."""
         detected = 0
         # Look at snapshots from the last 24 hours
@@ -218,9 +212,7 @@ class AnomalyDetectorService:
 
                 # Get the resource's application_id
                 res_result = await db.execute(
-                    select(Resource.application_id).where(
-                        Resource.id == snapshot.resource_id
-                    )
+                    select(Resource.application_id).where(Resource.id == snapshot.resource_id)
                 )
                 res_row = res_result.one_or_none()
                 app_id = res_row[0] if res_row else None
@@ -233,27 +225,27 @@ class AnomalyDetectorService:
                     metric_value=float(snapshot.size_gb),
                     baseline_value=baseline.baseline_mean,
                     z_score=round(z_score, 2),
-                    details=json.dumps({
-                        "snapshot_id": str(snapshot.id),
-                        "snapshot_crn": snapshot.snapshot_crn,
-                        "size_gb": snapshot.size_gb,
-                        "baseline_mean": round(baseline.baseline_mean, 2),
-                        "baseline_stddev": round(baseline.baseline_stddev, 2),
-                        "message": (
-                            f"Snapshot size {snapshot.size_gb} GB is "
-                            f"{z_score:.1f} standard deviations from the "
-                            f"baseline mean of {baseline.baseline_mean:.1f} GB"
-                        ),
-                    }),
+                    details=json.dumps(
+                        {
+                            "snapshot_id": str(snapshot.id),
+                            "snapshot_crn": snapshot.snapshot_crn,
+                            "size_gb": snapshot.size_gb,
+                            "baseline_mean": round(baseline.baseline_mean, 2),
+                            "baseline_stddev": round(baseline.baseline_stddev, 2),
+                            "message": (
+                                f"Snapshot size {snapshot.size_gb} GB is "
+                                f"{z_score:.1f} standard deviations from the "
+                                f"baseline mean of {baseline.baseline_mean:.1f} GB"
+                            ),
+                        }
+                    ),
                 )
                 db.add(anomaly)
                 detected += 1
 
         return detected
 
-    async def _check_missed_snapshots(
-        self, db: AsyncSession, now: datetime
-    ) -> int:
+    async def _check_missed_snapshots(self, db: AsyncSession, now: datetime) -> int:
         """Check for schedules that have overdue snapshots."""
         detected = 0
 
@@ -293,24 +285,24 @@ class AnomalyDetectorService:
                     metric_value=round(overdue_hours, 2),
                     baseline_value=0.0,
                     z_score=0.0,
-                    details=json.dumps({
-                        "schedule_id": str(schedule.id),
-                        "scheduled_at": schedule.next_snapshot_at.isoformat(),
-                        "overdue_hours": round(overdue_hours, 2),
-                        "message": (
-                            f"Snapshot is {overdue_hours:.1f} hours overdue "
-                            f"(was scheduled for {schedule.next_snapshot_at.isoformat()})"
-                        ),
-                    }),
+                    details=json.dumps(
+                        {
+                            "schedule_id": str(schedule.id),
+                            "scheduled_at": schedule.next_snapshot_at.isoformat(),
+                            "overdue_hours": round(overdue_hours, 2),
+                            "message": (
+                                f"Snapshot is {overdue_hours:.1f} hours overdue "
+                                f"(was scheduled for {schedule.next_snapshot_at.isoformat()})"
+                            ),
+                        }
+                    ),
                 )
                 db.add(anomaly)
                 detected += 1
 
         return detected
 
-    async def _check_failed_snapshots(
-        self, db: AsyncSession, now: datetime
-    ) -> int:
+    async def _check_failed_snapshots(self, db: AsyncSession, now: datetime) -> int:
         """Check for recently failed snapshots."""
         detected = 0
         cutoff = now - timedelta(hours=24)
@@ -362,12 +354,12 @@ class AnomalyDetectorService:
                 metric_value=float(fail_count),
                 baseline_value=0.0,
                 z_score=0.0,
-                details=json.dumps({
-                    "failed_count_24h": fail_count,
-                    "message": (
-                        f"{fail_count} snapshot failures in the last 24 hours"
-                    ),
-                }),
+                details=json.dumps(
+                    {
+                        "failed_count_24h": fail_count,
+                        "message": (f"{fail_count} snapshot failures in the last 24 hours"),
+                    }
+                ),
             )
             db.add(anomaly)
             detected += 1
@@ -407,27 +399,27 @@ class AnomalyDetectorService:
             except (json.JSONDecodeError, TypeError):
                 pass
 
-            items.append({
-                "id": str(a.id),
-                "resource_id": str(a.resource_id) if a.resource_id else None,
-                "application_id": str(a.application_id) if a.application_id else None,
-                "anomaly_type": a.anomaly_type,
-                "severity": a.severity,
-                "metric_value": a.metric_value,
-                "baseline_value": a.baseline_value,
-                "z_score": a.z_score,
-                "details": details,
-                "resolved": a.resolved,
-                "created_at": a.created_at.isoformat() if a.created_at else None,
-            })
+            items.append(
+                {
+                    "id": str(a.id),
+                    "resource_id": str(a.resource_id) if a.resource_id else None,
+                    "application_id": str(a.application_id) if a.application_id else None,
+                    "anomaly_type": a.anomaly_type,
+                    "severity": a.severity,
+                    "metric_value": a.metric_value,
+                    "baseline_value": a.baseline_value,
+                    "z_score": a.z_score,
+                    "details": details,
+                    "resolved": a.resolved,
+                    "created_at": a.created_at.isoformat() if a.created_at else None,
+                }
+            )
 
         return items
 
     async def resolve_anomaly(self, anomaly_id: UUID, db: AsyncSession) -> bool:
         """Mark an anomaly as resolved."""
-        result = await db.execute(
-            select(AnomalyDetection).where(AnomalyDetection.id == anomaly_id)
-        )
+        result = await db.execute(select(AnomalyDetection).where(AnomalyDetection.id == anomaly_id))
         anomaly = result.scalar_one_or_none()
         if not anomaly:
             return False
@@ -436,14 +428,10 @@ class AnomalyDetectorService:
         await db.commit()
         return True
 
-    async def get_resource_baselines(
-        self, resource_id: UUID, db: AsyncSession
-    ) -> list[dict]:
+    async def get_resource_baselines(self, resource_id: UUID, db: AsyncSession) -> list[dict]:
         """Get all baselines for a resource."""
         result = await db.execute(
-            select(ResourceBaseline).where(
-                ResourceBaseline.resource_id == resource_id
-            )
+            select(ResourceBaseline).where(ResourceBaseline.resource_id == resource_id)
         )
         baselines = result.scalars().all()
 

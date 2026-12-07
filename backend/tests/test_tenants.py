@@ -302,9 +302,7 @@ async def test_check_quota_applications(client: AsyncClient):
     )
     tenant_id = create_resp.json()["id"]
 
-    resp = await client.get(
-        f"/api/v1/tenants/{tenant_id}/quota/applications"
-    )
+    resp = await client.get(f"/api/v1/tenants/{tenant_id}/quota/applications")
     assert resp.status_code == 200
     data = resp.json()
     assert "allowed" in data

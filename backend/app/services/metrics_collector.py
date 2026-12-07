@@ -22,23 +22,15 @@ logger = logging.getLogger(__name__)
 class MetricsCollector:
     """Collects operational metrics for the dashboard."""
 
-    async def get_snapshot_metrics(
-        self, account_id: UUID, db: AsyncSession
-    ) -> dict:
+    async def get_snapshot_metrics(self, account_id: UUID, db: AsyncSession) -> dict:
         """Snapshot rates (per hour/day), success/failure counts."""
         # Get resources belonging to this account's applications
-        app_ids_q = select(Application.id).where(
-            Application.account_id == account_id
-        )
-        resource_ids_q = select(Resource.id).where(
-            Resource.application_id.in_(app_ids_q)
-        )
+        app_ids_q = select(Application.id).where(Application.account_id == account_id)
+        resource_ids_q = select(Resource.id).where(Resource.application_id.in_(app_ids_q))
 
         # Total snapshots
         total_result = await db.execute(
-            select(func.count(Snapshot.id)).where(
-                Snapshot.resource_id.in_(resource_ids_q)
-            )
+            select(func.count(Snapshot.id)).where(Snapshot.resource_id.in_(resource_ids_q))
         )
         total_snapshots = total_result.scalar_one()
 
@@ -88,9 +80,7 @@ class MetricsCollector:
         last_1h_count = last_1h_result.scalar_one()
 
         success_rate = (
-            round((available_count / total_snapshots) * 100, 1)
-            if total_snapshots > 0
-            else 0.0
+            round((available_count / total_snapshots) * 100, 1) if total_snapshots > 0 else 0.0
         )
 
         return {
@@ -103,16 +93,10 @@ class MetricsCollector:
             "success_rate": success_rate,
         }
 
-    async def get_storage_metrics(
-        self, account_id: UUID, db: AsyncSession
-    ) -> dict:
+    async def get_storage_metrics(self, account_id: UUID, db: AsyncSession) -> dict:
         """Total snapshot storage, growth trend."""
-        app_ids_q = select(Application.id).where(
-            Application.account_id == account_id
-        )
-        resource_ids_q = select(Resource.id).where(
-            Resource.application_id.in_(app_ids_q)
-        )
+        app_ids_q = select(Application.id).where(Application.account_id == account_id)
+        resource_ids_q = select(Resource.id).where(Resource.application_id.in_(app_ids_q))
 
         # Total storage
         total_result = await db.execute(
@@ -159,13 +143,9 @@ class MetricsCollector:
             ),
         }
 
-    async def get_agent_health(
-        self, account_id: UUID, db: AsyncSession
-    ) -> dict:
+    async def get_agent_health(self, account_id: UUID, db: AsyncSession) -> dict:
         """Agent count, online/offline, average heartbeat age."""
-        agents_result = await db.execute(
-            select(DRAgent).where(DRAgent.account_id == account_id)
-        )
+        agents_result = await db.execute(select(DRAgent).where(DRAgent.account_id == account_id))
         agents = agents_result.scalars().all()
 
         now = datetime.now(UTC)
@@ -190,9 +170,7 @@ class MetricsCollector:
                 offline_count += 1
 
         avg_heartbeat_age = (
-            round(sum(heartbeat_ages) / len(heartbeat_ages), 1)
-            if heartbeat_ages
-            else None
+            round(sum(heartbeat_ages) / len(heartbeat_ages), 1) if heartbeat_ages else None
         )
 
         return {
@@ -206,9 +184,7 @@ class MetricsCollector:
                     "vsi_id": a.vsi_id,
                     "region": a.region,
                     "status": a.status,
-                    "last_heartbeat": (
-                        a.last_heartbeat.isoformat() if a.last_heartbeat else None
-                    ),
+                    "last_heartbeat": (a.last_heartbeat.isoformat() if a.last_heartbeat else None),
                 }
                 for a in agents
             ],
@@ -261,9 +237,7 @@ class MetricsCollector:
         )
         last_24h = last_24h_result.scalar_one()
 
-        success_rate = (
-            round((available / total) * 100, 1) if total > 0 else 0.0
-        )
+        success_rate = round((available / total) * 100, 1) if total > 0 else 0.0
 
         return {
             "total": total,
@@ -286,9 +260,7 @@ class MetricsCollector:
         total_gb = int(total_result.scalar_one())
 
         count_result = await db.execute(
-            select(func.count(Snapshot.id)).where(
-                Snapshot.status == "available"
-            )
+            select(func.count(Snapshot.id)).where(Snapshot.status == "available")
         )
         count = count_result.scalar_one()
 
@@ -343,9 +315,7 @@ class MetricsCollector:
             "online": online,
             "offline": offline,
             "degraded": degraded,
-            "decommissioned": sum(
-                1 for a in agents if a.status == "decommissioned"
-            ),
+            "decommissioned": sum(1 for a in agents if a.status == "decommissioned"),
         }
 
     async def collect_replication_metrics(self, db: AsyncSession) -> dict:
@@ -378,9 +348,7 @@ class MetricsCollector:
             else:
                 compliant += 1
 
-        compliance_pct = (
-            round((compliant / total) * 100, 1) if total > 0 else 0.0
-        )
+        compliance_pct = round((compliant / total) * 100, 1) if total > 0 else 0.0
 
         return {
             "total_schedules": total,
@@ -401,9 +369,7 @@ class MetricsCollector:
 
         # Count active applications and alerts
         app_count_result = await db.execute(
-            select(func.count(Application.id)).where(
-                Application.status == "active"
-            )
+            select(func.count(Application.id)).where(Application.status == "active")
         )
         active_apps = app_count_result.scalar_one()
 
@@ -435,9 +401,7 @@ class MetricsCollector:
             "generated_at": datetime.now(UTC).isoformat(),
         }
 
-    async def get_storage_trends(
-        self, db: AsyncSession, days: int = 30
-    ) -> list[dict]:
+    async def get_storage_trends(self, db: AsyncSession, days: int = 30) -> list[dict]:
         """Return daily storage consumption trend data for the given period.
 
         Each entry contains the date and the cumulative storage (GB) of
@@ -467,18 +431,18 @@ class MetricsCollector:
 
         for row in rows:
             cumulative_gb += int(row.daily_gb)
-            trends.append({
-                "date": row.date.isoformat() if row.date else None,
-                "daily_storage_gb": int(row.daily_gb),
-                "daily_snapshot_count": int(row.daily_count),
-                "cumulative_storage_gb": cumulative_gb,
-            })
+            trends.append(
+                {
+                    "date": row.date.isoformat() if row.date else None,
+                    "daily_storage_gb": int(row.daily_gb),
+                    "daily_snapshot_count": int(row.daily_count),
+                    "cumulative_storage_gb": cumulative_gb,
+                }
+            )
 
         return trends
 
-    async def get_event_timeline(
-        self, account_id: UUID, db: AsyncSession
-    ) -> list[dict]:
+    async def get_event_timeline(self, account_id: UUID, db: AsyncSession) -> list[dict]:
         """Recent events (alerts, recoveries, tests) in chronological order."""
         # Get applications for this account
         apps_result = await db.execute(
@@ -499,19 +463,17 @@ class MetricsCollector:
                 .limit(20)
             )
             for ev in recovery_result.scalars().all():
-                events.append({
-                    "timestamp": (
-                        ev.created_at.isoformat() if ev.created_at else None
-                    ),
-                    "event_type": "recovery",
-                    "subtype": ev.event_type,
-                    "title": f"{ev.event_type.capitalize()} — {ev.status}",
-                    "application_name": app_map.get(ev.application_id, "Unknown"),
-                    "status": ev.status,
-                    "severity": (
-                        "critical" if ev.status == "failed" else "info"
-                    ),
-                })
+                events.append(
+                    {
+                        "timestamp": (ev.created_at.isoformat() if ev.created_at else None),
+                        "event_type": "recovery",
+                        "subtype": ev.event_type,
+                        "title": f"{ev.event_type.capitalize()} — {ev.status}",
+                        "application_name": app_map.get(ev.application_id, "Unknown"),
+                        "status": ev.status,
+                        "severity": ("critical" if ev.status == "failed" else "info"),
+                    }
+                )
 
             # Alerts
             alert_result = await db.execute(
@@ -521,19 +483,19 @@ class MetricsCollector:
                 .limit(20)
             )
             for alert in alert_result.scalars().all():
-                events.append({
-                    "timestamp": (
-                        alert.created_at.isoformat() if alert.created_at else None
-                    ),
-                    "event_type": "alert",
-                    "subtype": alert.severity,
-                    "title": alert.title,
-                    "application_name": app_map.get(alert.application_id, "System")
-                    if alert.application_id
-                    else "System",
-                    "status": alert.status,
-                    "severity": alert.severity,
-                })
+                events.append(
+                    {
+                        "timestamp": (alert.created_at.isoformat() if alert.created_at else None),
+                        "event_type": "alert",
+                        "subtype": alert.severity,
+                        "title": alert.title,
+                        "application_name": app_map.get(alert.application_id, "System")
+                        if alert.application_id
+                        else "System",
+                        "status": alert.status,
+                        "severity": alert.severity,
+                    }
+                )
 
             # DR Tests (if model exists)
             try:
@@ -546,23 +508,17 @@ class MetricsCollector:
                     .limit(20)
                 )
                 for test in test_result.scalars().all():
-                    events.append({
-                        "timestamp": (
-                            test.created_at.isoformat()
-                            if test.created_at
-                            else None
-                        ),
-                        "event_type": "test",
-                        "subtype": "dr_test",
-                        "title": f"DR Test — {test.status}",
-                        "application_name": app_map.get(
-                            test.application_id, "Unknown"
-                        ),
-                        "status": test.status,
-                        "severity": (
-                            "warning" if test.status == "failed" else "info"
-                        ),
-                    })
+                    events.append(
+                        {
+                            "timestamp": (test.created_at.isoformat() if test.created_at else None),
+                            "event_type": "test",
+                            "subtype": "dr_test",
+                            "title": f"DR Test — {test.status}",
+                            "application_name": app_map.get(test.application_id, "Unknown"),
+                            "status": test.status,
+                            "severity": ("warning" if test.status == "failed" else "info"),
+                        }
+                    )
             except (ImportError, Exception):
                 pass
 

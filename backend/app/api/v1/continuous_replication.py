@@ -34,9 +34,7 @@ async def get_replication_status(
     db: AsyncSession = Depends(get_db),
 ):
     """Get replication status for all continuous replication streams of an application."""
-    statuses = await continuous_replication_service.get_replication_status(
-        application_id, db
-    )
+    statuses = await continuous_replication_service.get_replication_status(application_id, db)
     return ContinuousReplicationStatusListResponse(
         items=[ContinuousReplicationStatusResponse(**s) for s in statuses],
         total=len(statuses),
@@ -83,9 +81,7 @@ async def start_replication(
     Transitions the replication from initializing/stopped/failed to active.
     """
     try:
-        replication = await continuous_replication_service.start_replication(
-            replication_id, db
-        )
+        replication = await continuous_replication_service.start_replication(replication_id, db)
     except ValueError as e:
         detail = str(e)
         if "not found" in detail.lower():
@@ -106,9 +102,7 @@ async def stop_replication(
 ):
     """Stop a running continuous replication stream."""
     try:
-        replication = await continuous_replication_service.stop_replication(
-            replication_id, db
-        )
+        replication = await continuous_replication_service.stop_replication(replication_id, db)
     except ValueError as e:
         detail = str(e)
         if "not found" in detail.lower():
@@ -129,9 +123,7 @@ async def get_lag(
 ):
     """Get current replication lag metrics for a stream."""
     try:
-        lag_info = await continuous_replication_service.get_lag(
-            replication_id, db
-        )
+        lag_info = await continuous_replication_service.get_lag(replication_id, db)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
 

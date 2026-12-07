@@ -45,24 +45,16 @@ class MSPDashboardService:
 
         # Aggregate counts across all children
         total_apps = await db.execute(
-            select(func.count(Application.id)).where(
-                Application.tenant_id.in_(child_ids)
-            )
+            select(func.count(Application.id)).where(Application.tenant_id.in_(child_ids))
         )
         total_accounts = await db.execute(
-            select(func.count(Account.id)).where(
-                Account.tenant_id.in_(child_ids)
-            )
+            select(func.count(Account.id)).where(Account.tenant_id.in_(child_ids))
         )
         total_resources = await db.execute(
-            select(func.count(Resource.id)).where(
-                Resource.tenant_id.in_(child_ids)
-            )
+            select(func.count(Resource.id)).where(Resource.tenant_id.in_(child_ids))
         )
         total_recoveries = await db.execute(
-            select(func.count(RecoveryEvent.id)).where(
-                RecoveryEvent.tenant_id.in_(child_ids)
-            )
+            select(func.count(RecoveryEvent.id)).where(RecoveryEvent.tenant_id.in_(child_ids))
         )
 
         # Per-child summary
@@ -70,29 +62,25 @@ class MSPDashboardService:
         for child in children:
             cid = str(child.id)
             app_count = await db.execute(
-                select(func.count(Application.id)).where(
-                    Application.tenant_id == cid
-                )
+                select(func.count(Application.id)).where(Application.tenant_id == cid)
             )
             acc_count = await db.execute(
-                select(func.count(Account.id)).where(
-                    Account.tenant_id == cid
-                )
+                select(func.count(Account.id)).where(Account.tenant_id == cid)
             )
             res_count = await db.execute(
-                select(func.count(Resource.id)).where(
-                    Resource.tenant_id == cid
-                )
+                select(func.count(Resource.id)).where(Resource.tenant_id == cid)
             )
-            children_summary.append({
-                "tenant_id": cid,
-                "tenant_name": child.name,
-                "tenant_slug": child.slug,
-                "status": child.status,
-                "applications": app_count.scalar_one(),
-                "accounts": acc_count.scalar_one(),
-                "resources": res_count.scalar_one(),
-            })
+            children_summary.append(
+                {
+                    "tenant_id": cid,
+                    "tenant_name": child.name,
+                    "tenant_slug": child.slug,
+                    "status": child.status,
+                    "applications": app_count.scalar_one(),
+                    "accounts": acc_count.scalar_one(),
+                    "resources": res_count.scalar_one(),
+                }
+            )
 
         return {
             "parent_tenant_id": parent_tenant_id,
@@ -118,10 +106,12 @@ class MSPDashboardService:
         - Recovery event count and success rate
         """
         result = await db.execute(
-            select(Tenant).where(
+            select(Tenant)
+            .where(
                 Tenant.parent_id == parent_tenant_id,
                 Tenant.status != "deleted",
-            ).order_by(Tenant.name)
+            )
+            .order_by(Tenant.name)
         )
         children = list(result.scalars().all())
 
@@ -139,24 +129,18 @@ class MSPDashboardService:
 
             # Average confidence
             avg_confidence = await db.execute(
-                select(func.avg(Application.confidence_score)).where(
-                    Application.tenant_id == cid
-                )
+                select(func.avg(Application.confidence_score)).where(Application.tenant_id == cid)
             )
             avg_conf_val = avg_confidence.scalar_one()
 
             # Resource count
             res_count = await db.execute(
-                select(func.count(Resource.id)).where(
-                    Resource.tenant_id == cid
-                )
+                select(func.count(Resource.id)).where(Resource.tenant_id == cid)
             )
 
             # Recovery events
             recovery_total = await db.execute(
-                select(func.count(RecoveryEvent.id)).where(
-                    RecoveryEvent.tenant_id == cid
-                )
+                select(func.count(RecoveryEvent.id)).where(RecoveryEvent.tenant_id == cid)
             )
             recovery_success = await db.execute(
                 select(func.count(RecoveryEvent.id)).where(
@@ -167,18 +151,20 @@ class MSPDashboardService:
             total_rec = recovery_total.scalar_one()
             success_rec = recovery_success.scalar_one()
 
-            comparisons.append({
-                "tenant_id": cid,
-                "tenant_name": child.name,
-                "tenant_slug": child.slug,
-                "applications_total": sum(tier_breakdown.values()),
-                "tier_breakdown": tier_breakdown,
-                "avg_confidence_score": round(avg_conf_val, 1) if avg_conf_val else 0,
-                "resources": res_count.scalar_one(),
-                "recovery_events_total": total_rec,
-                "recovery_success_rate": (
-                    round(success_rec / total_rec * 100, 1) if total_rec > 0 else 0
-                ),
-            })
+            comparisons.append(
+                {
+                    "tenant_id": cid,
+                    "tenant_name": child.name,
+                    "tenant_slug": child.slug,
+                    "applications_total": sum(tier_breakdown.values()),
+                    "tier_breakdown": tier_breakdown,
+                    "avg_confidence_score": round(avg_conf_val, 1) if avg_conf_val else 0,
+                    "resources": res_count.scalar_one(),
+                    "recovery_events_total": total_rec,
+                    "recovery_success_rate": (
+                        round(success_rec / total_rec * 100, 1) if total_rec > 0 else 0
+                    ),
+                }
+            )
 
         return comparisons

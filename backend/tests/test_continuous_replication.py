@@ -84,7 +84,8 @@ async def test_start_replication_transitions_initializing_to_active(
     replication = await cr_service.setup_replication(
         app_id=application.id,
         replication_type="file_sync",
-        source_config="{}", target_config="{}",
+        source_config="{}",
+        target_config="{}",
         db=db_session,
     )
     started = await cr_service.start_replication(replication.id, db_session)
@@ -100,7 +101,8 @@ async def test_start_replication_transitions_stopped_to_active(
     replication = await cr_service.setup_replication(
         app_id=application.id,
         replication_type="block_mirror",
-        source_config="{}", target_config="{}",
+        source_config="{}",
+        target_config="{}",
         db=db_session,
     )
     await cr_service.start_replication(replication.id, db_session)
@@ -117,7 +119,8 @@ async def test_start_replication_raises_if_already_active(
     replication = await cr_service.setup_replication(
         app_id=application.id,
         replication_type="db_streaming",
-        source_config="{}", target_config="{}",
+        source_config="{}",
+        target_config="{}",
         db=db_session,
     )
     await cr_service.start_replication(replication.id, db_session)
@@ -136,7 +139,8 @@ async def test_stop_replication_transitions_active_to_stopped(
     replication = await cr_service.setup_replication(
         app_id=application.id,
         replication_type="file_sync",
-        source_config="{}", target_config="{}",
+        source_config="{}",
+        target_config="{}",
         db=db_session,
     )
     await cr_service.start_replication(replication.id, db_session)
@@ -151,7 +155,8 @@ async def test_stop_replication_raises_if_already_stopped(
     replication = await cr_service.setup_replication(
         app_id=application.id,
         replication_type="db_streaming",
-        source_config="{}", target_config="{}",
+        source_config="{}",
+        target_config="{}",
         db=db_session,
     )
     await cr_service.start_replication(replication.id, db_session)
@@ -171,7 +176,8 @@ async def test_get_lag_returns_metrics_dict(
     replication = await cr_service.setup_replication(
         app_id=application.id,
         replication_type="db_streaming",
-        source_config="{}", target_config="{}",
+        source_config="{}",
+        target_config="{}",
         db=db_session,
     )
     await cr_service.start_replication(replication.id, db_session)
@@ -193,13 +199,17 @@ async def test_update_lag_transitions_active_to_lagging_on_high_seconds(
     replication = await cr_service.setup_replication(
         app_id=application.id,
         replication_type="db_streaming",
-        source_config="{}", target_config="{}",
+        source_config="{}",
+        target_config="{}",
         db=db_session,
     )
     await cr_service.start_replication(replication.id, db_session)
 
     updated = await cr_service.update_lag(
-        replication.id, lag_seconds=120.0, lag_bytes=0, db=db_session,
+        replication.id,
+        lag_seconds=120.0,
+        lag_bytes=0,
+        db=db_session,
     )
     assert updated.status == "lagging"
     assert updated.lag_seconds == 120.0
@@ -212,14 +222,18 @@ async def test_update_lag_transitions_active_to_lagging_on_high_bytes(
     replication = await cr_service.setup_replication(
         app_id=application.id,
         replication_type="block_mirror",
-        source_config="{}", target_config="{}",
+        source_config="{}",
+        target_config="{}",
         db=db_session,
     )
     await cr_service.start_replication(replication.id, db_session)
 
     big_bytes = 200 * 1024 * 1024  # 200 MB > 100 MB threshold
     updated = await cr_service.update_lag(
-        replication.id, lag_seconds=10.0, lag_bytes=big_bytes, db=db_session,
+        replication.id,
+        lag_seconds=10.0,
+        lag_bytes=big_bytes,
+        db=db_session,
     )
     assert updated.status == "lagging"
 
@@ -231,19 +245,26 @@ async def test_update_lag_transitions_lagging_back_to_active(
     replication = await cr_service.setup_replication(
         app_id=application.id,
         replication_type="db_streaming",
-        source_config="{}", target_config="{}",
+        source_config="{}",
+        target_config="{}",
         db=db_session,
     )
     await cr_service.start_replication(replication.id, db_session)
 
     # Push to lagging
     await cr_service.update_lag(
-        replication.id, lag_seconds=120.0, lag_bytes=0, db=db_session,
+        replication.id,
+        lag_seconds=120.0,
+        lag_bytes=0,
+        db=db_session,
     )
 
     # Recover
     updated = await cr_service.update_lag(
-        replication.id, lag_seconds=5.0, lag_bytes=100, db=db_session,
+        replication.id,
+        lag_seconds=5.0,
+        lag_bytes=100,
+        db=db_session,
     )
     assert updated.status == "active"
 
@@ -255,13 +276,17 @@ async def test_update_lag_normal_active_stays_active(
     replication = await cr_service.setup_replication(
         app_id=application.id,
         replication_type="file_sync",
-        source_config="{}", target_config="{}",
+        source_config="{}",
+        target_config="{}",
         db=db_session,
     )
     await cr_service.start_replication(replication.id, db_session)
 
     updated = await cr_service.update_lag(
-        replication.id, lag_seconds=10.0, lag_bytes=500, db=db_session,
+        replication.id,
+        lag_seconds=10.0,
+        lag_bytes=500,
+        db=db_session,
     )
     assert updated.status == "active"
 
@@ -276,13 +301,15 @@ async def test_get_replication_status_returns_list(
     await cr_service.setup_replication(
         app_id=application.id,
         replication_type="db_streaming",
-        source_config="{}", target_config="{}",
+        source_config="{}",
+        target_config="{}",
         db=db_session,
     )
     await cr_service.setup_replication(
         app_id=application.id,
         replication_type="file_sync",
-        source_config="{}", target_config="{}",
+        source_config="{}",
+        target_config="{}",
         db=db_session,
     )
 

@@ -81,9 +81,7 @@ class PredictiveAnalyticsService:
 
             # Gather snapshots for the application's resources
             resource_result = await db.execute(
-                select(Resource.id).where(
-                    Resource.application_id == schedule.application_id
-                )
+                select(Resource.id).where(Resource.application_id == schedule.application_id)
             )
             resource_ids = [r for (r,) in resource_result.all()]
             if not resource_ids:
@@ -169,9 +167,7 @@ class PredictiveAnalyticsService:
             await db.commit()
         return predictions
 
-    async def predict_capacity_exhaustion(
-        self, db: AsyncSession
-    ) -> list[FailurePrediction]:
+    async def predict_capacity_exhaustion(self, db: AsyncSession) -> list[FailurePrediction]:
         """Project storage growth and predict when capacity limits are reached.
 
         Analyses snapshot size trends per application to forecast when total
@@ -271,9 +267,7 @@ class PredictiveAnalyticsService:
             await db.commit()
         return predictions
 
-    async def predict_snapshot_failures(
-        self, db: AsyncSession
-    ) -> list[FailurePrediction]:
+    async def predict_snapshot_failures(self, db: AsyncSession) -> list[FailurePrediction]:
         """Analyse snapshot failure patterns and predict upcoming failures.
 
         Looks at the ratio of failed snapshots over time; if the failure rate
@@ -382,13 +376,9 @@ class PredictiveAnalyticsService:
         db: AsyncSession,
     ) -> list[FailurePrediction]:
         """List active (non-resolved) predictions, optionally filtered by app."""
-        stmt = select(FailurePrediction).where(
-            FailurePrediction.resolved.is_(False)
-        )
+        stmt = select(FailurePrediction).where(FailurePrediction.resolved.is_(False))
         if application_id:
-            stmt = stmt.where(
-                FailurePrediction.application_id == application_id
-            )
+            stmt = stmt.where(FailurePrediction.application_id == application_id)
         stmt = stmt.order_by(FailurePrediction.probability.desc())
 
         result = await db.execute(stmt)
@@ -417,9 +407,7 @@ class PredictiveAnalyticsService:
         """
         # Resolve all current predictions
         existing_result = await db.execute(
-            select(FailurePrediction).where(
-                FailurePrediction.resolved.is_(False)
-            )
+            select(FailurePrediction).where(FailurePrediction.resolved.is_(False))
         )
         for pred in existing_result.scalars().all():
             pred.resolved = True

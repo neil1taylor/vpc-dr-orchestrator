@@ -73,9 +73,7 @@ async def get_integration(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a single integration by ID."""
-    result = await db.execute(
-        select(Integration).where(Integration.id == integration_id)
-    )
+    result = await db.execute(select(Integration).where(Integration.id == integration_id))
     integration = result.scalar_one_or_none()
     if not integration:
         raise HTTPException(status_code=404, detail="Integration not found")
@@ -88,9 +86,7 @@ async def delete_integration(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete an integration and its associated notification rules."""
-    result = await db.execute(
-        select(Integration).where(Integration.id == integration_id)
-    )
+    result = await db.execute(select(Integration).where(Integration.id == integration_id))
     integration = result.scalar_one_or_none()
     if not integration:
         raise HTTPException(status_code=404, detail="Integration not found")
@@ -116,9 +112,7 @@ async def list_notification_rules(
 ):
     """List notification rules for an integration."""
     # Verify integration exists
-    int_result = await db.execute(
-        select(Integration).where(Integration.id == integration_id)
-    )
+    int_result = await db.execute(select(Integration).where(Integration.id == integration_id))
     if not int_result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Integration not found")
 
@@ -142,9 +136,7 @@ async def create_notification_rule(
 ):
     """Create a notification rule for an integration."""
     # Verify integration exists
-    int_result = await db.execute(
-        select(Integration).where(Integration.id == integration_id)
-    )
+    int_result = await db.execute(select(Integration).where(Integration.id == integration_id))
     if not int_result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Integration not found")
 
@@ -154,9 +146,7 @@ async def create_notification_rule(
         if not isinstance(event_types, list):
             raise ValueError
     except (json.JSONDecodeError, TypeError, ValueError):
-        raise HTTPException(
-            status_code=400, detail="event_types_json must be a valid JSON array"
-        )
+        raise HTTPException(status_code=400, detail="event_types_json must be a valid JSON array")
 
     rule = NotificationRule(
         account_id=payload.account_id,
@@ -184,9 +174,7 @@ async def test_integration(
     db: AsyncSession = Depends(get_db),
 ):
     """Send a test notification to verify integration connectivity."""
-    result = await db.execute(
-        select(Integration).where(Integration.id == integration_id)
-    )
+    result = await db.execute(select(Integration).where(Integration.id == integration_id))
     integration = result.scalar_one_or_none()
     if not integration:
         raise HTTPException(status_code=404, detail="Integration not found")
@@ -217,11 +205,14 @@ async def test_integration(
         success = await dispatcher.send_pagerduty(routing_key, "trigger", test_payload)
 
     elif integration.integration_type == "servicenow":
-        success = await dispatcher.send_servicenow_incident(config, {
-            "event_type": "test",
-            "severity": "info",
-            **test_payload,
-        })
+        success = await dispatcher.send_servicenow_incident(
+            config,
+            {
+                "event_type": "test",
+                "severity": "info",
+                **test_payload,
+            },
+        )
 
     elif integration.integration_type == "webhook":
         url = config.get("url", "")

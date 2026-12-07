@@ -55,9 +55,7 @@ async def critical_app(db_session: AsyncSession, account: Account) -> Applicatio
 
 
 @pytest.fixture
-async def app_with_resources(
-    db_session: AsyncSession, account: Account
-) -> Application:
+async def app_with_resources(db_session: AsyncSession, account: Account) -> Application:
     """Application with volumes and VSIs for cost testing."""
     app = Application(
         name="Costed App",
@@ -146,9 +144,7 @@ async def test_estimate_with_volumes_shows_snapshot_cost(
     assert breakdown["snapshot_storage"]["monthly"] == 50 * PRICING["snapshot_storage_per_gb"]
 
 
-async def test_estimate_essential_no_standby(
-    db_session: AsyncSession, account: Account
-):
+async def test_estimate_essential_no_standby(db_session: AsyncSession, account: Account):
     """Essential tier should not include standby infrastructure costs."""
     app = Application(
         name="Essential No Standby",
@@ -182,9 +178,7 @@ async def test_estimate_essential_no_standby(
     assert TIER_INFRA["essential"]["has_standby"] is False
 
 
-async def test_estimate_critical_has_standby(
-    db_session: AsyncSession, account: Account
-):
+async def test_estimate_critical_has_standby(db_session: AsyncSession, account: Account):
     """Critical tier should include standby infrastructure (stopped VSIs)."""
     app = Application(
         name="Critical Standby",
@@ -237,13 +231,9 @@ async def test_estimate_critical_has_standby(
     assert breakdown["standby_volumes"]["monthly"] == 100 * PRICING["volume_per_gb"]
 
 
-async def test_estimate_tier_comparison(
-    db_session: AsyncSession, app_with_resources: Application
-):
+async def test_estimate_tier_comparison(db_session: AsyncSession, app_with_resources: Application):
     """Tier comparison should return estimates for all four tiers."""
-    comparisons = await cost_estimator.estimate_tier_comparison(
-        app_with_resources.id, db_session
-    )
+    comparisons = await cost_estimator.estimate_tier_comparison(app_with_resources.id, db_session)
     assert len(comparisons) == 4
     tiers_returned = [c["tier"] for c in comparisons]
     assert tiers_returned == ["essential", "business", "critical", "always_on"]

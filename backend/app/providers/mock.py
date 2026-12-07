@@ -19,12 +19,14 @@ def _seed(key: str) -> random.Random:
 
 _PROFILES = ["bx2-2x8", "bx2-4x16", "bx2-8x32", "cx2-2x4", "cx2-4x8", "mx2-2x16"]
 _IMAGES = ["ibm-ubuntu-22-04-4-minimal-amd64-3", "ibm-redhat-9-2-minimal-amd64-2"]
-_ZONES = {"us-south": ["us-south-1", "us-south-2", "us-south-3"],
-          "us-east": ["us-east-1", "us-east-2", "us-east-3"],
-          "eu-gb": ["eu-gb-1", "eu-gb-2", "eu-gb-3"],
-          "eu-de": ["eu-de-1", "eu-de-2", "eu-de-3"],
-          "jp-tok": ["jp-tok-1", "jp-tok-2", "jp-tok-3"],
-          "au-syd": ["au-syd-1", "au-syd-2", "au-syd-3"]}
+_ZONES = {
+    "us-south": ["us-south-1", "us-south-2", "us-south-3"],
+    "us-east": ["us-east-1", "us-east-2", "us-east-3"],
+    "eu-gb": ["eu-gb-1", "eu-gb-2", "eu-gb-3"],
+    "eu-de": ["eu-de-1", "eu-de-2", "eu-de-3"],
+    "jp-tok": ["jp-tok-1", "jp-tok-2", "jp-tok-3"],
+    "au-syd": ["au-syd-1", "au-syd-2", "au-syd-3"],
+}
 
 _VPC_NAMES = [
     ("prod-vpc", "10.240.0.0/16"),
@@ -55,17 +57,19 @@ class MockVPCProvider:
         for i in range(count):
             name, cidr = _VPC_NAMES[i]
             vpc_id = str(uuid.UUID(int=rng.getrandbits(128)))
-            vpcs.append({
-                "id": vpc_id,
-                "crn": f"crn:v1:bluemix:public:is:{region}:a/mock-account::vpc:{vpc_id}",
-                "name": name,
-                "status": "available",
-                "default_network_acl": {"id": str(uuid.UUID(int=rng.getrandbits(128)))},
-                "default_security_group": {"id": str(uuid.UUID(int=rng.getrandbits(128)))},
-                "resource_group": {"id": "mock-rg-001"},
-                "classic_access": False,
-                "address_prefixes": [{"cidr": cidr, "zone": {"name": zones[0]}}],
-            })
+            vpcs.append(
+                {
+                    "id": vpc_id,
+                    "crn": (f"crn:v1:bluemix:public:is:{region}:a/mock-account::vpc:{vpc_id}"),
+                    "name": name,
+                    "status": "available",
+                    "default_network_acl": {"id": str(uuid.UUID(int=rng.getrandbits(128)))},
+                    "default_security_group": {"id": str(uuid.UUID(int=rng.getrandbits(128)))},
+                    "resource_group": {"id": "mock-rg-001"},
+                    "classic_access": False,
+                    "address_prefixes": [{"cidr": cidr, "zone": {"name": zones[0]}}],
+                }
+            )
         return vpcs
 
     async def list_instances(self, region: str, vpc_id: str | None = None) -> list[dict]:
@@ -84,31 +88,35 @@ class MockVPCProvider:
                 inst_id = str(uuid.UUID(int=rng.getrandbits(128)))
                 zone = rng.choice(zones)
                 image = rng.choice(_IMAGES)
-                instances.append({
-                    "id": inst_id,
-                    "crn": f"crn:v1:bluemix:public:is:{region}:a/mock-account::instance:{inst_id}",
-                    "name": f"{vpc['name']}-{role_name}-{j + 1:02d}",
-                    "status": "running",
-                    "profile": {"name": profile},
-                    "vpc": {"id": vpc["id"], "name": vpc["name"]},
-                    "zone": {"name": zone},
-                    "image": {"id": "mock-image", "name": image},
-                    "primary_network_interface": {
-                        "id": str(uuid.UUID(int=rng.getrandbits(128))),
-                        "primary_ip": {
-                            "address": f"10.240.{rng.randint(0, 255)}.{rng.randint(2, 254)}"
-                        },
-                        "subnet": {"id": str(uuid.UUID(int=rng.getrandbits(128)))},
-                    },
-                    "memory": int(profile.split("-")[1].split("x")[1]),
-                    "vcpu": {"count": int(profile.split("-")[1].split("x")[0])},
-                    "boot_volume_attachment": {
-                        "volume": {
+                instances.append(
+                    {
+                        "id": inst_id,
+                        "crn": (
+                            f"crn:v1:bluemix:public:is:{region}:a/mock-account::instance:{inst_id}"
+                        ),
+                        "name": f"{vpc['name']}-{role_name}-{j + 1:02d}",
+                        "status": "running",
+                        "profile": {"name": profile},
+                        "vpc": {"id": vpc["id"], "name": vpc["name"]},
+                        "zone": {"name": zone},
+                        "image": {"id": "mock-image", "name": image},
+                        "primary_network_interface": {
                             "id": str(uuid.UUID(int=rng.getrandbits(128))),
-                            "name": f"{vpc['name']}-{role_name}-{j + 1:02d}-boot",
-                        }
-                    },
-                })
+                            "primary_ip": {
+                                "address": f"10.240.{rng.randint(0, 255)}.{rng.randint(2, 254)}"
+                            },
+                            "subnet": {"id": str(uuid.UUID(int=rng.getrandbits(128)))},
+                        },
+                        "memory": int(profile.split("-")[1].split("x")[1]),
+                        "vcpu": {"count": int(profile.split("-")[1].split("x")[0])},
+                        "boot_volume_attachment": {
+                            "volume": {
+                                "id": str(uuid.UUID(int=rng.getrandbits(128))),
+                                "name": f"{vpc['name']}-{role_name}-{j + 1:02d}-boot",
+                            }
+                        },
+                    }
+                )
         return instances
 
     async def list_subnets(self, region: str, vpc_id: str | None = None) -> list[dict]:
@@ -125,17 +133,21 @@ class MockVPCProvider:
                 sub_id = str(uuid.UUID(int=rng.getrandbits(128)))
                 zone = zones[j % len(zones)]
                 third_octet = 64 * j
-                subnets.append({
-                    "id": sub_id,
-                    "crn": f"crn:v1:bluemix:public:is:{region}:a/mock-account::subnet:{sub_id}",
-                    "name": f"{vpc['name']}-subnet-{zone}",
-                    "status": "available",
-                    "vpc": {"id": vpc["id"], "name": vpc["name"]},
-                    "zone": {"name": zone},
-                    "ipv4_cidr_block": f"10.240.{third_octet}.0/24",
-                    "available_ipv4_address_count": rng.randint(200, 250),
-                    "total_ipv4_address_count": 256,
-                })
+                subnets.append(
+                    {
+                        "id": sub_id,
+                        "crn": (
+                            f"crn:v1:bluemix:public:is:{region}:a/mock-account::subnet:{sub_id}"
+                        ),
+                        "name": f"{vpc['name']}-subnet-{zone}",
+                        "status": "available",
+                        "vpc": {"id": vpc["id"], "name": vpc["name"]},
+                        "zone": {"name": zone},
+                        "ipv4_cidr_block": f"10.240.{third_octet}.0/24",
+                        "available_ipv4_address_count": rng.randint(200, 250),
+                        "total_ipv4_address_count": 256,
+                    }
+                )
         return subnets
 
     async def list_volumes(self, region: str) -> list[dict]:
@@ -146,35 +158,45 @@ class MockVPCProvider:
         for inst in instances:
             # Boot volume
             boot_vol = inst["boot_volume_attachment"]["volume"]
-            volumes.append({
-                "id": boot_vol["id"],
-                "crn": f"crn:v1:bluemix:public:is:{region}:a/mock-account::volume:{boot_vol['id']}",
-                "name": boot_vol["name"],
-                "status": "available",
-                "capacity": 100,
-                "iops": 3000,
-                "profile": {"name": "general-purpose"},
-                "zone": {"name": inst["zone"]["name"]},
-                "attachment_state": "attached",
-                "volume_attachments": [{"instance": {"id": inst["id"], "name": inst["name"]}}],
-            })
+            volumes.append(
+                {
+                    "id": boot_vol["id"],
+                    "crn": (
+                        f"crn:v1:bluemix:public:is:{region}:a/mock-account::volume:{boot_vol['id']}"
+                    ),
+                    "name": boot_vol["name"],
+                    "status": "available",
+                    "capacity": 100,
+                    "iops": 3000,
+                    "profile": {"name": "general-purpose"},
+                    "zone": {"name": inst["zone"]["name"]},
+                    "attachment_state": "attached",
+                    "volume_attachments": [{"instance": {"id": inst["id"], "name": inst["name"]}}],
+                }
+            )
 
             # ~50% chance of a data volume
             if rng.random() < 0.5:
                 data_id = str(uuid.UUID(int=rng.getrandbits(128)))
                 capacity = rng.choice([250, 500, 1000, 2000])
-                volumes.append({
-                    "id": data_id,
-                    "crn": f"crn:v1:bluemix:public:is:{region}:a/mock-account::volume:{data_id}",
-                    "name": f"{inst['name']}-data",
-                    "status": "available",
-                    "capacity": capacity,
-                    "iops": rng.choice([3000, 5000, 10000]),
-                    "profile": {"name": "general-purpose"},
-                    "zone": {"name": inst["zone"]["name"]},
-                    "attachment_state": "attached",
-                    "volume_attachments": [{"instance": {"id": inst["id"], "name": inst["name"]}}],
-                })
+                volumes.append(
+                    {
+                        "id": data_id,
+                        "crn": (
+                            f"crn:v1:bluemix:public:is:{region}:a/mock-account::volume:{data_id}"
+                        ),
+                        "name": f"{inst['name']}-data",
+                        "status": "available",
+                        "capacity": capacity,
+                        "iops": rng.choice([3000, 5000, 10000]),
+                        "profile": {"name": "general-purpose"},
+                        "zone": {"name": inst["zone"]["name"]},
+                        "attachment_state": "attached",
+                        "volume_attachments": [
+                            {"instance": {"id": inst["id"], "name": inst["name"]}}
+                        ],
+                    }
+                )
 
         return volumes
 
@@ -187,31 +209,57 @@ class MockVPCProvider:
         for vpc in vpcs:
             rng = _seed(f"sgs-{region}-{vpc['id']}")
             sg_templates = [
-                ("web-sg", [
-                    {"direction": "inbound", "protocol": "tcp", "port_min": 443, "port_max": 443},
-                    {"direction": "inbound", "protocol": "tcp", "port_min": 80, "port_max": 80},
-                ]),
-                ("app-sg", [
-                    {"direction": "inbound", "protocol": "tcp", "port_min": 8080, "port_max": 8080},
-                ]),
-                ("db-sg", [
-                    {"direction": "inbound", "protocol": "tcp", "port_min": 5432, "port_max": 5432},
-                ]),
+                (
+                    "web-sg",
+                    [
+                        {
+                            "direction": "inbound",
+                            "protocol": "tcp",
+                            "port_min": 443,
+                            "port_max": 443,
+                        },
+                        {"direction": "inbound", "protocol": "tcp", "port_min": 80, "port_max": 80},
+                    ],
+                ),
+                (
+                    "app-sg",
+                    [
+                        {
+                            "direction": "inbound",
+                            "protocol": "tcp",
+                            "port_min": 8080,
+                            "port_max": 8080,
+                        },
+                    ],
+                ),
+                (
+                    "db-sg",
+                    [
+                        {
+                            "direction": "inbound",
+                            "protocol": "tcp",
+                            "port_min": 5432,
+                            "port_max": 5432,
+                        },
+                    ],
+                ),
             ]
             count = rng.randint(2, 3)
             for j in range(count):
                 sg_id = str(uuid.UUID(int=rng.getrandbits(128)))
                 name, rules = sg_templates[j]
-                groups.append({
-                    "id": sg_id,
-                    "crn": (
-                        f"crn:v1:bluemix:public:is:{region}"
-                        f":a/mock-account::security-group:{sg_id}"
-                    ),
-                    "name": f"{vpc['name']}-{name}",
-                    "vpc": {"id": vpc["id"], "name": vpc["name"]},
-                    "rules": rules,
-                })
+                groups.append(
+                    {
+                        "id": sg_id,
+                        "crn": (
+                            f"crn:v1:bluemix:public:is:{region}"
+                            f":a/mock-account::security-group:{sg_id}"
+                        ),
+                        "name": f"{vpc['name']}-{name}",
+                        "vpc": {"id": vpc["id"], "name": vpc["name"]},
+                        "rules": rules,
+                    }
+                )
         return groups
 
     async def create_snapshot(self, volume_id: str) -> dict:
@@ -239,16 +287,20 @@ class MockVPCProvider:
             for age_hours in [2, 26, 50]:
                 snap_id = str(uuid.UUID(int=rng.getrandbits(128)))
                 captured = now - timedelta(hours=age_hours)
-                snapshots.append({
-                    "id": snap_id,
-                    "crn": f"crn:v1:bluemix:public:is:{region}:a/mock-account::snapshot:{snap_id}",
-                    "name": f"snap-{vol['name']}-{age_hours}h",
-                    "status": "available",
-                    "size_gb": vol.get("capacity", 100),
-                    "captured_at": captured.isoformat(),
-                    "source_volume": {"id": vol["id"]},
-                    "region": region,
-                })
+                snapshots.append(
+                    {
+                        "id": snap_id,
+                        "crn": (
+                            f"crn:v1:bluemix:public:is:{region}:a/mock-account::snapshot:{snap_id}"
+                        ),
+                        "name": f"snap-{vol['name']}-{age_hours}h",
+                        "status": "available",
+                        "size_gb": vol.get("capacity", 100),
+                        "captured_at": captured.isoformat(),
+                        "source_volume": {"id": vol["id"]},
+                        "region": region,
+                    }
+                )
         return snapshots
 
     async def get_snapshot(self, snapshot_id: str) -> dict:
@@ -263,9 +315,7 @@ class MockVPCProvider:
             "captured_at": datetime.now(UTC).isoformat(),
         }
 
-    async def copy_snapshot_cross_region(
-        self, snapshot_id: str, target_region: str
-    ) -> dict:
+    async def copy_snapshot_cross_region(self, snapshot_id: str, target_region: str) -> dict:
         from datetime import datetime
 
         new_id = str(uuid.uuid4())
@@ -289,44 +339,88 @@ class MockVPCProvider:
         for vpc in vpcs:
             rng = _seed(f"acls-{region}-{vpc['id']}")
             acl_templates = [
-                ("default-acl", [
-                    {"name": "allow-inbound-all", "action": "allow", "direction": "inbound",
-                     "source": "0.0.0.0/0", "destination": "0.0.0.0/0", "protocol": "all"},
-                    {"name": "allow-outbound-all", "action": "allow", "direction": "outbound",
-                     "source": "0.0.0.0/0", "destination": "0.0.0.0/0", "protocol": "all"},
-                ]),
-                ("restricted-acl", [
-                    {"name": "allow-inbound-ssh", "action": "allow", "direction": "inbound",
-                     "source": "10.0.0.0/8", "destination": "0.0.0.0/0", "protocol": "tcp",
-                     "port_min": 22, "port_max": 22},
-                    {"name": "allow-inbound-https", "action": "allow", "direction": "inbound",
-                     "source": "0.0.0.0/0", "destination": "0.0.0.0/0", "protocol": "tcp",
-                     "port_min": 443, "port_max": 443},
-                    {"name": "deny-inbound-all", "action": "deny", "direction": "inbound",
-                     "source": "0.0.0.0/0", "destination": "0.0.0.0/0", "protocol": "all"},
-                    {"name": "allow-outbound-all", "action": "allow", "direction": "outbound",
-                     "source": "0.0.0.0/0", "destination": "0.0.0.0/0", "protocol": "all"},
-                ]),
+                (
+                    "default-acl",
+                    [
+                        {
+                            "name": "allow-inbound-all",
+                            "action": "allow",
+                            "direction": "inbound",
+                            "source": "0.0.0.0/0",
+                            "destination": "0.0.0.0/0",
+                            "protocol": "all",
+                        },
+                        {
+                            "name": "allow-outbound-all",
+                            "action": "allow",
+                            "direction": "outbound",
+                            "source": "0.0.0.0/0",
+                            "destination": "0.0.0.0/0",
+                            "protocol": "all",
+                        },
+                    ],
+                ),
+                (
+                    "restricted-acl",
+                    [
+                        {
+                            "name": "allow-inbound-ssh",
+                            "action": "allow",
+                            "direction": "inbound",
+                            "source": "10.0.0.0/8",
+                            "destination": "0.0.0.0/0",
+                            "protocol": "tcp",
+                            "port_min": 22,
+                            "port_max": 22,
+                        },
+                        {
+                            "name": "allow-inbound-https",
+                            "action": "allow",
+                            "direction": "inbound",
+                            "source": "0.0.0.0/0",
+                            "destination": "0.0.0.0/0",
+                            "protocol": "tcp",
+                            "port_min": 443,
+                            "port_max": 443,
+                        },
+                        {
+                            "name": "deny-inbound-all",
+                            "action": "deny",
+                            "direction": "inbound",
+                            "source": "0.0.0.0/0",
+                            "destination": "0.0.0.0/0",
+                            "protocol": "all",
+                        },
+                        {
+                            "name": "allow-outbound-all",
+                            "action": "allow",
+                            "direction": "outbound",
+                            "source": "0.0.0.0/0",
+                            "destination": "0.0.0.0/0",
+                            "protocol": "all",
+                        },
+                    ],
+                ),
             ]
             count = rng.randint(1, 2)
             for j in range(count):
                 acl_id = str(uuid.UUID(int=rng.getrandbits(128)))
                 name, rules = acl_templates[j]
-                acls.append({
-                    "id": acl_id,
-                    "crn": (
-                        f"crn:v1:bluemix:public:is:{region}"
-                        f":a/mock-account::network-acl:{acl_id}"
-                    ),
-                    "name": f"{vpc['name']}-{name}",
-                    "vpc": {"id": vpc["id"], "name": vpc["name"]},
-                    "rules": rules,
-                })
+                acls.append(
+                    {
+                        "id": acl_id,
+                        "crn": (
+                            f"crn:v1:bluemix:public:is:{region}"
+                            f":a/mock-account::network-acl:{acl_id}"
+                        ),
+                        "name": f"{vpc['name']}-{name}",
+                        "vpc": {"id": vpc["id"], "name": vpc["name"]},
+                        "rules": rules,
+                    }
+                )
         return acls
 
-    async def create_volume_from_snapshot(
-        self, snapshot_id: str, name: str, zone: str
-    ) -> dict:
+    async def create_volume_from_snapshot(self, snapshot_id: str, name: str, zone: str) -> dict:
         vol_id = str(uuid.uuid4())
         return {
             "id": vol_id,
@@ -405,31 +499,39 @@ class MockVPCProvider:
                 target_instance = instances[j % len(instances)] if instances else None
                 members = []
                 if target_instance:
-                    members.append({
-                        "port": 8080,
-                        "target": {"id": target_instance["id"]},
-                    })
-                lbs.append({
-                    "id": lb_id,
-                    "name": f"{vpc['name']}-lb-{'public' if j == 0 else 'private'}",
-                    "is_public": j == 0,
-                    "status": "active",
-                    "subnets": [{"id": subnet_id}],
-                    "listeners": [{
-                        "id": listener_id,
-                        "port": 443 if j == 0 else 8080,
-                        "protocol": "https" if j == 0 else "http",
-                    }],
-                    "pools": [{
-                        "id": pool_id,
-                        "name": "backend-pool",
-                        "algorithm": "round_robin",
-                        "protocol": "http",
-                        "health_monitor": {"type": "http", "port": 80},
-                        "members": members,
-                    }],
-                    "vpc": {"id": vpc["id"]},
-                })
+                    members.append(
+                        {
+                            "port": 8080,
+                            "target": {"id": target_instance["id"]},
+                        }
+                    )
+                lbs.append(
+                    {
+                        "id": lb_id,
+                        "name": f"{vpc['name']}-lb-{'public' if j == 0 else 'private'}",
+                        "is_public": j == 0,
+                        "status": "active",
+                        "subnets": [{"id": subnet_id}],
+                        "listeners": [
+                            {
+                                "id": listener_id,
+                                "port": 443 if j == 0 else 8080,
+                                "protocol": "https" if j == 0 else "http",
+                            }
+                        ],
+                        "pools": [
+                            {
+                                "id": pool_id,
+                                "name": "backend-pool",
+                                "algorithm": "round_robin",
+                                "protocol": "http",
+                                "health_monitor": {"type": "http", "port": 80},
+                                "members": members,
+                            }
+                        ],
+                        "vpc": {"id": vpc["id"]},
+                    }
+                )
         return lbs
 
     async def list_vpn_gateways(self, region: str) -> list[dict]:
@@ -441,21 +543,25 @@ class MockVPCProvider:
             subnet_id = subnets[0]["id"] if subnets else "mock-subnet"
             vpn_id = str(uuid.UUID(int=rng.getrandbits(128)))
             conn_id = str(uuid.UUID(int=rng.getrandbits(128)))
-            gateways.append({
-                "id": vpn_id,
-                "name": f"{vpc['name']}-vpn",
-                "status": "available",
-                "subnet": {"id": subnet_id},
-                "mode": "route",
-                "connections": [{
-                    "id": conn_id,
-                    "name": "on-prem",
-                    "peer_address": "203.0.113.1",
-                    "local_cidrs": ["10.240.0.0/16"],
-                    "peer_cidrs": ["192.168.0.0/16"],
-                }],
-                "vpc": {"id": vpc["id"]},
-            })
+            gateways.append(
+                {
+                    "id": vpn_id,
+                    "name": f"{vpc['name']}-vpn",
+                    "status": "available",
+                    "subnet": {"id": subnet_id},
+                    "mode": "route",
+                    "connections": [
+                        {
+                            "id": conn_id,
+                            "name": "on-prem",
+                            "peer_address": "203.0.113.1",
+                            "local_cidrs": ["10.240.0.0/16"],
+                            "peer_cidrs": ["192.168.0.0/16"],
+                        }
+                    ],
+                    "vpc": {"id": vpc["id"]},
+                }
+            )
         return gateways
 
     async def list_floating_ips(self, region: str) -> list[dict]:
@@ -493,16 +599,18 @@ class MockVPCProvider:
             rng = _seed(f"pgws-{region}-{vpc['id']}")
             zone = rng.choice(zones)
             pgw_id = str(uuid.UUID(int=rng.getrandbits(128)))
-            pgws.append({
-                "id": pgw_id,
-                "name": f"{vpc['name']}-pgw",
-                "status": "available",
-                "vpc": {"id": vpc["id"]},
-                "zone": {"name": zone},
-                "floating_ip": {
-                    "address": f"169.48.{rng.randint(1, 254)}.{rng.randint(1, 254)}",
-                },
-            })
+            pgws.append(
+                {
+                    "id": pgw_id,
+                    "name": f"{vpc['name']}-pgw",
+                    "status": "available",
+                    "vpc": {"id": vpc["id"]},
+                    "zone": {"name": zone},
+                    "floating_ip": {
+                        "address": f"169.48.{rng.randint(1, 254)}.{rng.randint(1, 254)}",
+                    },
+                }
+            )
         return pgws
 
     async def start_instance(self, instance_id: str) -> dict:

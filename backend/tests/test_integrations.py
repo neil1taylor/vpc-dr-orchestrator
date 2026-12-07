@@ -238,9 +238,7 @@ async def test_create_notification_rule(client: AsyncClient, account: Account):
 
 
 @pytest.mark.asyncio
-async def test_create_notification_rule_invalid_event_types(
-    client: AsyncClient, account: Account
-):
+async def test_create_notification_rule_invalid_event_types(client: AsyncClient, account: Account):
     create_resp = await client.post(
         "/api/v1/integrations",
         json={

@@ -41,9 +41,7 @@ class AgentManager:
         logger.info("Registered DR Agent %s (VSI %s) in %s", agent.id, vsi_id, region)
         return agent
 
-    async def process_heartbeat(
-        self, agent_id: UUID, db: AsyncSession
-    ) -> DRAgent | None:
+    async def process_heartbeat(self, agent_id: UUID, db: AsyncSession) -> DRAgent | None:
         result = await db.execute(select(DRAgent).where(DRAgent.id == agent_id))
         agent = result.scalar_one_or_none()
         if not agent:
@@ -63,9 +61,7 @@ class AgentManager:
         result = await db.execute(select(DRAgent).where(DRAgent.id == agent_id))
         return result.scalar_one_or_none()
 
-    async def list_agents(
-        self, account_id: UUID | None, db: AsyncSession
-    ) -> list[DRAgent]:
+    async def list_agents(self, account_id: UUID | None, db: AsyncSession) -> list[DRAgent]:
         stmt = select(DRAgent).order_by(DRAgent.created_at.desc())
         if account_id:
             stmt = stmt.where(DRAgent.account_id == account_id)
@@ -130,9 +126,7 @@ class AgentManager:
             raise ValueError(f"Agent {agent_id} not found")
 
         if agent.status != "active":
-            raise ValueError(
-                f"Agent {agent_id} is not active (status: {agent.status})"
-            )
+            raise ValueError(f"Agent {agent_id} is not active (status: {agent.status})")
 
         logger.info(
             "Dispatching command '%s' to agent %s (VSI %s)",
@@ -150,9 +144,7 @@ class AgentManager:
             "status": "dispatched",
         }
 
-    async def decommission_agent(
-        self, agent_id: UUID, db: AsyncSession
-    ) -> DRAgent | None:
+    async def decommission_agent(self, agent_id: UUID, db: AsyncSession) -> DRAgent | None:
         result = await db.execute(select(DRAgent).where(DRAgent.id == agent_id))
         agent = result.scalar_one_or_none()
         if not agent:

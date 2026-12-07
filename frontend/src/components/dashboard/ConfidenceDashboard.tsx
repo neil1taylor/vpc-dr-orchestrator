@@ -12,13 +12,21 @@ export function ConfidenceDashboard() {
 
   if (apps.length === 0) return null;
 
-  const avgScore = apps.length > 0
-    ? Math.round(apps.reduce((sum, a) => sum + a.confidence_score, 0) / apps.length)
-    : 0;
+  const avgScore =
+    apps.length > 0
+      ? Math.round(apps.reduce((sum, a) => sum + a.confidence_score, 0) / apps.length)
+      : 0;
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "1rem",
+        }}
+      >
         <h4>DR Confidence</h4>
         <Tag type={confidenceColor(avgScore)} size="md">
           Overall: {avgScore}% — {confidenceLabel(avgScore)}
@@ -39,7 +47,13 @@ export function ConfidenceDashboard() {
                 style={{ marginBottom: "0.5rem", cursor: "pointer" }}
                 onClick={() => navigate(`/applications/${app.id}`)}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                  }}
+                >
                   <div>
                     <p style={{ fontWeight: 600, marginBottom: "0.25rem" }}>{app.name}</p>
                     <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>

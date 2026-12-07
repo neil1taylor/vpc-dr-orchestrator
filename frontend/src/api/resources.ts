@@ -14,10 +14,7 @@ export interface ResourceFilters {
 
 export const resourcesApi = {
   list: (params: ResourceFilters = {}) =>
-    apiClient
-      .get<PaginatedResponse<Resource>>("/resources", { params })
-      .then((r) => r.data),
+    apiClient.get<PaginatedResponse<Resource>>("/resources", { params }).then((r) => r.data),
 
-  get: (id: string) =>
-    apiClient.get<Resource>(`/resources/${id}`).then((r) => r.data),
+  get: (id: string) => apiClient.get<Resource>(`/resources/${id}`).then((r) => r.data),
 };

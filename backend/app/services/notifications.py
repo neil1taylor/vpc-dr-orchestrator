@@ -148,9 +148,7 @@ class EmailNotificationService:
             if self.smtp_username and self.smtp_password:
                 await smtp.login(self.smtp_username, self.smtp_password)
 
-            await smtp.sendmail(
-                msg["From"], to_addresses, msg.as_string()
-            )
+            await smtp.sendmail(msg["From"], to_addresses, msg.as_string())
             await smtp.quit()
             logger.info("Email sent to %s: %s", to_addresses, subject)
             return True
@@ -174,9 +172,7 @@ class EmailNotificationService:
         body = template["body"].format(**kwargs)
         return await self._send_email(to_addresses, subject, body)
 
-    async def get_account_recipients(
-        self, account_id, db: AsyncSession
-    ) -> list[str]:
+    async def get_account_recipients(self, account_id, db: AsyncSession) -> list[str]:
         """Load notification email recipients for an account."""
         result = await db.execute(select(Account).where(Account.id == account_id))
         account = result.scalar_one_or_none()

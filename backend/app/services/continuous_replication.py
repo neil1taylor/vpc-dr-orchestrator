@@ -162,9 +162,7 @@ class ContinuousReplicationService:
         replication = await self._get_replication(replication_id, db)
 
         if replication.status == "stopped":
-            raise ValueError(
-                f"Replication {replication_id} is already stopped"
-            )
+            raise ValueError(f"Replication {replication_id} is already stopped")
 
         replication.status = "stopped"
 
@@ -317,9 +315,7 @@ class ContinuousReplicationService:
     ) -> ContinuousReplication:
         """Fetch a replication record or raise ValueError."""
         result = await db.execute(
-            select(ContinuousReplication).where(
-                ContinuousReplication.id == replication_id
-            )
+            select(ContinuousReplication).where(ContinuousReplication.id == replication_id)
         )
         replication = result.scalar_one_or_none()
         if not replication:

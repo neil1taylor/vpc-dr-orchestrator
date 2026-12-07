@@ -19,30 +19,17 @@ vi.mock("../api/applications", () => ({
 
 import { resourcesApi } from "../api/resources";
 import { applicationsApi } from "../api/applications";
-import {
-  useResources,
-  useResource,
-  useAssignResources,
-  useUnassignResource,
-} from "./useResources";
+import { useResources, useResource, useAssignResources, useUnassignResource } from "./useResources";
 
-const mockResourcesApi = resourcesApi as unknown as Record<
-  string,
-  ReturnType<typeof vi.fn>
->;
-const mockApplicationsApi = applicationsApi as unknown as Record<
-  string,
-  ReturnType<typeof vi.fn>
->;
+const mockResourcesApi = resourcesApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
+const mockApplicationsApi = applicationsApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return function Wrapper({ children }: { children: ReactNode }) {
-    return (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
   };
 }
 
@@ -73,10 +60,9 @@ describe("useResources", () => {
   it("fetches resources with region filter", async () => {
     mockResourcesApi.list.mockResolvedValue({ items: [], total: 0 });
 
-    const { result } = renderHook(
-      () => useResources({ region: "us-south" }),
-      { wrapper: createWrapper() }
-    );
+    const { result } = renderHook(() => useResources({ region: "us-south" }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mockResourcesApi.list).toHaveBeenCalledWith({
@@ -87,10 +73,9 @@ describe("useResources", () => {
   it("fetches resources with type filter", async () => {
     mockResourcesApi.list.mockResolvedValue({ items: [], total: 0 });
 
-    const { result } = renderHook(
-      () => useResources({ resource_type: "vsi" }),
-      { wrapper: createWrapper() }
-    );
+    const { result } = renderHook(() => useResources({ resource_type: "vsi" }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mockResourcesApi.list).toHaveBeenCalledWith({
@@ -101,10 +86,9 @@ describe("useResources", () => {
   it("fetches unassigned resources", async () => {
     mockResourcesApi.list.mockResolvedValue({ items: [], total: 0 });
 
-    const { result } = renderHook(
-      () => useResources({ unassigned: true }),
-      { wrapper: createWrapper() }
-    );
+    const { result } = renderHook(() => useResources({ unassigned: true }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mockResourcesApi.list).toHaveBeenCalledWith({ unassigned: true });
@@ -197,16 +181,11 @@ describe("useAssignResources", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual(mockResult);
-    expect(mockApplicationsApi.assignResources).toHaveBeenCalledWith("app-1", [
-      "res-1",
-      "res-2",
-    ]);
+    expect(mockApplicationsApi.assignResources).toHaveBeenCalledWith("app-1", ["res-1", "res-2"]);
   });
 
   it("handles assignment error", async () => {
-    mockApplicationsApi.assignResources.mockRejectedValue(
-      new Error("Invalid resource")
-    );
+    mockApplicationsApi.assignResources.mockRejectedValue(new Error("Invalid resource"));
 
     const { result } = renderHook(() => useAssignResources(), {
       wrapper: createWrapper(),
@@ -229,16 +208,11 @@ describe("useUnassignResource", () => {
     result.current.mutate({ appId: "app-1", resourceId: "res-1" });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(mockApplicationsApi.unassignResource).toHaveBeenCalledWith(
-      "app-1",
-      "res-1"
-    );
+    expect(mockApplicationsApi.unassignResource).toHaveBeenCalledWith("app-1", "res-1");
   });
 
   it("handles unassign error", async () => {
-    mockApplicationsApi.unassignResource.mockRejectedValue(
-      new Error("Not assigned")
-    );
+    mockApplicationsApi.unassignResource.mockRejectedValue(new Error("Not assigned"));
 
     const { result } = renderHook(() => useUnassignResource(), {
       wrapper: createWrapper(),

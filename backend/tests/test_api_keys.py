@@ -121,9 +121,7 @@ async def test_revoke_api_key(client: AsyncClient, tenant: Tenant):
         "/api/v1/api-keys",
         params={"tenant_id": str(tenant.id)},
     )
-    revoked_keys = [
-        k for k in list_resp.json() if k["id"] == key_id
-    ]
+    revoked_keys = [k for k in list_resp.json() if k["id"] == key_id]
     assert len(revoked_keys) == 1
     assert revoked_keys[0]["status"] == "revoked"
 

@@ -45,6 +45,7 @@ pytestmark = pytest.mark.asyncio
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 async def test_account(db_session: AsyncSession) -> Account:
     acct = Account(
@@ -57,9 +58,7 @@ async def test_account(db_session: AsyncSession) -> Account:
 
 
 @pytest.fixture
-async def test_app_essential(
-    db_session: AsyncSession, test_account: Account
-) -> Application:
+async def test_app_essential(db_session: AsyncSession, test_account: Account) -> Application:
     app = Application(
         name="Phase 2 Essential App",
         description="Phase 2 essential tier test application",
@@ -75,9 +74,7 @@ async def test_app_essential(
 
 
 @pytest.fixture
-async def test_app_critical(
-    db_session: AsyncSession, test_account: Account
-) -> Application:
+async def test_app_critical(db_session: AsyncSession, test_account: Account) -> Application:
     app = Application(
         name="Phase 2 Critical App",
         description="Phase 2 critical tier test application",
@@ -93,9 +90,7 @@ async def test_app_critical(
 
 
 @pytest.fixture
-async def test_app_always_on(
-    db_session: AsyncSession, test_account: Account
-) -> Application:
+async def test_app_always_on(db_session: AsyncSession, test_account: Account) -> Application:
     app = Application(
         name="Phase 2 Always On App",
         description="Phase 2 always_on tier test application",
@@ -146,12 +141,14 @@ async def test_topology_clones_lbs_vpns_fips(
         status="available",
         application_id=test_app_essential.id,
         account_id=test_account.id,
-        raw_data=json.dumps({
-            "id": "sub-001",
-            "zone": {"name": "us-south-1"},
-            "ipv4_cidr_block": "10.240.0.0/24",
-            "name": "prod-subnet-0",
-        }),
+        raw_data=json.dumps(
+            {
+                "id": "sub-001",
+                "zone": {"name": "us-south-1"},
+                "ipv4_cidr_block": "10.240.0.0/24",
+                "name": "prod-subnet-0",
+            }
+        ),
     )
 
     # Load balancer resource
@@ -164,25 +161,27 @@ async def test_topology_clones_lbs_vpns_fips(
         status="available",
         application_id=test_app_essential.id,
         account_id=test_account.id,
-        raw_data=json.dumps({
-            "id": "lb-001",
-            "name": "prod-lb",
-            "is_public": True,
-            "profile": "network-fixed",
-            "subnets": [{"id": "sub-001"}],
-            "pools": [
-                {
-                    "name": "web-pool",
-                    "algorithm": "round_robin",
-                    "protocol": "http",
-                    "health_monitor": {"type": "http", "port": 80},
-                    "members": [
-                        {"port": 8080, "target": {"id": "inst-001"}},
-                    ],
-                }
-            ],
-            "listeners": [{"port": 443, "protocol": "https"}],
-        }),
+        raw_data=json.dumps(
+            {
+                "id": "lb-001",
+                "name": "prod-lb",
+                "is_public": True,
+                "profile": "network-fixed",
+                "subnets": [{"id": "sub-001"}],
+                "pools": [
+                    {
+                        "name": "web-pool",
+                        "algorithm": "round_robin",
+                        "protocol": "http",
+                        "health_monitor": {"type": "http", "port": 80},
+                        "members": [
+                            {"port": 8080, "target": {"id": "inst-001"}},
+                        ],
+                    }
+                ],
+                "listeners": [{"port": 443, "protocol": "https"}],
+            }
+        ),
     )
 
     # VPN gateway resource
@@ -195,20 +194,22 @@ async def test_topology_clones_lbs_vpns_fips(
         status="available",
         application_id=test_app_essential.id,
         account_id=test_account.id,
-        raw_data=json.dumps({
-            "id": "vpn-001",
-            "name": "prod-vpn",
-            "mode": "route",
-            "subnet": {"id": "sub-001"},
-            "connections": [
-                {
-                    "name": "office-conn",
-                    "peer_address": "203.0.113.1",
-                    "local_cidrs": ["10.240.0.0/24"],
-                    "peer_cidrs": ["192.168.1.0/24"],
-                }
-            ],
-        }),
+        raw_data=json.dumps(
+            {
+                "id": "vpn-001",
+                "name": "prod-vpn",
+                "mode": "route",
+                "subnet": {"id": "sub-001"},
+                "connections": [
+                    {
+                        "name": "office-conn",
+                        "peer_address": "203.0.113.1",
+                        "local_cidrs": ["10.240.0.0/24"],
+                        "peer_cidrs": ["192.168.1.0/24"],
+                    }
+                ],
+            }
+        ),
     )
 
     # Floating IP resource
@@ -221,22 +222,22 @@ async def test_topology_clones_lbs_vpns_fips(
         status="available",
         application_id=test_app_essential.id,
         account_id=test_account.id,
-        raw_data=json.dumps({
-            "id": "fip-001",
-            "name": "prod-fip",
-            "address": "169.48.100.1",
-            "zone": {"name": "us-south-1"},
-            "target": {"id": "inst-001"},
-        }),
+        raw_data=json.dumps(
+            {
+                "id": "fip-001",
+                "name": "prod-fip",
+                "address": "169.48.100.1",
+                "zone": {"name": "us-south-1"},
+                "target": {"id": "inst-001"},
+            }
+        ),
     )
 
     db_session.add_all([vpc, subnet, lb, vpn, fip])
     await db_session.flush()
 
     cloner = TopologyCloner()
-    result = await cloner.clone_topology(
-        test_app_essential.id, "us-east", db_session
-    )
+    result = await cloner.clone_topology(test_app_essential.id, "us-east", db_session)
 
     assert result["status"] == "generated"
     hcl = result["terraform_hcl"]
@@ -309,9 +310,7 @@ async def test_standby_provision_activate_decommission(
     manager = StandbyManagerService()
 
     # Step 1: Provision
-    standby_resources = await manager.provision_standby(
-        test_app_critical.id, db_session
-    )
+    standby_resources = await manager.provision_standby(test_app_critical.id, db_session)
     assert len(standby_resources) >= 1
     standby = standby_resources[0]
     assert standby.status == "ready"
@@ -324,9 +323,7 @@ async def test_standby_provision_activate_decommission(
     assert activated[0].status == "active"
 
     # Step 3: Decommission
-    decommissioned = await manager.decommission_standby(
-        test_app_critical.id, db_session
-    )
+    decommissioned = await manager.decommission_standby(test_app_critical.id, db_session)
     assert len(decommissioned) >= 1
     await db_session.refresh(decommissioned[0])
     assert decommissioned[0].status == "decommissioned"
@@ -377,14 +374,16 @@ async def test_failback_workflow(
         status="available",
         account_id=test_account.id,
         application_id=test_app_essential.id,
-        raw_data=json.dumps({
-            "id": "mock-fb-vsi",
-            "zone": {"name": "us-south-1"},
-            "profile": {"name": "bx2-2x8"},
-            "vpc": {"id": "fb-vpc-id"},
-            "primary_network_interface": {"subnet": {"id": "mock-subnet"}},
-            "boot_volume_attachment": {"volume": {"id": "mock-fb-vol"}},
-        }),
+        raw_data=json.dumps(
+            {
+                "id": "mock-fb-vsi",
+                "zone": {"name": "us-south-1"},
+                "profile": {"name": "bx2-2x8"},
+                "vpc": {"id": "fb-vpc-id"},
+                "primary_network_interface": {"subnet": {"id": "mock-subnet"}},
+                "boot_volume_attachment": {"volume": {"id": "mock-fb-vol"}},
+            }
+        ),
     )
     db_session.add_all([vpc, vol, vsi])
     await db_session.flush()
@@ -487,12 +486,14 @@ async def test_sandbox_test_provisions_and_tears_down(
         status="available",
         account_id=test_account.id,
         application_id=test_app_essential.id,
-        raw_data=json.dumps({
-            "id": "sub-sandbox",
-            "zone": {"name": "us-south-1"},
-            "ipv4_cidr_block": "10.240.0.0/24",
-            "name": "sandbox-subnet",
-        }),
+        raw_data=json.dumps(
+            {
+                "id": "sub-sandbox",
+                "zone": {"name": "us-south-1"},
+                "ipv4_cidr_block": "10.240.0.0/24",
+                "name": "sandbox-subnet",
+            }
+        ),
     )
     vsi = Resource(
         crn=f"crn:test:sandbox-vsi:{uuid.uuid4().hex[:8]}",
@@ -503,14 +504,16 @@ async def test_sandbox_test_provisions_and_tears_down(
         status="available",
         account_id=test_account.id,
         application_id=test_app_essential.id,
-        raw_data=json.dumps({
-            "id": "mock-sandbox-vsi",
-            "zone": {"name": "us-south-1"},
-            "profile": {"name": "bx2-2x8"},
-            "vpc": {"id": "sandbox-vpc-id"},
-            "primary_network_interface": {"subnet": {"id": "sub-sandbox"}},
-            "boot_volume_attachment": {"volume": {"id": "mock-sandbox-vol"}},
-        }),
+        raw_data=json.dumps(
+            {
+                "id": "mock-sandbox-vsi",
+                "zone": {"name": "us-south-1"},
+                "profile": {"name": "bx2-2x8"},
+                "vpc": {"id": "sandbox-vpc-id"},
+                "primary_network_interface": {"subnet": {"id": "sub-sandbox"}},
+                "boot_volume_attachment": {"volume": {"id": "mock-sandbox-vol"}},
+            }
+        ),
     )
     vol = Resource(
         crn=f"crn:test:sandbox-vol:{uuid.uuid4().hex[:8]}",
@@ -556,9 +559,7 @@ async def test_sandbox_test_provisions_and_tears_down(
     # Wait for background workflow to complete
     for _ in range(60):
         async with async_session_test() as check_session:
-            result = await check_session.execute(
-                select(DRTest).where(DRTest.id == dr_test.id)
-            )
+            result = await check_session.execute(select(DRTest).where(DRTest.id == dr_test.id))
             refreshed = result.scalar_one()
             if refreshed.status in ("completed", "failed"):
                 break
@@ -566,14 +567,10 @@ async def test_sandbox_test_provisions_and_tears_down(
 
     # Re-read final status
     async with async_session_test() as final_session:
-        result = await final_session.execute(
-            select(DRTest).where(DRTest.id == dr_test.id)
-        )
+        result = await final_session.execute(select(DRTest).where(DRTest.id == dr_test.id))
         final_test = result.scalar_one()
 
-    assert final_test.status == "completed", (
-        f"Sandbox test failed: {final_test.results_json}"
-    )
+    assert final_test.status == "completed", f"Sandbox test failed: {final_test.results_json}"
     assert final_test.completed_at is not None
 
     # Verify results contain step information
@@ -654,9 +651,7 @@ async def test_drift_detection_with_new_resource_types(
     detector = DriftDetectorService()
 
     # Capture topology
-    topology = await detector.capture_topology(
-        test_app_essential.id, db_session
-    )
+    topology = await detector.capture_topology(test_app_essential.id, db_session)
 
     # Verify the topology includes the new resource types
     assert len(topology["load_balancers"]) >= 1
@@ -669,9 +664,7 @@ async def test_drift_detection_with_new_resource_types(
     assert topology["floating_ips"][0]["name"] == "drift-fip"
 
     # Run a drift check (first run = baseline, so drifts_found = 0)
-    drift_check = await detector.check_drift(
-        test_app_essential.id, db_session
-    )
+    drift_check = await detector.check_drift(test_app_essential.id, db_session)
     assert drift_check.status == "completed"
     # First run creates a baseline — no previous target to compare against
     assert drift_check.drifts_found == 0
@@ -704,11 +697,13 @@ async def test_notifications_dispatched_on_failover(
     rule = NotificationRule(
         account_id=test_account.id,
         integration_id=integration.id,
-        event_types_json=json.dumps([
-            "failover_started",
-            "failover_completed",
-            "failover_failed",
-        ]),
+        event_types_json=json.dumps(
+            [
+                "failover_started",
+                "failover_completed",
+                "failover_failed",
+            ]
+        ),
         severity_filter=None,
         enabled=True,
     )
@@ -735,14 +730,16 @@ async def test_notifications_dispatched_on_failover(
         status="available",
         account_id=test_account.id,
         application_id=test_app_essential.id,
-        raw_data=json.dumps({
-            "id": "mock-notif-vsi",
-            "zone": {"name": "us-south-1"},
-            "profile": {"name": "bx2-2x8"},
-            "vpc": {"id": "mock-vpc"},
-            "primary_network_interface": {"subnet": {"id": "mock-subnet"}},
-            "boot_volume_attachment": {"volume": {"id": "mock-notif-vol"}},
-        }),
+        raw_data=json.dumps(
+            {
+                "id": "mock-notif-vsi",
+                "zone": {"name": "us-south-1"},
+                "profile": {"name": "bx2-2x8"},
+                "vpc": {"id": "mock-vpc"},
+                "primary_network_interface": {"subnet": {"id": "mock-subnet"}},
+                "boot_volume_attachment": {"volume": {"id": "mock-notif-vol"}},
+            }
+        ),
     )
     db_session.add_all([vol, vsi])
     await db_session.flush()
@@ -839,15 +836,11 @@ async def test_continuous_replication_api(
     assert resp.json()["status"] == "active"
 
     # Step 3: Get replication status list
-    resp = await client.get(
-        f"/api/v1/applications/{app_id}/continuous-replication"
-    )
+    resp = await client.get(f"/api/v1/applications/{app_id}/continuous-replication")
     assert resp.status_code == 200
     status_data = resp.json()
     assert status_data["total"] >= 1
-    assert any(
-        item["replication_id"] == replication_id for item in status_data["items"]
-    )
+    assert any(item["replication_id"] == replication_id for item in status_data["items"])
 
     # Step 4: Get lag
     resp = await client.get(
@@ -920,9 +913,7 @@ async def test_terraform_api_list_and_get(
     assert resp.status_code == 404
 
     # Destroy execution
-    resp = await client.post(
-        f"/api/v1/terraform/executions/{execution_id}/destroy"
-    )
+    resp = await client.post(f"/api/v1/terraform/executions/{execution_id}/destroy")
     assert resp.status_code == 200
     destroy_data = resp.json()
     assert destroy_data["id"] == execution_id
@@ -957,9 +948,7 @@ async def test_compliance_report_download(
     from app.models.generated_report import GeneratedReport
 
     result = await db_session.execute(
-        select(GeneratedReport).where(
-            GeneratedReport.id == uuid.UUID(report_id)
-        )
+        select(GeneratedReport).where(GeneratedReport.id == uuid.UUID(report_id))
     )
     report_obj = result.scalar_one()
     report_obj.title = report_obj.title.replace("\u2014", "-")

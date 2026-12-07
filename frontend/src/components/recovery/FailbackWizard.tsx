@@ -43,7 +43,8 @@ interface FailbackWizardProps {
 const FAILBACK_STEPS = [
   {
     label: "Confirm Source",
-    description: "Verify that the original source environment is healthy and ready to receive traffic.",
+    description:
+      "Verify that the original source environment is healthy and ready to receive traffic.",
   },
   {
     label: "Reverse Replication",
@@ -76,7 +77,7 @@ export function FailbackWizard({
       status: "pending",
       narrative: "",
       pct: idx * 20,
-    }))
+    })),
   );
   const [executing, setExecuting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +88,7 @@ export function FailbackWizard({
   const pollStatus = useCallback(async () => {
     try {
       const response = await apiClient.get<FailbackStatusResponse>(
-        `/recovery/${recoveryEventId}/failback/status`
+        `/recovery/${recoveryEventId}/failback/status`,
       );
 
       const steps = response.data.steps;
@@ -124,14 +125,11 @@ export function FailbackWizard({
       // Update local state to show in-progress
       setStepStatuses((prev) =>
         prev.map((s, idx) =>
-          idx === currentStep ? { ...s, status: "in_progress", narrative: "Executing..." } : s
-        )
+          idx === currentStep ? { ...s, status: "in_progress", narrative: "Executing..." } : s,
+        ),
       );
 
-      await apiClient.post(
-        `/recovery/${recoveryEventId}/failback/step`,
-        { step: currentStep }
-      );
+      await apiClient.post(`/recovery/${recoveryEventId}/failback/step`, { step: currentStep });
 
       setPollingEnabled(true);
 
@@ -143,11 +141,13 @@ export function FailbackWizard({
       setExecuting(false);
       setStepStatuses((prev) =>
         prev.map((s, idx) =>
-          idx === currentStep ? { ...s, status: "failed", narrative: "Step execution failed" } : s
-        )
+          idx === currentStep ? { ...s, status: "failed", narrative: "Step execution failed" } : s,
+        ),
       );
       setError(
-        err instanceof Error ? err.message : `Failed to execute step: ${FAILBACK_STEPS[currentStep]?.label ?? "Unknown"}`
+        err instanceof Error
+          ? err.message
+          : `Failed to execute step: ${FAILBACK_STEPS[currentStep]?.label ?? "Unknown"}`,
       );
     }
   };
@@ -182,21 +182,27 @@ export function FailbackWizard({
   const isStepInProgress = (idx: number) => stepStatuses[idx]?.status === "in_progress";
   const allStepsCompleted = stepStatuses.every((s) => s.status === "completed");
   const canExecuteCurrentStep =
-    !executing
-    && !isStepCompleted(currentStep)
-    && !isStepInProgress(currentStep)
-    && (currentStep === 0 || isStepCompleted(currentStep - 1));
+    !executing &&
+    !isStepCompleted(currentStep) &&
+    !isStepInProgress(currentStep) &&
+    (currentStep === 0 || isStepCompleted(currentStep - 1));
 
   const stepActionLabel = () => {
     if (isStepInProgress(currentStep)) return "Executing...";
     if (isStepCompleted(currentStep)) return "Completed";
     switch (currentStep) {
-      case 0: return "Confirm Source Ready";
-      case 1: return "Start Reverse Replication";
-      case 2: return "Verify Data Sync";
-      case 3: return "Execute Failback";
-      case 4: return "Confirm Complete";
-      default: return "Execute";
+      case 0:
+        return "Confirm Source Ready";
+      case 1:
+        return "Start Reverse Replication";
+      case 2:
+        return "Verify Data Sync";
+      case 3:
+        return "Execute Failback";
+      case 4:
+        return "Confirm Complete";
+      default:
+        return "Execute";
     }
   };
 
@@ -225,16 +231,31 @@ export function FailbackWizard({
         {/* Current Step Detail */}
         <Tile>
           <div style={{ padding: "0.5rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-              <h5>Step {currentStep + 1}: {FAILBACK_STEPS[currentStep]?.label}</h5>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "0.5rem",
+              }}
+            >
+              <h5>
+                Step {currentStep + 1}: {FAILBACK_STEPS[currentStep]?.label}
+              </h5>
               {isStepCompleted(currentStep) && (
-                <Tag type="green" size="sm">Completed</Tag>
+                <Tag type="green" size="sm">
+                  Completed
+                </Tag>
               )}
               {isStepFailed(currentStep) && (
-                <Tag type="red" size="sm">Failed</Tag>
+                <Tag type="red" size="sm">
+                  Failed
+                </Tag>
               )}
               {isStepInProgress(currentStep) && (
-                <Tag type="blue" size="sm">In Progress</Tag>
+                <Tag type="blue" size="sm">
+                  In Progress
+                </Tag>
               )}
             </div>
             <p style={{ color: "var(--cds-text-secondary)", marginBottom: "1rem" }}>
@@ -248,7 +269,9 @@ export function FailbackWizard({
             )}
 
             {isStepInProgress(currentStep) && (
-              <InlineLoading description={`${FAILBACK_STEPS[currentStep]?.label ?? "Processing"}...`} />
+              <InlineLoading
+                description={`${FAILBACK_STEPS[currentStep]?.label ?? "Processing"}...`}
+              />
             )}
           </div>
         </Tile>
@@ -293,26 +316,17 @@ export function FailbackWizard({
           </div>
           <div style={{ display: "flex", gap: "0.5rem" }}>
             {!allStepsCompleted && (
-              <Button
-                onClick={handleStepAction}
-                disabled={!canExecuteCurrentStep}
-              >
+              <Button onClick={handleStepAction} disabled={!canExecuteCurrentStep}>
                 {stepActionLabel()}
               </Button>
             )}
             {isStepCompleted(currentStep) && currentStep < FAILBACK_STEPS.length - 1 && (
-              <Button
-                renderIcon={ArrowRight}
-                onClick={handleNext}
-              >
+              <Button renderIcon={ArrowRight} onClick={handleNext}>
                 Next
               </Button>
             )}
             {allStepsCompleted && (
-              <Button
-                renderIcon={Checkmark}
-                onClick={handleComplete}
-              >
+              <Button renderIcon={Checkmark} onClick={handleComplete}>
                 Done
               </Button>
             )}
@@ -331,13 +345,11 @@ export function FailbackWizard({
         onRequestClose={() => setConfirmModalOpen(false)}
       >
         <p>
-          You are about to execute the failback operation. This will switch traffic
-          and workloads back to the original source environment. This action will
-          cause a brief service interruption.
+          You are about to execute the failback operation. This will switch traffic and workloads
+          back to the original source environment. This action will cause a brief service
+          interruption.
         </p>
-        <p style={{ marginTop: "1rem", fontWeight: 600 }}>
-          Are you sure you want to proceed?
-        </p>
+        <p style={{ marginTop: "1rem", fontWeight: 600 }}>Are you sure you want to proceed?</p>
       </Modal>
 
       {/* Cancel Confirmation */}
@@ -354,8 +366,8 @@ export function FailbackWizard({
         onRequestClose={() => setCancelModalOpen(false)}
       >
         <p>
-          Are you sure you want to cancel the failback process? Any steps already
-          completed will remain in effect, but the failback will not be finalized.
+          Are you sure you want to cancel the failback process? Any steps already completed will
+          remain in effect, but the failback will not be finalized.
         </p>
       </Modal>
     </div>

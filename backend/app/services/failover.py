@@ -25,10 +25,7 @@ RECOVERY_STEPS = [
     {
         "name": "validate",
         "pct": 5,
-        "narrative": (
-            "Validating application configuration "
-            "and snapshot availability..."
-        ),
+        "narrative": ("Validating application configuration and snapshot availability..."),
     },
     {
         "name": "prepare_environment",
@@ -38,41 +35,28 @@ RECOVERY_STEPS = [
     {
         "name": "restore_snapshots",
         "pct": 35,
-        "narrative": (
-            "Restoring block storage snapshots "
-            "from latest available copies..."
-        ),
+        "narrative": ("Restoring block storage snapshots from latest available copies..."),
     },
     {
         "name": "provision_servers",
         "pct": 55,
-        "narrative": (
-            "Provisioning virtual servers from restored volumes..."
-        ),
+        "narrative": ("Provisioning virtual servers from restored volumes..."),
     },
     {
         "name": "health_checks",
         "pct": 70,
-        "narrative": (
-            "Running health checks on provisioned infrastructure..."
-        ),
+        "narrative": ("Running health checks on provisioned infrastructure..."),
     },
     {
         "name": "dns_cutover",
         "pct": 85,
-        "narrative": (
-            "DNS cutover ready — awaiting confirmation "
-            "to redirect traffic."
-        ),
+        "narrative": ("DNS cutover ready — awaiting confirmation to redirect traffic."),
         "gate": True,
     },
     {
         "name": "finalize",
         "pct": 100,
-        "narrative": (
-            "Recovery complete. All services are running "
-            "in {target_region}."
-        ),
+        "narrative": ("Recovery complete. All services are running in {target_region}."),
     },
 ]
 
@@ -98,9 +82,7 @@ class FailoverController:
         initiated_by: uuid.UUID | None,
         db: AsyncSession,
     ) -> RecoveryEvent:
-        result = await db.execute(
-            select(Application).where(Application.id == application_id)
-        )
+        result = await db.execute(select(Application).where(Application.id == application_id))
         app = result.scalar_one_or_none()
         if not app:
             raise ValueError(f"Application {application_id} not found")
@@ -131,6 +113,7 @@ class FailoverController:
         if self._session_factory:
             return self._session_factory()
         from app.db.session import async_session_factory
+
         return async_session_factory()
 
     async def _update_event(
@@ -143,9 +126,7 @@ class FailoverController:
         error_message: str | None = None,
     ) -> RecoveryEvent:
         result = await db.execute(
-            select(RecoveryEvent).where(
-                RecoveryEvent.id == uuid.UUID(event_id)
-            )
+            select(RecoveryEvent).where(RecoveryEvent.id == uuid.UUID(event_id))
         )
         event = result.scalar_one()
         if progress_pct is not None:
@@ -165,7 +146,7 @@ class FailoverController:
         async with await self._get_session() as db:
             # State accumulated across steps
             recovery_state: dict = {
-                "restored_volumes": {},   # resource_id -> new volume dict
+                "restored_volumes": {},  # resource_id -> new volume dict
                 "provisioned_instances": {},  # resource_id -> new instance dict
                 "topology_result": None,
             }
@@ -207,7 +188,8 @@ class FailoverController:
 
                     narrative = step["narrative"].format(target_region=target_region)
                     await self._update_event(
-                        db, event_id,
+                        db,
+                        event_id,
                         progress_pct=step["pct"],
                         narrative=narrative,
                     )
@@ -215,27 +197,26 @@ class FailoverController:
                     # Execute the actual step logic
                     step_name = step["name"]
                     if step_name == "validate":
-                        await self._step_validate(
-                            application_id, target_region, db
-                        )
+                        await self._step_validate(application_id, target_region, db)
                     elif step_name == "prepare_environment":
                         result = await self._step_prepare_environment(
                             application_id, app.tier, target_region, db
                         )
                         recovery_state["topology_result"] = result
                     elif step_name == "restore_snapshots":
-                        recovery_state["restored_volumes"] = (
-                            await self._step_restore_snapshots(
-                                application_id, target_region, groups, provider, db
-                            )
+                        recovery_state["restored_volumes"] = await self._step_restore_snapshots(
+                            application_id, target_region, groups, provider, db
                         )
                     elif step_name == "provision_servers":
-                        recovery_state["provisioned_instances"] = (
-                            await self._step_provision_servers(
-                                application_id, target_region, groups,
-                                recovery_state["restored_volumes"],
-                                provider, db,
-                            )
+                        recovery_state[
+                            "provisioned_instances"
+                        ] = await self._step_provision_servers(
+                            application_id,
+                            target_region,
+                            groups,
+                            recovery_state["restored_volumes"],
+                            provider,
+                            db,
                         )
                     elif step_name == "health_checks":
                         await self._step_health_checks(
@@ -258,9 +239,7 @@ class FailoverController:
 
                         await self._step_dns_cutover(application_id, db)
                     elif step_name == "finalize":
-                        await self._step_finalize(
-                            application_id, event_id, started_at, db
-                        )
+                        await self._step_finalize(application_id, event_id, started_at, db)
 
                 # Execute post-recovery runbook if available
                 if not self._cancelled.get(event_id):
@@ -269,13 +248,15 @@ class FailoverController:
                 # Final status
                 if self._cancelled.get(event_id):
                     await self._update_event(
-                        db, event_id,
+                        db,
+                        event_id,
                         status="failed",
                         error_message="Recovery cancelled by user",
                     )
                 else:
                     await self._update_event(
-                        db, event_id,
+                        db,
+                        event_id,
                         status="completed",
                         progress_pct=100,
                     )
@@ -284,7 +265,8 @@ class FailoverController:
                 logger.exception("Recovery %s failed", event_id)
                 try:
                     await self._update_event(
-                        db, event_id,
+                        db,
+                        event_id,
                         status="failed",
                         error_message=str(e),
                     )
@@ -304,8 +286,7 @@ class FailoverController:
                             payload={
                                 "title": f"Failover failed for {app.name}",
                                 "message": (
-                                    f"Recovery workflow for application '{app.name}' "
-                                    f"failed: {e}"
+                                    f"Recovery workflow for application '{app.name}' failed: {e}"
                                 ),
                                 "application_name": app.name,
                                 "target_region": target_region,
@@ -349,7 +330,8 @@ class FailoverController:
             )
         logger.info(
             "Validation passed: %d available snapshots for app %s",
-            len(snapshots), application_id,
+            len(snapshots),
+            application_id,
         )
 
     async def _step_prepare_environment(
@@ -384,10 +366,12 @@ class FailoverController:
             Resource.resource_type == "volume",
         )
         snap_result = await db.execute(
-            select(Snapshot).where(
+            select(Snapshot)
+            .where(
                 Snapshot.resource_id.in_(resource_ids_q),
                 Snapshot.status == "available",
-            ).order_by(Snapshot.captured_at.desc())
+            )
+            .order_by(Snapshot.captured_at.desc())
         )
         all_snapshots = snap_result.scalars().all()
 
@@ -419,6 +403,7 @@ class FailoverController:
                 source_zone = raw.get("zone", {}).get("name", "")
                 if source_zone:
                     from app.services.topology import _remap_zone
+
                     zone = _remap_zone(source_zone, target_region)
 
             vol_name = f"dr-restore-{resource_id_str[:8]}"
@@ -429,8 +414,10 @@ class FailoverController:
             # Wait for volume to be available
             try:
                 new_vol = await wait_for_status(
-                    provider.get_volume, new_vol["id"],
-                    target_status="available", timeout=300,
+                    provider.get_volume,
+                    new_vol["id"],
+                    target_status="available",
+                    timeout=300,
                 )
             except (TimeoutError, RuntimeError) as e:
                 logger.warning("Volume %s polling: %s", new_vol["id"], e)
@@ -488,15 +475,11 @@ class FailoverController:
             restored_vol = None
             for rid, vol in restored_volumes.items():
                 # Match by looking up the resource whose raw_data.id matches boot_vol_id
-                res_result = await db.execute(
-                    select(Resource).where(Resource.id == uuid.UUID(rid))
-                )
+                res_result = await db.execute(select(Resource).where(Resource.id == uuid.UUID(rid)))
                 res = res_result.scalar_one_or_none()
                 if res and res.raw_data:
                     res_raw = (
-                        json.loads(res.raw_data)
-                        if isinstance(res.raw_data, str)
-                        else res.raw_data
+                        json.loads(res.raw_data) if isinstance(res.raw_data, str) else res.raw_data
                     )
                     if res_raw.get("id") == boot_vol_id:
                         restored_vol = vol
@@ -514,6 +497,7 @@ class FailoverController:
             source_zone = raw.get("zone", {}).get("name", "")
             if source_zone:
                 from app.services.topology import _remap_zone
+
                 zone = _remap_zone(source_zone, target_region)
             else:
                 zone = f"{target_region}-1"
@@ -527,9 +511,7 @@ class FailoverController:
             subnet_id = raw.get("primary_network_interface", {}).get("subnet", {}).get("id", "")
             if not subnet_id and subnet_resources:
                 sub_raw = (
-                    json.loads(subnet_resources[0].raw_data)
-                    if subnet_resources[0].raw_data
-                    else {}
+                    json.loads(subnet_resources[0].raw_data) if subnet_resources[0].raw_data else {}
                 )
                 subnet_id = sub_raw.get("id", "")
 
@@ -547,8 +529,10 @@ class FailoverController:
             # Wait for instance to be running
             try:
                 new_instance = await wait_for_status(
-                    provider.get_instance, new_instance["id"],
-                    target_status="running", timeout=600,
+                    provider.get_instance,
+                    new_instance["id"],
+                    target_status="running",
+                    timeout=600,
                 )
             except (TimeoutError, RuntimeError) as e:
                 logger.warning("Instance %s polling: %s", new_instance["id"], e)
@@ -581,12 +565,14 @@ class FailoverController:
         """Perform DNS cutover if DNS provider is configured."""
         try:
             from app.config import settings
+
             if not settings.ibm_cloud_api_key or settings.use_mock_provider:
                 logger.info("DNS cutover skipped (mock mode or no API key)")
                 return
 
             from app.providers.ibm_cloud.client import IBMCloudClient
             from app.providers.ibm_cloud.dns import DNSProvider
+
             client = IBMCloudClient()
             dns = DNSProvider(client)
             zones = await dns.list_zones()
@@ -607,6 +593,7 @@ class FailoverController:
         # Update confidence score
         try:
             from app.services.confidence_service import confidence_service
+
             app_result = await db.execute(
                 select(Application).where(Application.id == application_id)
             )
@@ -621,6 +608,7 @@ class FailoverController:
         # Send email notification
         try:
             from app.services.notifications import EmailNotificationService
+
             email_svc = EmailNotificationService()
             app_result = await db.execute(
                 select(Application).where(Application.id == application_id)
@@ -688,9 +676,11 @@ class FailoverController:
     ) -> dict[str, list[dict]]:
         """Group resources by recovery_group for parallel execution."""
         result = await db.execute(
-            select(Resource).where(
+            select(Resource)
+            .where(
                 Resource.application_id == application_id,
-            ).order_by(Resource.recovery_order)
+            )
+            .order_by(Resource.recovery_order)
         )
         resources = result.scalars().all()
 
@@ -698,19 +688,19 @@ class FailoverController:
         for r in resources:
             group = r.recovery_group or "default"
             raw = json.loads(r.raw_data) if r.raw_data and r.raw_data != "{}" else {}
-            groups[group].append({
-                "id": str(r.id),
-                "name": r.name,
-                "type": r.resource_type,
-                "recovery_order": r.recovery_order or 0,
-                "raw": raw,
-            })
+            groups[group].append(
+                {
+                    "id": str(r.id),
+                    "name": r.name,
+                    "type": r.resource_type,
+                    "recovery_order": r.recovery_order or 0,
+                    "raw": raw,
+                }
+            )
 
         return dict(groups)
 
-    async def _run_post_recovery_runbook(
-        self, application_id: uuid.UUID, db: AsyncSession
-    ) -> None:
+    async def _run_post_recovery_runbook(self, application_id: uuid.UUID, db: AsyncSession) -> None:
         """Execute the post-recovery runbook if one exists."""
         try:
             from app.services.runbook import RunbookEngine
@@ -723,12 +713,8 @@ class FailoverController:
         except Exception:
             pass  # Don't fail recovery if runbook fails
 
-    async def get_status(
-        self, event_id: uuid.UUID, db: AsyncSession
-    ) -> RecoveryEvent | None:
-        result = await db.execute(
-            select(RecoveryEvent).where(RecoveryEvent.id == event_id)
-        )
+    async def get_status(self, event_id: uuid.UUID, db: AsyncSession) -> RecoveryEvent | None:
+        result = await db.execute(select(RecoveryEvent).where(RecoveryEvent.id == event_id))
         return result.scalar_one_or_none()
 
     async def list_events(
@@ -764,9 +750,7 @@ class FailoverController:
 
         # Read fresh from DB
         result = await db.execute(
-            select(RecoveryEvent).where(
-                RecoveryEvent.id == uuid.UUID(event_id)
-            )
+            select(RecoveryEvent).where(RecoveryEvent.id == uuid.UUID(event_id))
         )
         event = result.scalar_one_or_none()
         if event and event.status == "running":

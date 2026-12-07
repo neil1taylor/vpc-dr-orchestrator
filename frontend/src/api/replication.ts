@@ -2,8 +2,7 @@ import apiClient from "./client";
 import type { ReplicationSchedule, ReplicationStatus, SnapshotRecord } from "../types";
 
 export const replicationApi = {
-  listStatus: () =>
-    apiClient.get<ReplicationStatus[]>("/replication").then((r) => r.data),
+  listStatus: () => apiClient.get<ReplicationStatus[]>("/replication").then((r) => r.data),
 
   getStatus: (appId: string) =>
     apiClient.get<ReplicationStatus>(`/replication/${appId}`).then((r) => r.data),
@@ -19,7 +18,5 @@ export const replicationApi = {
       .then((r) => r.data),
 
   copyCrossRegion: (appId: string) =>
-    apiClient
-      .post<SnapshotRecord[]>(`/replication/${appId}/copy-cross-region`)
-      .then((r) => r.data),
+    apiClient.post<SnapshotRecord[]>(`/replication/${appId}/copy-cross-region`).then((r) => r.data),
 };

@@ -26,7 +26,10 @@ interface K8sClusterProtectionProps {
   applicationId: string;
 }
 
-const backupStatusConfig: Record<string, { color: "green" | "blue" | "red" | "gray"; label: string }> = {
+const backupStatusConfig: Record<
+  string,
+  { color: "green" | "blue" | "red" | "gray"; label: string }
+> = {
   protected: { color: "green", label: "Protected" },
   unprotected: { color: "red", label: "Unprotected" },
   in_progress: { color: "blue", label: "Backing Up" },
@@ -77,7 +80,14 @@ export function K8sClusterProtection({ applicationId }: K8sClusterProtectionProp
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "1rem",
+        }}
+      >
         <h4>Kubernetes Cluster Protection</h4>
         <div style={{ display: "flex", gap: "0.5rem" }}>
           <Button
@@ -109,8 +119,8 @@ export function K8sClusterProtection({ applicationId }: K8sClusterProtectionProp
       {(!clusters || clusters.length === 0) && !discoverMutation.isPending && (
         <Tile>
           <p style={{ color: "var(--cds-text-secondary)" }}>
-            No Kubernetes clusters found for this application. Click "Discover Clusters" to scan
-            for IKS and ROKS clusters in the associated VPC.
+            No Kubernetes clusters found for this application. Click "Discover Clusters" to scan for
+            IKS and ROKS clusters in the associated VPC.
           </p>
         </Tile>
       )}
@@ -118,14 +128,25 @@ export function K8sClusterProtection({ applicationId }: K8sClusterProtectionProp
       {clusters && clusters.length > 0 && (
         <div>
           {clusters.map((cluster) => {
-            const bsConfig = backupStatusConfig[cluster.backup_status] ?? backupStatusConfig.unprotected;
-            const isBackingUp = backupMutation.isPending && backupMutation.variables?.clusterId === cluster.id;
+            const bsConfig =
+              backupStatusConfig[cluster.backup_status] ?? backupStatusConfig.unprotected!;
+            const isBackingUp =
+              backupMutation.isPending && backupMutation.variables?.clusterId === cluster.id;
 
             return (
               <Tile key={cluster.id} style={{ marginBottom: "0.5rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+                >
                   <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.5rem",
+                        marginBottom: "0.25rem",
+                      }}
+                    >
                       <p style={{ fontWeight: 600 }}>{cluster.name}</p>
                       <Tag type="gray" size="sm">
                         {cluster.cluster_type.toUpperCase()}
@@ -138,7 +159,13 @@ export function K8sClusterProtection({ applicationId }: K8sClusterProtectionProp
                       {cluster.region} | {cluster.worker_count} workers | Status: {cluster.status}
                     </p>
                     {cluster.last_backup_at && (
-                      <p style={{ fontSize: "0.75rem", color: "var(--cds-text-secondary)", marginTop: "0.25rem" }}>
+                      <p
+                        style={{
+                          fontSize: "0.75rem",
+                          color: "var(--cds-text-secondary)",
+                          marginTop: "0.25rem",
+                        }}
+                      >
                         Last backup: {formatDate(cluster.last_backup_at)}
                       </p>
                     )}
@@ -198,7 +225,13 @@ export function K8sClusterProtection({ applicationId }: K8sClusterProtectionProp
                           <TableCell key={cell.id}>
                             {cell.info.header === "status" ? (
                               <Tag
-                                type={cell.value === "completed" ? "green" : cell.value === "failed" ? "red" : "blue"}
+                                type={
+                                  cell.value === "completed"
+                                    ? "green"
+                                    : cell.value === "failed"
+                                      ? "red"
+                                      : "blue"
+                                }
                                 size="sm"
                               >
                                 {cell.value}

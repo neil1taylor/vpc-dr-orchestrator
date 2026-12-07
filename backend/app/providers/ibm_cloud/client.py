@@ -71,17 +71,26 @@ class IBMCloudClient:
                     wait = min(retry_after, 30)
                     logger.warning(
                         "Rate limited (429) on %s %s, waiting %ds (attempt %d/%d)",
-                        method, url, wait, attempt + 1, max_retries + 1,
+                        method,
+                        url,
+                        wait,
+                        attempt + 1,
+                        max_retries + 1,
                     )
                     await asyncio.sleep(wait)
                     continue
 
                 # Server errors — retry with backoff
                 if resp.status_code in (500, 502, 503, 504):
-                    wait = min(2 ** attempt, 30)
+                    wait = min(2**attempt, 30)
                     logger.warning(
                         "Server error %d on %s %s, retrying in %ds (attempt %d/%d)",
-                        resp.status_code, method, url, wait, attempt + 1, max_retries + 1,
+                        resp.status_code,
+                        method,
+                        url,
+                        wait,
+                        attempt + 1,
+                        max_retries + 1,
                     )
                     await asyncio.sleep(wait)
                     continue
@@ -98,19 +107,27 @@ class IBMCloudClient:
 
             except httpx.TimeoutException as exc:
                 last_exc = exc
-                wait = min(2 ** attempt, 30)
+                wait = min(2**attempt, 30)
                 logger.warning(
                     "Timeout on %s %s, retrying in %ds (attempt %d/%d)",
-                    method, url, wait, attempt + 1, max_retries + 1,
+                    method,
+                    url,
+                    wait,
+                    attempt + 1,
+                    max_retries + 1,
                 )
                 await asyncio.sleep(wait)
 
             except httpx.ConnectError as exc:
                 last_exc = exc
-                wait = min(2 ** attempt, 30)
+                wait = min(2**attempt, 30)
                 logger.warning(
                     "Connection error on %s %s, retrying in %ds (attempt %d/%d)",
-                    method, url, wait, attempt + 1, max_retries + 1,
+                    method,
+                    url,
+                    wait,
+                    attempt + 1,
+                    max_retries + 1,
                 )
                 await asyncio.sleep(wait)
 

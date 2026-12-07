@@ -85,9 +85,7 @@ class IBMCloudFileStorageProvider:
         url = f"{self._base_url(r)}/shares/{share_id}"
         return await self.client.request("GET", url, params=self._params())
 
-    async def list_share_targets(
-        self, share_id: str, region: str | None = None
-    ) -> list[dict]:
+    async def list_share_targets(self, share_id: str, region: str | None = None) -> list[dict]:
         """List mount targets for a file share.
 
         GET /shares/{share_id}/mount_targets
@@ -160,13 +158,9 @@ class IBMCloudFileStorageProvider:
             },
         }
 
-        return await self.client.request(
-            "POST", url, params=self._params(), json=payload
-        )
+        return await self.client.request("POST", url, params=self._params(), json=payload)
 
-    async def get_replication_status(
-        self, share_id: str, region: str | None = None
-    ) -> dict:
+    async def get_replication_status(self, share_id: str, region: str | None = None) -> dict:
         """Get the replication status for a file share.
 
         Retrieves the share detail and extracts replication-related fields.
@@ -196,9 +190,7 @@ class IBMCloudFileStorageProvider:
             "source_share": share.get("source_share", {}),
         }
 
-    async def failover_share(
-        self, share_id: str, region: str | None = None
-    ) -> dict:
+    async def failover_share(self, share_id: str, region: str | None = None) -> dict:
         """Initiate failover for a replica file share.
 
         POST /shares/{id}/failover

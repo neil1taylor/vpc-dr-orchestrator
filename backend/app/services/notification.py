@@ -104,18 +104,14 @@ class NotificationDispatcher:
                 # - failover_failed   -> high-urgency incident
                 # - everything else   -> standard incident
                 if event_type == "failover_started":
-                    success = await self.send_servicenow_change_request(
-                        config, snow_event_data
-                    )
+                    success = await self.send_servicenow_change_request(config, snow_event_data)
                     detail = (
                         "ServiceNow change request created"
                         if success
                         else "ServiceNow change request creation failed"
                     )
                 elif event_type == "failover_completed":
-                    success = await self.send_servicenow_resolve(
-                        config, snow_event_data
-                    )
+                    success = await self.send_servicenow_resolve(config, snow_event_data)
                     detail = (
                         "ServiceNow incident resolved"
                         if success
@@ -123,18 +119,14 @@ class NotificationDispatcher:
                     )
                 elif event_type == "failover_failed":
                     snow_event_data["severity"] = "critical"
-                    success = await self.send_servicenow_incident(
-                        config, snow_event_data
-                    )
+                    success = await self.send_servicenow_incident(config, snow_event_data)
                     detail = (
                         "ServiceNow high-urgency incident created"
                         if success
                         else "ServiceNow incident creation failed"
                     )
                 else:
-                    success = await self.send_servicenow_incident(
-                        config, snow_event_data
-                    )
+                    success = await self.send_servicenow_incident(config, snow_event_data)
                     detail = (
                         "ServiceNow incident created"
                         if success
@@ -243,9 +235,7 @@ class NotificationDispatcher:
             return False
 
     @staticmethod
-    async def send_pagerduty(
-        routing_key: str, event_action: str, payload: dict
-    ) -> bool:
+    async def send_pagerduty(routing_key: str, event_action: str, payload: dict) -> bool:
         """Send a PagerDuty Events API v2 event.
 
         event_action: 'trigger', 'acknowledge', or 'resolve'.
@@ -279,9 +269,7 @@ class NotificationDispatcher:
                 if resp.status_code in (200, 202):
                     logger.info("PagerDuty event sent: %s", event_action)
                     return True
-                logger.error(
-                    "PagerDuty returned %s: %s", resp.status_code, resp.text
-                )
+                logger.error("PagerDuty returned %s: %s", resp.status_code, resp.text)
                 return False
         except Exception:
             logger.exception("Failed to send PagerDuty event")
@@ -303,9 +291,7 @@ class NotificationDispatcher:
                 if 200 <= resp.status_code < 300:
                     logger.info("Webhook delivered to %s", url)
                     return True
-                logger.error(
-                    "Webhook %s returned %s: %s", url, resp.status_code, resp.text
-                )
+                logger.error("Webhook %s returned %s: %s", url, resp.status_code, resp.text)
                 return False
         except Exception:
             logger.exception("Failed to send webhook to %s", url)
@@ -404,8 +390,7 @@ class NotificationDispatcher:
                         "state": "6",  # Resolved
                         "close_code": "Solved (Permanently)",
                         "close_notes": (
-                            f"[DR Orchestrator] {title} — "
-                            + "\n".join(description_parts)
+                            f"[DR Orchestrator] {title} — " + "\n".join(description_parts)
                         ),
                     },
                 )
@@ -425,9 +410,7 @@ class NotificationDispatcher:
             return False
 
     @staticmethod
-    async def send_servicenow_change_request(
-        config: dict, event_data: dict
-    ) -> bool:
+    async def send_servicenow_change_request(config: dict, event_data: dict) -> bool:
         """Create a ServiceNow change request for a planned DR operation.
 
         ``config`` should contain ``instance_url``, ``username``, ``password``

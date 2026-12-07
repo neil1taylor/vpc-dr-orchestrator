@@ -66,15 +66,11 @@ export function BRSStatus({ status }: BRSStatusProps) {
           </StructuredListRow>
           <StructuredListRow>
             <StructuredListCell>Connector</StructuredListCell>
-            <StructuredListCell>
-              {status.connector_id ?? "Not provisioned"}
-            </StructuredListCell>
+            <StructuredListCell>{status.connector_id ?? "Not provisioned"}</StructuredListCell>
           </StructuredListRow>
           <StructuredListRow>
             <StructuredListCell>Policy</StructuredListCell>
-            <StructuredListCell>
-              {status.policy_id ?? "Not configured"}
-            </StructuredListCell>
+            <StructuredListCell>{status.policy_id ?? "Not configured"}</StructuredListCell>
           </StructuredListRow>
           <StructuredListRow>
             <StructuredListCell>Last Backup</StructuredListCell>

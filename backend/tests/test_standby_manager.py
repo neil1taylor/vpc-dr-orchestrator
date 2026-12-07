@@ -67,12 +67,14 @@ async def vsi_resource(
         status="running",
         application_id=critical_app.id,
         account_id=account.id,
-        raw_data=json.dumps({
-            "profile": {"name": "bx2-4x16"},
-            "image": {"id": "image-123"},
-            "zone": {"name": "us-south-1"},
-            "primary_network_interface": {"subnet": {"id": "subnet-abc"}},
-        }),
+        raw_data=json.dumps(
+            {
+                "profile": {"name": "bx2-4x16"},
+                "image": {"id": "image-123"},
+                "zone": {"name": "us-south-1"},
+                "primary_network_interface": {"subnet": {"id": "subnet-abc"}},
+            }
+        ),
     )
     db_session.add(res)
     await db_session.flush()
@@ -80,9 +82,7 @@ async def vsi_resource(
 
 
 @pytest.fixture
-async def snapshot_for_vsi(
-    db_session: AsyncSession, vsi_resource: Resource
-) -> Snapshot:
+async def snapshot_for_vsi(db_session: AsyncSession, vsi_resource: Resource) -> Snapshot:
     snap = Snapshot(
         resource_id=vsi_resource.id,
         snapshot_crn=f"crn:snap:vsi-{uuid.uuid4()}",
@@ -252,9 +252,7 @@ async def test_decommission_standby_sets_decommissioned_status(
 ):
     await standby_svc.provision_standby(critical_app.id, db_session)
 
-    decommissioned = await standby_svc.decommission_standby(
-        critical_app.id, db_session
-    )
+    decommissioned = await standby_svc.decommission_standby(critical_app.id, db_session)
     assert len(decommissioned) >= 1
     for s in decommissioned:
         assert s.status == "decommissioned"

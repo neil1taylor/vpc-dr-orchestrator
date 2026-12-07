@@ -108,10 +108,7 @@ export default function TestPage() {
   if (showDrillWizard && drillAppId) {
     return (
       <>
-        <PageHeader
-          title="DR Drill"
-          subtitle="Live disaster recovery drill with DNS cutover"
-        />
+        <PageHeader title="DR Drill" subtitle="Live disaster recovery drill with DNS cutover" />
         <DrillWizard
           applicationId={drillAppId}
           onComplete={() => setShowDrillWizard(false)}
@@ -139,9 +136,8 @@ export default function TestPage() {
               <Tile style={{ padding: "1.5rem" }}>
                 <h4 style={{ marginBottom: "1rem" }}>Run Sandbox Test</h4>
                 <p style={{ color: "var(--cds-text-secondary)", marginBottom: "1rem" }}>
-                  Run a non-destructive sandbox test against an application to validate
-                  recovery readiness. This creates an isolated environment and does not
-                  impact production.
+                  Run a non-destructive sandbox test against an application to validate recovery
+                  readiness. This creates an isolated environment and does not impact production.
                 </p>
 
                 <div style={{ display: "flex", gap: "1rem", alignItems: "flex-end" }}>
@@ -227,14 +223,14 @@ export default function TestPage() {
                               {row.cells.map((cell) => (
                                 <TableCell key={cell.id}>
                                   {cell.info.header === "status" ? (
-                                    <Tag
-                                      type={testStatusColors[cell.value] ?? "gray"}
-                                      size="sm"
-                                    >
+                                    <Tag type={testStatusColors[cell.value] ?? "gray"} size="sm">
                                       {cell.value}
                                     </Tag>
                                   ) : cell.info.header === "type" ? (
-                                    <Tag type={cell.value === "drill" ? "purple" : "blue"} size="sm">
+                                    <Tag
+                                      type={cell.value === "drill" ? "purple" : "blue"}
+                                      size="sm"
+                                    >
                                       {cell.value}
                                     </Tag>
                                   ) : (
@@ -256,7 +252,14 @@ export default function TestPage() {
           {/* Schedules Tab */}
           <TabPanel>
             <div style={{ marginTop: "1rem" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: "1rem",
+                }}
+              >
                 <p style={{ color: "var(--cds-text-secondary)" }}>
                   Manage recurring test schedules for automated DR validation.
                 </p>
@@ -285,9 +288,22 @@ export default function TestPage() {
                 <div>
                   {schedules.map((schedule) => (
                     <Tile key={schedule.id} style={{ marginBottom: "0.5rem" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                        }}
+                      >
                         <div>
-                          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem" }}>
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "0.5rem",
+                              marginBottom: "0.25rem",
+                            }}
+                          >
                             <Calendar size={16} />
                             <p style={{ fontWeight: 600 }}>{schedule.application_name}</p>
                             <Tag type={schedule.enabled ? "green" : "gray"} size="sm">
@@ -295,7 +311,8 @@ export default function TestPage() {
                             </Tag>
                           </div>
                           <p style={{ fontSize: "0.75rem", color: "var(--cds-text-secondary)" }}>
-                            Frequency: {schedule.frequency} | Next: {formatDate(schedule.next_run_at)}
+                            Frequency: {schedule.frequency} | Next:{" "}
+                            {formatDate(schedule.next_run_at)}
                             {schedule.last_run_at && ` | Last: ${formatDate(schedule.last_run_at)}`}
                           </p>
                         </div>
@@ -335,9 +352,9 @@ export default function TestPage() {
               <Tile style={{ padding: "1.5rem" }}>
                 <h4 style={{ marginBottom: "0.5rem" }}>DR Drill (Live Cutover)</h4>
                 <p style={{ color: "var(--cds-text-secondary)", marginBottom: "1rem" }}>
-                  A DR drill performs a real DNS cutover to the target region, verifies services
-                  are running correctly, then cuts back to the primary region. This validates
-                  your full recovery workflow including DNS propagation and service verification.
+                  A DR drill performs a real DNS cutover to the target region, verifies services are
+                  running correctly, then cuts back to the primary region. This validates your full
+                  recovery workflow including DNS propagation and service verification.
                 </p>
 
                 <InlineNotification

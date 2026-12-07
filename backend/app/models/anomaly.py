@@ -19,16 +19,12 @@ class ResourceBaseline(UUIDMixin, TimestampMixin, Base):
     __tablename__ = "resource_baselines"
 
     resource_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("resources.id"))
-    metric_name: Mapped[str] = mapped_column(
-        String(100)
-    )  # snapshot_size, change_rate, entropy
+    metric_name: Mapped[str] = mapped_column(String(100))  # snapshot_size, change_rate, entropy
     baseline_mean: Mapped[float] = mapped_column(Float, default=0.0)
     baseline_stddev: Mapped[float] = mapped_column(Float, default=0.0)
     sample_count: Mapped[int] = mapped_column(Integer, default=0)
     window_days: Mapped[int] = mapped_column(Integer, default=30)
-    last_updated: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    last_updated: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class AnomalyDetection(UUIDMixin, TimestampMixin, Base):
@@ -40,18 +36,14 @@ class AnomalyDetection(UUIDMixin, TimestampMixin, Base):
 
     __tablename__ = "anomaly_detections"
 
-    resource_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("resources.id"), nullable=True
-    )
+    resource_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("resources.id"), nullable=True)
     application_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("applications.id"), nullable=True
     )
     anomaly_type: Mapped[str] = mapped_column(
         String(100)
     )  # snapshot_size_spike, change_rate_spike, entropy_change, missed_snapshot
-    severity: Mapped[str] = mapped_column(
-        String(20)
-    )  # critical, warning, info
+    severity: Mapped[str] = mapped_column(String(20))  # critical, warning, info
     metric_value: Mapped[float] = mapped_column(Float, default=0.0)
     baseline_value: Mapped[float] = mapped_column(Float, default=0.0)
     z_score: Mapped[float] = mapped_column(Float, default=0.0)

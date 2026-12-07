@@ -74,7 +74,9 @@ export function useDrillStatus(drillId: string | null) {
     enabled: !!drillId,
     refetchInterval: (query) => {
       const status = query.state.data?.status;
-      return status === "running" || status === "verifying" || status === "cutting_back" ? 2000 : false;
+      return status === "running" || status === "verifying" || status === "cutting_back"
+        ? 2000
+        : false;
     },
   });
 }

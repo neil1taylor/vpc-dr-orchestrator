@@ -28,9 +28,7 @@ describe("StepLibrary", () => {
     renderWithProviders(<StepLibrary {...defaultProps} />);
 
     expect(screen.getByText("Step Library")).toBeInTheDocument();
-    expect(
-      screen.getByText("Add a step to your runbook"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Add a step to your runbook")).toBeInTheDocument();
   });
 
   it("renders category tabs including All", () => {
@@ -63,14 +61,11 @@ describe("StepLibrary", () => {
 
     // Descriptions also appear in both "All" and category tabs
     expect(
-      screen.getAllByText(
-        "Update DNS records to point to the target region endpoints.",
-      ).length,
+      screen.getAllByText("Update DNS records to point to the target region endpoints.").length,
     ).toBeGreaterThanOrEqual(1);
     expect(
-      screen.getAllByText(
-        "Run health checks against recovered resources to verify availability.",
-      ).length,
+      screen.getAllByText("Run health checks against recovered resources to verify availability.")
+        .length,
     ).toBeGreaterThanOrEqual(1);
   });
 

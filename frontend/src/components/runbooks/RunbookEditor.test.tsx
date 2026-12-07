@@ -59,11 +59,7 @@ describe("RunbookEditor", () => {
 
     renderWithProviders(<RunbookEditor runbook={runbook} />);
 
-    expect(
-      screen.getByText(
-        /No steps added yet/,
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/No steps added yet/)).toBeInTheDocument();
   });
 
   it("renders step table when steps exist", () => {
@@ -125,8 +121,6 @@ describe("RunbookEditor", () => {
 
     renderWithProviders(<RunbookEditor runbook={runbook} />);
 
-    expect(
-      screen.getByText(/No steps added yet/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/No steps added yet/)).toBeInTheDocument();
   });
 });

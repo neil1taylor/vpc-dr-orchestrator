@@ -14,19 +14,14 @@ vi.mock("../api/settings", () => ({
 import { settingsApi } from "../api/settings";
 import { useAccounts, useConnectAccount, useRegions } from "./useSettings";
 
-const mockApi = settingsApi as unknown as Record<
-  string,
-  ReturnType<typeof vi.fn>
->;
+const mockApi = settingsApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return function Wrapper({ children }: { children: ReactNode }) {
-    return (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
   };
 }
 

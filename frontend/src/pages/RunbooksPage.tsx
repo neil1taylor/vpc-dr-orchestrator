@@ -102,11 +102,7 @@ export default function RunbooksPage() {
         title="Runbooks"
         subtitle="Recovery runbooks and step sequences"
         actions={
-          <Button
-            renderIcon={Add}
-            onClick={() => setCreateOpen(true)}
-            disabled={!selectedAppId}
-          >
+          <Button renderIcon={Add} onClick={() => setCreateOpen(true)} disabled={!selectedAppId}>
             Create Runbook
           </Button>
         }
@@ -118,9 +114,7 @@ export default function RunbooksPage() {
             id="app-filter"
             labelText="Application"
             value={selectedAppId}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-              setSelectedAppId(e.target.value)
-            }
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setSelectedAppId(e.target.value)}
           >
             <SelectItem value="" text="All applications" />
             {(appsData?.items ?? []).map((app) => (

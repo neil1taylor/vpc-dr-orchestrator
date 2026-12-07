@@ -16,7 +16,5 @@ class Alert(UUIDMixin, TimestampMixin, Base):
     title: Mapped[str] = mapped_column(String(255))
     message: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(50), default="active")
-    acknowledged_by: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("users.id"), nullable=True
-    )
+    acknowledged_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     notification_sent: Mapped[bool] = mapped_column(Boolean, default=False)

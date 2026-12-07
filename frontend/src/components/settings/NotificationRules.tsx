@@ -86,9 +86,7 @@ export function NotificationRules() {
       const response = await apiClient.get<NotificationRule[]>("/integrations/rules");
       setRules(response.data);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load notification rules"
-      );
+      setError(err instanceof Error ? err.message : "Failed to load notification rules");
     } finally {
       setLoading(false);
     }
@@ -157,9 +155,7 @@ export function NotificationRules() {
       resetForm();
       await fetchRules();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to save notification rule"
-      );
+      setError(err instanceof Error ? err.message : "Failed to save notification rule");
     } finally {
       setSaving(false);
     }
@@ -174,23 +170,23 @@ export function NotificationRules() {
       setDeletingRuleId(null);
       await fetchRules();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to delete notification rule"
-      );
+      setError(err instanceof Error ? err.message : "Failed to delete notification rule");
     }
   };
 
-  const eventLabel = (value: string) =>
-    EVENT_TYPES.find((e) => e.value === value)?.label ?? value;
+  const eventLabel = (value: string) => EVENT_TYPES.find((e) => e.value === value)?.label ?? value;
 
   const severityLabel = (value: string) =>
     SEVERITY_OPTIONS.find((s) => s.value === value)?.label ?? value;
 
   const channelTagType = (channel: string): "blue" | "purple" | "green" => {
     switch (channel) {
-      case "slack": return "purple";
-      case "pagerduty": return "green";
-      default: return "blue";
+      case "slack":
+        return "purple";
+      case "pagerduty":
+        return "green";
+      default:
+        return "blue";
     }
   };
 
@@ -370,9 +366,7 @@ export function NotificationRules() {
           setDeletingRuleId(null);
         }}
       >
-        <p>
-          Are you sure you want to delete this notification rule? This action cannot be undone.
-        </p>
+        <p>Are you sure you want to delete this notification rule? This action cannot be undone.</p>
       </Modal>
     </div>
   );

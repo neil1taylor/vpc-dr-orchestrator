@@ -84,9 +84,7 @@ describe("RecoverPage", () => {
     renderWithProviders(<RecoverPage />);
 
     expect(screen.getByText("Recovery")).toBeInTheDocument();
-    expect(
-      screen.getByText("Failover and failback operations"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Failover and failback operations")).toBeInTheDocument();
   });
 
   it("renders Active Recovery and History tabs", () => {
@@ -105,9 +103,7 @@ describe("RecoverPage", () => {
   it("renders Initiate Recovery button", () => {
     renderWithProviders(<RecoverPage />);
 
-    expect(
-      screen.getByText("Initiate Recovery"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Initiate Recovery")).toBeInTheDocument();
   });
 
   it("disables Initiate Recovery when no app selected", () => {

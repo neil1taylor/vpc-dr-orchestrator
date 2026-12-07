@@ -16,8 +16,7 @@ These things are not shown:
 
 - **The tutorial pages have not been run from start to finish.** They were written from the source code, the mock provider and the product requirements. The example responses in them are samples built from the response definitions in `backend/app/schemas`. They were never captured from a running backend, so the values and the timestamps in your output will differ.
 - No record here shows the DR Orchestrator running against a live IBM Cloud account, and no failover has been tested on real VPC resources.
-- The automated checks are not all clean. With the newest test libraries many backend tests fail on an event-loop error; with `pytest-asyncio` 0.24 all but four pass. The front end tests pass, but `npm run build` stops with a type error in `vite.config.ts`. The continuous-integration run in the private source also fails.
-- The tutorials say to run `make migrate`, which on its own creates no tables (see "Run it on your own computer"). Add the `make migrate-new msg="initial"` step before it.
+- The automated checks pass: the backend tests, the front end tests, `npm run build`, the linters and the continuous-integration run in the private source. The tests use the mock provider and an in-memory database, so they say nothing about live IBM Cloud behaviour.
 - No images are published. The Terraform files deploy images that you build and push to your own registry.
 
 ## Requirements
@@ -42,13 +41,12 @@ cd vpc-dr-orchestrator
 cp .env.example .env
 make dev-db
 cd backend && pip install -e ".[dev]" && cd ..
-make migrate-new msg="initial"
 make migrate
 make seed
 make dev-backend
 ```
 
-`make dev-db` starts PostgreSQL in a container. The repository holds no database migration files, so `make migrate-new` first generates the first one from the models; without it, `make migrate` creates no tables and `make seed` fails. `make migrate` then creates the tables and `make seed` loads a sample account and three applications. The backend then listens on `http://localhost:8080`. Check it with `curl -s http://localhost:8080/api/v1/health | jq`.
+`make dev-db` starts PostgreSQL in a container. `make migrate` creates the tables from the migration in `backend/alembic/versions` and `make seed` loads a sample account and three applications. The backend then listens on `http://localhost:8080`. Check it with `curl -s http://localhost:8080/api/v1/health | jq`.
 
 In a second terminal, start the front end:
 

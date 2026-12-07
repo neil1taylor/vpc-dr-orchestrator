@@ -10,11 +10,9 @@ export const testingApi = {
   runSandboxTest: (applicationId: string) =>
     apiClient.post<DRTest>("/tests/sandbox", { application_id: applicationId }).then((r) => r.data),
 
-  getTest: (testId: string) =>
-    apiClient.get<DRTest>(`/tests/${testId}`).then((r) => r.data),
+  getTest: (testId: string) => apiClient.get<DRTest>(`/tests/${testId}`).then((r) => r.data),
 
-  listSchedules: () =>
-    apiClient.get<TestSchedule[]>("/tests/schedules").then((r) => r.data),
+  listSchedules: () => apiClient.get<TestSchedule[]>("/tests/schedules").then((r) => r.data),
 
   createSchedule: (data: { application_id: string; frequency: string }) =>
     apiClient.post<TestSchedule>("/tests/schedules", data).then((r) => r.data),
@@ -26,7 +24,9 @@ export const testingApi = {
     apiClient.delete(`/tests/schedules/${scheduleId}`).then((r) => r.data),
 
   startDrill: (applicationId: string) =>
-    apiClient.post<DrillResult>("/tests/drills", { application_id: applicationId }).then((r) => r.data),
+    apiClient
+      .post<DrillResult>("/tests/drills", { application_id: applicationId })
+      .then((r) => r.data),
 
   getDrillStatus: (drillId: string) =>
     apiClient.get<DrillResult>(`/tests/drills/${drillId}`).then((r) => r.data),

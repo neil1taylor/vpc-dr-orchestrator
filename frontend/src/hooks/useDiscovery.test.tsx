@@ -13,19 +13,14 @@ vi.mock("../api/discovery", () => ({
 import { discoveryApi } from "../api/discovery";
 import { useStartScan, useScanStatus } from "./useDiscovery";
 
-const mockApi = discoveryApi as unknown as Record<
-  string,
-  ReturnType<typeof vi.fn>
->;
+const mockApi = discoveryApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return function Wrapper({ children }: { children: ReactNode }) {
-    return (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
   };
 }
 
@@ -46,11 +41,7 @@ describe("useStartScan", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual(mockResult);
-    expect(mockApi.startScan).toHaveBeenCalledWith(
-      "acct-1",
-      "us-south",
-      undefined
-    );
+    expect(mockApi.startScan).toHaveBeenCalledWith("acct-1", "us-south", undefined);
   });
 
   it("starts a discovery scan with optional vpcId", async () => {
@@ -68,11 +59,7 @@ describe("useStartScan", () => {
     });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(mockApi.startScan).toHaveBeenCalledWith(
-      "acct-1",
-      "us-south",
-      "vpc-123"
-    );
+    expect(mockApi.startScan).toHaveBeenCalledWith("acct-1", "us-south", "vpc-123");
   });
 
   it("handles scan start error", async () => {

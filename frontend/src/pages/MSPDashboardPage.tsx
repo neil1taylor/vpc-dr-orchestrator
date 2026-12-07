@@ -38,8 +38,12 @@ export default function MSPDashboardPage() {
   });
 
   const createTenant = useMutation({
-    mutationFn: async (data: { name: string; slug: string; tenant_type: string; max_applications?: number }) =>
-      (await apiClient.post("/tenants", data)).data,
+    mutationFn: async (data: {
+      name: string;
+      slug: string;
+      tenant_type: string;
+      max_applications?: number;
+    }) => (await apiClient.post("/tenants", data)).data,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tenants"] });
       queryClient.invalidateQueries({ queryKey: ["msp-overview"] });
@@ -102,25 +106,33 @@ export default function MSPDashboardPage() {
         <Grid narrow>
           <Column lg={4} md={4} sm={4}>
             <Tile style={{ height: "100%" }}>
-              <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem" }}>Total Tenants</p>
+              <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem" }}>
+                Total Tenants
+              </p>
               <h2 style={{ margin: "0.5rem 0" }}>{overview.total_tenants}</h2>
             </Tile>
           </Column>
           <Column lg={4} md={4} sm={4}>
             <Tile style={{ height: "100%" }}>
-              <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem" }}>Total Applications</p>
+              <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem" }}>
+                Total Applications
+              </p>
               <h2 style={{ margin: "0.5rem 0" }}>{overview.total_applications}</h2>
             </Tile>
           </Column>
           <Column lg={4} md={4} sm={4}>
             <Tile style={{ height: "100%" }}>
-              <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem" }}>Total Resources</p>
+              <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem" }}>
+                Total Resources
+              </p>
               <h2 style={{ margin: "0.5rem 0" }}>{overview.total_resources}</h2>
             </Tile>
           </Column>
           <Column lg={4} md={4} sm={4}>
             <Tile style={{ height: "100%" }}>
-              <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem" }}>Avg Confidence</p>
+              <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem" }}>
+                Avg Confidence
+              </p>
               <ConfidenceScore score={overview.average_confidence} />
             </Tile>
           </Column>
@@ -152,7 +164,10 @@ export default function MSPDashboardPage() {
                 </TableHead>
                 <TableBody>
                   {tableRows.map(
-                    (row: { id: string; cells: { id: string; info: { header: string }; value: unknown }[] }) => (
+                    (row: {
+                      id: string;
+                      cells: { id: string; info: { header: string }; value: unknown }[];
+                    }) => (
                       <TableRow key={row.id} {...getRowProps({ row })}>
                         {row.cells.map((cell) =>
                           cell.info.header === "Avg Confidence" ? (
@@ -161,7 +176,9 @@ export default function MSPDashboardPage() {
                             </TableCell>
                           ) : cell.info.header === "Status" ? (
                             <TableCell key={cell.id}>
-                              <Tag type="green" size="sm">{cell.value as string}</Tag>
+                              <Tag type="green" size="sm">
+                                {cell.value as string}
+                              </Tag>
                             </TableCell>
                           ) : cell.info.header === "" ? (
                             <TableCell key={cell.id}>

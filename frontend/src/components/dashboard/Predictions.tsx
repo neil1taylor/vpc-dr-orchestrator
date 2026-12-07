@@ -1,17 +1,7 @@
 import { useState } from "react";
-import {
-  Tile,
-  Tag,
-  Button,
-  InlineLoading,
-  InlineNotification,
-} from "@carbon/react";
-import {
-  WarningAlt,
-  DataCheck,
-  CloudMonitoring,
-  Time,
-} from "@carbon/icons-react";
+import type { CarbonIconType } from "@carbon/icons-react";
+import { Tile, Tag, Button, InlineLoading, InlineNotification } from "@carbon/react";
+import { WarningAlt, DataCheck, CloudMonitoring, Time } from "@carbon/icons-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import apiClient from "../../api/client";
 
@@ -36,15 +26,11 @@ interface Prediction {
 function fetchPredictions(applicationId?: string): Promise<Prediction[]> {
   const params: Record<string, string> = {};
   if (applicationId) params.application_id = applicationId;
-  return apiClient
-    .get<Prediction[]>("/reports/predictions", { params })
-    .then((r) => r.data);
+  return apiClient.get<Prediction[]>("/reports/predictions", { params }).then((r) => r.data);
 }
 
 function dismissPrediction(id: string): Promise<Prediction> {
-  return apiClient
-    .post<Prediction>(`/reports/predictions/${id}/resolve`)
-    .then((r) => r.data);
+  return apiClient.post<Prediction>(`/reports/predictions/${id}/resolve`).then((r) => r.data);
 }
 
 // ---- Helpers ----
@@ -56,7 +42,7 @@ const TYPE_LABELS: Record<string, string> = {
   replication_lag: "Replication Lag",
 };
 
-const TYPE_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
+const TYPE_ICONS: Record<string, CarbonIconType> = {
   rpo_breach: Time,
   capacity_exhaustion: CloudMonitoring,
   snapshot_failure: WarningAlt,
@@ -114,8 +100,7 @@ export function Predictions({ applicationId }: PredictionsProps) {
 
   const dismiss = useMutation({
     mutationFn: dismissPrediction,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["predictions"] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["predictions"] }),
   });
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -141,9 +126,18 @@ export function Predictions({ applicationId }: PredictionsProps) {
     return (
       <Tile>
         <div style={{ textAlign: "center", padding: "1.5rem" }}>
-          <DataCheck size={32} style={{ color: "var(--cds-support-success)", marginBottom: "0.5rem" }} />
+          <DataCheck
+            size={32}
+            style={{ color: "var(--cds-support-success)", marginBottom: "0.5rem" }}
+          />
           <p style={{ fontWeight: 600 }}>No active predictions</p>
-          <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.875rem", marginTop: "0.25rem" }}>
+          <p
+            style={{
+              color: "var(--cds-text-secondary)",
+              fontSize: "0.875rem",
+              marginTop: "0.25rem",
+            }}
+          >
             All systems are operating within normal parameters.
           </p>
         </div>
@@ -214,9 +208,7 @@ export function Predictions({ applicationId }: PredictionsProps) {
                           ? "1px solid var(--cds-support-warning)"
                           : undefined,
                   }}
-                  onClick={() =>
-                    setExpandedId(isExpanded ? null : pred.id)
-                  }
+                  onClick={() => setExpandedId(isExpanded ? null : pred.id)}
                 >
                   {/* Summary row */}
                   <div
@@ -316,7 +308,10 @@ export function Predictions({ applicationId }: PredictionsProps) {
                             {factors.map((f, idx) => (
                               <li
                                 key={idx}
-                                style={{ color: "var(--cds-text-secondary)", marginBottom: "0.125rem" }}
+                                style={{
+                                  color: "var(--cds-text-secondary)",
+                                  marginBottom: "0.125rem",
+                                }}
                               >
                                 {f}
                               </li>

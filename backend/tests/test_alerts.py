@@ -50,9 +50,7 @@ async def test_user(db_session: AsyncSession, account: Account) -> User:
 
 
 @pytest.fixture
-async def sample_alerts(
-    db_session: AsyncSession, test_app: Application
-) -> list[Alert]:
+async def sample_alerts(db_session: AsyncSession, test_app: Application) -> list[Alert]:
     alerts = []
     for sev, title in [
         ("critical", "RPO violation"),
@@ -81,9 +79,7 @@ async def test_list_alerts(client: AsyncClient, sample_alerts: list[Alert]):
 
 
 @pytest.mark.asyncio
-async def test_list_alerts_filter_severity(
-    client: AsyncClient, sample_alerts: list[Alert]
-):
+async def test_list_alerts_filter_severity(client: AsyncClient, sample_alerts: list[Alert]):
     resp = await client.get("/api/v1/alerts", params={"severity": "critical"})
     assert resp.status_code == 200
     data = resp.json()
@@ -92,9 +88,7 @@ async def test_list_alerts_filter_severity(
 
 
 @pytest.mark.asyncio
-async def test_list_alerts_filter_status(
-    client: AsyncClient, sample_alerts: list[Alert]
-):
+async def test_list_alerts_filter_status(client: AsyncClient, sample_alerts: list[Alert]):
     resp = await client.get("/api/v1/alerts", params={"status": "active"})
     assert resp.status_code == 200
     data = resp.json()
@@ -102,9 +96,7 @@ async def test_list_alerts_filter_status(
 
 
 @pytest.mark.asyncio
-async def test_acknowledge_alert(
-    client: AsyncClient, sample_alerts: list[Alert], test_user: User
-):
+async def test_acknowledge_alert(client: AsyncClient, sample_alerts: list[Alert], test_user: User):
     alert_id = str(sample_alerts[0].id)
     resp = await client.post(
         f"/api/v1/alerts/{alert_id}/acknowledge",
@@ -135,15 +127,12 @@ async def test_acknowledge_not_found(client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_rpo_compliance_check(
-    client: AsyncClient, test_app: Application
-):
+async def test_rpo_compliance_check(client: AsyncClient, test_app: Application):
     # App has no schedule → should get warning alert
     resp = await client.post("/api/v1/alerts/check-rpo")
     assert resp.status_code == 200
     data = resp.json()
     assert len(data) >= 1
     assert any(
-        a["severity"] == "warning" and "no replication schedule" in a["title"].lower()
-        for a in data
+        a["severity"] == "warning" and "no replication schedule" in a["title"].lower() for a in data
     )

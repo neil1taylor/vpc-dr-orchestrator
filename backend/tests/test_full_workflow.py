@@ -31,6 +31,7 @@ pytestmark = pytest.mark.asyncio
 
 # ---- Fixtures ----
 
+
 @pytest.fixture
 async def test_account(db_session: AsyncSession) -> Account:
     acct = Account(
@@ -59,6 +60,7 @@ async def test_app(db_session: AsyncSession, test_account: Account) -> Applicati
 
 
 # ---- Tests ----
+
 
 async def test_discovery_finds_resources(client, test_account, db_session):
     """Step 1: Discovery scan finds VPC resources and persists them."""
@@ -144,9 +146,7 @@ async def test_assign_resources_to_application(
     assert len(assigned) == len(resource_types)
 
 
-async def test_create_replication_schedule(
-    db_session: AsyncSession, test_app: Application
-):
+async def test_create_replication_schedule(db_session: AsyncSession, test_app: Application):
     """Step 3: Create a replication schedule."""
     mgr = ReplicationManager()
     schedule = await mgr.create_schedule(test_app.id, db_session)
@@ -189,9 +189,7 @@ async def test_take_snapshot(
 
     # Verify schedule was updated
     sched_result = await db_session.execute(
-        select(ReplicationSchedule).where(
-            ReplicationSchedule.application_id == test_app.id
-        )
+        select(ReplicationSchedule).where(ReplicationSchedule.application_id == test_app.id)
     )
     schedule = sched_result.scalar_one()
     assert schedule.last_snapshot_at is not None
@@ -234,30 +232,56 @@ async def test_topology_cloning(
     """Step 6: Generate Terraform for topology cloning."""
     # Create VPC, subnet, SG, and ACL resources
     topo_resources = [
-        ("vpc", "prod-vpc", {
-            "id": "vpc-001", "name": "prod-vpc",
-        }),
-        ("subnet", "prod-subnet", {
-            "id": "sub-001", "name": "prod-subnet",
-            "vpc": {"id": "vpc-001"},
-            "zone": {"name": "us-south-1"},
-            "ipv4_cidr_block": "10.240.0.0/24",
-        }),
-        ("security_group", "web-sg", {
-            "id": "sg-001", "name": "web-sg",
-            "vpc": {"id": "vpc-001"},
-            "rules": [{"direction": "inbound", "protocol": "tcp",
-                        "port_min": 443, "port_max": 443}],
-        }),
-        ("network_acl", "default-acl", {
-            "id": "acl-001", "name": "default-acl",
-            "vpc": {"id": "vpc-001"},
-            "rules": [{"name": "allow-all", "action": "allow",
+        (
+            "vpc",
+            "prod-vpc",
+            {
+                "id": "vpc-001",
+                "name": "prod-vpc",
+            },
+        ),
+        (
+            "subnet",
+            "prod-subnet",
+            {
+                "id": "sub-001",
+                "name": "prod-subnet",
+                "vpc": {"id": "vpc-001"},
+                "zone": {"name": "us-south-1"},
+                "ipv4_cidr_block": "10.240.0.0/24",
+            },
+        ),
+        (
+            "security_group",
+            "web-sg",
+            {
+                "id": "sg-001",
+                "name": "web-sg",
+                "vpc": {"id": "vpc-001"},
+                "rules": [
+                    {"direction": "inbound", "protocol": "tcp", "port_min": 443, "port_max": 443}
+                ],
+            },
+        ),
+        (
+            "network_acl",
+            "default-acl",
+            {
+                "id": "acl-001",
+                "name": "default-acl",
+                "vpc": {"id": "vpc-001"},
+                "rules": [
+                    {
+                        "name": "allow-all",
+                        "action": "allow",
                         "direction": "inbound",
                         "source": "0.0.0.0/0",
                         "destination": "0.0.0.0/0",
-                        "protocol": "all"}],
-        }),
+                        "protocol": "all",
+                    }
+                ],
+            },
+        ),
     ]
     for rtype, name, raw_extra in topo_resources:
         r = Resource(
@@ -334,13 +358,15 @@ async def test_recovery_workflow(
 
     async with async_session_test() as snap_session:
         # Re-create the resources in this session's view
-        snap_session.add(Snapshot(
-            resource_id=vol.id,
-            snapshot_crn=f"crn:v1:bluemix:public:is:us-south:a/mock::snapshot:{uuid.uuid4()}",
-            status="available",
-            region="us-south",
-            size_gb=100,
-        ))
+        snap_session.add(
+            Snapshot(
+                resource_id=vol.id,
+                snapshot_crn=f"crn:v1:bluemix:public:is:us-south:a/mock::snapshot:{uuid.uuid4()}",
+                status="available",
+                region="us-south",
+                size_gb=100,
+            )
+        )
         await snap_session.commit()
 
     # Also commit in the test session so both see it

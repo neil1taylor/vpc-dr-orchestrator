@@ -44,17 +44,13 @@ class DriftDetectorService:
     """Captures VPC topology snapshots and detects configuration drift
     between source and target environments."""
 
-    async def capture_topology(
-        self, app_id: UUID, db: AsyncSession
-    ) -> dict:
+    async def capture_topology(self, app_id: UUID, db: AsyncSession) -> dict:
         """Capture current source topology as JSON (VPCs, subnets, security
         groups, instances).
 
         Returns a dict with categorised resource lists.
         """
-        result = await db.execute(
-            select(Application).where(Application.id == app_id)
-        )
+        result = await db.execute(select(Application).where(Application.id == app_id))
         app = result.scalar_one_or_none()
         if not app:
             raise ValueError(f"Application {app_id} not found")
@@ -125,9 +121,7 @@ class DriftDetectorService:
 
         return topology
 
-    def compare_topologies(
-        self, source_topology: dict, target_topology: dict
-    ) -> list[dict]:
+    def compare_topologies(self, source_topology: dict, target_topology: dict) -> list[dict]:
         """Compare source and target topologies, returning a list of drift items.
 
         Each drift item has:
@@ -221,9 +215,7 @@ class DriftDetectorService:
     ) -> list[dict]:
         """Compare two lists of resources by name, detect added/removed/modified."""
         drifts: list[dict] = []
-        severity = (
-            SEVERITY_CRITICAL if category in CRITICAL_CATEGORIES else SEVERITY_WARNING
-        )
+        severity = SEVERITY_CRITICAL if category in CRITICAL_CATEGORIES else SEVERITY_WARNING
 
         source_by_name = {r["name"]: r for r in source_list}
         target_by_name = {r["name"]: r for r in target_list}
@@ -231,30 +223,34 @@ class DriftDetectorService:
         # Resources in source but not in target — missing in DR
         for name, src_res in source_by_name.items():
             if name not in target_by_name:
-                drifts.append({
-                    "category": category,
-                    "action": "removed",
-                    "severity": severity,
-                    "resource_name": name,
-                    "details": (
-                        f"Resource '{name}' exists in source but is missing "
-                        f"from target environment."
-                    ),
-                })
+                drifts.append(
+                    {
+                        "category": category,
+                        "action": "removed",
+                        "severity": severity,
+                        "resource_name": name,
+                        "details": (
+                            f"Resource '{name}' exists in source but is missing "
+                            f"from target environment."
+                        ),
+                    }
+                )
 
         # Resources in target but not in source — extra in DR
         for name, tgt_res in target_by_name.items():
             if name not in source_by_name:
-                drifts.append({
-                    "category": category,
-                    "action": "added",
-                    "severity": SEVERITY_INFO,
-                    "resource_name": name,
-                    "details": (
-                        f"Resource '{name}' exists in target but not in source "
-                        f"environment (unexpected addition)."
-                    ),
-                })
+                drifts.append(
+                    {
+                        "category": category,
+                        "action": "added",
+                        "severity": SEVERITY_INFO,
+                        "resource_name": name,
+                        "details": (
+                            f"Resource '{name}' exists in target but not in source "
+                            f"environment (unexpected addition)."
+                        ),
+                    }
+                )
 
         # Resources in both — check for modifications
         for name in source_by_name:
@@ -263,16 +259,17 @@ class DriftDetectorService:
                 tgt_res = target_by_name[name]
                 modifications = self._detect_modifications(src_res, tgt_res)
                 if modifications:
-                    drifts.append({
-                        "category": category,
-                        "action": "modified",
-                        "severity": severity,
-                        "resource_name": name,
-                        "details": (
-                            f"Resource '{name}' has been modified: "
-                            f"{'; '.join(modifications)}"
-                        ),
-                    })
+                    drifts.append(
+                        {
+                            "category": category,
+                            "action": "modified",
+                            "severity": severity,
+                            "resource_name": name,
+                            "details": (
+                                f"Resource '{name}' has been modified: {'; '.join(modifications)}"
+                            ),
+                        }
+                    )
 
         return drifts
 
@@ -284,8 +281,7 @@ class DriftDetectorService:
         # Compare status
         if source.get("status") != target.get("status"):
             modifications.append(
-                f"status changed from '{source.get('status')}' to "
-                f"'{target.get('status')}'"
+                f"status changed from '{source.get('status')}' to '{target.get('status')}'"
             )
 
         # Compare raw data keys of interest
@@ -305,17 +301,13 @@ class DriftDetectorService:
         src_cidr = src_raw.get("ipv4_cidr_block")
         tgt_cidr = tgt_raw.get("ipv4_cidr_block")
         if src_cidr and tgt_cidr and src_cidr != tgt_cidr:
-            modifications.append(
-                f"CIDR changed from '{src_cidr}' to '{tgt_cidr}'"
-            )
+            modifications.append(f"CIDR changed from '{src_cidr}' to '{tgt_cidr}'")
 
         # Check instance profile
         src_profile = src_raw.get("profile", {}).get("name")
         tgt_profile = tgt_raw.get("profile", {}).get("name")
         if src_profile and tgt_profile and src_profile != tgt_profile:
-            modifications.append(
-                f"profile changed from '{src_profile}' to '{tgt_profile}'"
-            )
+            modifications.append(f"profile changed from '{src_profile}' to '{tgt_profile}'")
 
         # --- Load balancer comparisons ---
         # Pool count
@@ -335,8 +327,7 @@ class DriftDetectorService:
         if src_listeners or tgt_listeners:
             if src_listener_ports != tgt_listener_ports:
                 modifications.append(
-                    f"listener ports changed from {src_listener_ports} to "
-                    f"{tgt_listener_ports}"
+                    f"listener ports changed from {src_listener_ports} to {tgt_listener_ports}"
                 )
 
         # Health monitor config
@@ -345,18 +336,14 @@ class DriftDetectorService:
             tgt_hm = tgt_pool.get("health_monitor", {})
             if src_hm != tgt_hm:
                 pool_name = src_pool.get("name", "unknown")
-                modifications.append(
-                    f"health monitor config changed on pool '{pool_name}'"
-                )
+                modifications.append(f"health monitor config changed on pool '{pool_name}'")
 
         # LB is_public status
         if "is_public" in src_raw or "is_public" in tgt_raw:
             src_public = src_raw.get("is_public")
             tgt_public = tgt_raw.get("is_public")
             if src_public is not None and tgt_public is not None and src_public != tgt_public:
-                modifications.append(
-                    f"is_public changed from {src_public} to {tgt_public}"
-                )
+                modifications.append(f"is_public changed from {src_public} to {tgt_public}")
 
         # --- VPN gateway comparisons ---
         # Peer address
@@ -377,26 +364,20 @@ class DriftDetectorService:
             tgt_local = sorted(tgt_conn.get("local_cidrs", []))
             if src_local != tgt_local:
                 conn_name = src_conn.get("name", "unknown")
-                modifications.append(
-                    f"VPN local CIDRs changed on connection '{conn_name}'"
-                )
+                modifications.append(f"VPN local CIDRs changed on connection '{conn_name}'")
 
             # Remote/peer CIDRs
             src_remote = sorted(src_conn.get("peer_cidrs", []))
             tgt_remote = sorted(tgt_conn.get("peer_cidrs", []))
             if src_remote != tgt_remote:
                 conn_name = src_conn.get("name", "unknown")
-                modifications.append(
-                    f"VPN peer CIDRs changed on connection '{conn_name}'"
-                )
+                modifications.append(f"VPN peer CIDRs changed on connection '{conn_name}'")
 
         # VPN mode
         src_mode = src_raw.get("mode")
         tgt_mode = tgt_raw.get("mode")
         if src_mode and tgt_mode and src_mode != tgt_mode:
-            modifications.append(
-                f"VPN mode changed from '{src_mode}' to '{tgt_mode}'"
-            )
+            modifications.append(f"VPN mode changed from '{src_mode}' to '{tgt_mode}'")
 
         # Connection count mismatch
         if src_connections or tgt_connections:
@@ -429,9 +410,7 @@ class DriftDetectorService:
 
         return modifications
 
-    async def check_drift(
-        self, app_id: UUID, db: AsyncSession
-    ) -> DriftCheck:
+    async def check_drift(self, app_id: UUID, db: AsyncSession) -> DriftCheck:
         """Capture current topology, compare with last stored target topology,
         and create a DriftCheck record.
 
@@ -490,9 +469,7 @@ class DriftDetectorService:
             await db.refresh(drift_check)
 
             # Create alerts for critical drifts
-            critical_drifts = [
-                d for d in drifts if d["severity"] == SEVERITY_CRITICAL
-            ]
+            critical_drifts = [d for d in drifts if d["severity"] == SEVERITY_CRITICAL]
             if critical_drifts:
                 await self._create_drift_alerts(app_id, critical_drifts, db)
 
@@ -504,8 +481,7 @@ class DriftDetectorService:
                     app = app_result.scalar_one_or_none()
                     if app:
                         drift_summary = "; ".join(
-                            f"{d['category']}: {d['resource_name']}"
-                            for d in critical_drifts[:5]
+                            f"{d['category']}: {d['resource_name']}" for d in critical_drifts[:5]
                         )
                         dispatcher = NotificationDispatcher()
                         await dispatcher.dispatch(
@@ -622,9 +598,7 @@ class DriftDetectorService:
                 app_id=app_id,
             )
         except Exception:
-            logger.exception(
-                "Failed to create drift alert for application %s", app_id
-            )
+            logger.exception("Failed to create drift alert for application %s", app_id)
 
 
 drift_detector = DriftDetectorService()

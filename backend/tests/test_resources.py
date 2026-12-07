@@ -25,12 +25,14 @@ async def account(db_session: AsyncSession) -> Account:
 async def resources(db_session: AsyncSession, account: Account) -> list[Resource]:
     """Create a set of test resources."""
     items = []
-    for i, (rtype, name) in enumerate([
-        ("vsi", "web-server-01"),
-        ("vsi", "app-server-01"),
-        ("volume", "boot-vol-01"),
-        ("subnet", "prod-subnet-01"),
-    ]):
+    for i, (rtype, name) in enumerate(
+        [
+            ("vsi", "web-server-01"),
+            ("vsi", "app-server-01"),
+            ("volume", "boot-vol-01"),
+            ("subnet", "prod-subnet-01"),
+        ]
+    ):
         r = Resource(
             crn=f"crn:test:resource-{uuid.uuid4().hex[:8]}",
             name=name,

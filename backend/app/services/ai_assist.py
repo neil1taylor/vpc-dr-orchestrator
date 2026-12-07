@@ -39,9 +39,7 @@ ROLE_PATTERNS = {
 class AIAssist:
     """Rule-based resource grouping and runbook generation (MVP heuristics)."""
 
-    async def suggest_application_grouping(
-        self, resources: list[dict]
-    ) -> list[dict]:
+    async def suggest_application_grouping(self, resources: list[dict]) -> list[dict]:
         """Group resources into suggested applications using heuristics.
 
         Returns a list of suggested groups, each with:
@@ -69,50 +67,55 @@ class AIAssist:
                 resource_ids = {r.get("id") or r.get("crn") for r in group_resources}
                 if resource_ids - assigned_ids:
                     roles = self._detect_roles(group_resources)
-                    suggestions.append({
-                        "name": self._generate_app_name(prefix, roles),
-                        "confidence": min(85, 50 + len(group_resources) * 5),
-                        "resources": group_resources,
-                        "resource_ids": [r.get("id") or r.get("crn") for r in group_resources],
-                        "reasoning": (
-                        f"Resources share naming prefix '{prefix}' "
-                        f"suggesting they belong to the same application"
-                    ),
-                        "detected_roles": roles,
-                    })
+                    suggestions.append(
+                        {
+                            "name": self._generate_app_name(prefix, roles),
+                            "confidence": min(85, 50 + len(group_resources) * 5),
+                            "resources": group_resources,
+                            "resource_ids": [r.get("id") or r.get("crn") for r in group_resources],
+                            "reasoning": (
+                                f"Resources share naming prefix '{prefix}' "
+                                f"suggesting they belong to the same application"
+                            ),
+                            "detected_roles": roles,
+                        }
+                    )
                     assigned_ids.update(resource_ids)
 
         # VPC-based groups for remaining resources (lower confidence)
         for vpc_id, group_resources in vpc_groups.items():
             unassigned = [
-                r for r in group_resources
-                if (r.get("id") or r.get("crn")) not in assigned_ids
+                r for r in group_resources if (r.get("id") or r.get("crn")) not in assigned_ids
             ]
             if len(unassigned) >= 2:
                 vpc_name = unassigned[0].get("vpc_name", vpc_id[:8])
                 roles = self._detect_roles(unassigned)
-                suggestions.append({
-                    "name": f"{vpc_name}-app",
-                    "confidence": min(60, 30 + len(unassigned) * 3),
-                    "resources": unassigned,
-                    "resource_ids": [r.get("id") or r.get("crn") for r in unassigned],
-                    "reasoning": f"Resources are co-located in VPC '{vpc_name}'",
-                    "detected_roles": roles,
-                })
+                suggestions.append(
+                    {
+                        "name": f"{vpc_name}-app",
+                        "confidence": min(60, 30 + len(unassigned) * 3),
+                        "resources": unassigned,
+                        "resource_ids": [r.get("id") or r.get("crn") for r in unassigned],
+                        "reasoning": f"Resources are co-located in VPC '{vpc_name}'",
+                        "detected_roles": roles,
+                    }
+                )
                 assigned_ids.update(r.get("id") or r.get("crn") for r in unassigned)
 
         # Singleton resources
         for r in resources:
             rid = r.get("id") or r.get("crn")
             if rid not in assigned_ids:
-                suggestions.append({
-                    "name": f"{r.get('name', 'unknown')}-standalone",
-                    "confidence": 20,
-                    "resources": [r],
-                    "resource_ids": [rid],
-                    "reasoning": "Resource could not be grouped with others",
-                    "detected_roles": self._detect_roles([r]),
-                })
+                suggestions.append(
+                    {
+                        "name": f"{r.get('name', 'unknown')}-standalone",
+                        "confidence": 20,
+                        "resources": [r],
+                        "resource_ids": [rid],
+                        "reasoning": "Resource could not be grouped with others",
+                        "detected_roles": self._detect_roles([r]),
+                    }
+                )
 
         return suggestions
 
@@ -145,9 +148,7 @@ class AIAssist:
                 {
                     "order": 5,
                     "action": "health_check",
-                    "description": (
-                        "Run health checks on provisioned infrastructure"
-                    ),
+                    "description": ("Run health checks on provisioned infrastructure"),
                 },
                 {
                     "order": 6,
@@ -172,13 +173,9 @@ class AIAssist:
 
         return WatsonxProvider()
 
-    async def _load_app_context(
-        self, application_id: UUID, db: AsyncSession
-    ) -> dict:
+    async def _load_app_context(self, application_id: UUID, db: AsyncSession) -> dict:
         """Load application and its resources to build LLM context."""
-        app_result = await db.execute(
-            select(Application).where(Application.id == application_id)
-        )
+        app_result = await db.execute(select(Application).where(Application.id == application_id))
         app = app_result.scalar_one_or_none()
         if not app:
             return {}
@@ -196,17 +193,19 @@ class AIAssist:
                     raw = json.loads(r.raw_data)
                 except (json.JSONDecodeError, TypeError):
                     pass
-            resource_summaries.append({
-                "name": r.name,
-                "type": r.resource_type,
-                "region": r.region,
-                "status": r.status,
-                "vpc_id": r.vpc_id,
-                "recovery_group": r.recovery_group,
-                "recovery_order": r.recovery_order,
-                "vcpu": raw.get("vcpu", {}).get("count") if r.resource_type == "vsi" else None,
-                "capacity_gb": raw.get("capacity") if r.resource_type == "volume" else None,
-            })
+            resource_summaries.append(
+                {
+                    "name": r.name,
+                    "type": r.resource_type,
+                    "region": r.region,
+                    "status": r.status,
+                    "vpc_id": r.vpc_id,
+                    "recovery_group": r.recovery_group,
+                    "recovery_order": r.recovery_order,
+                    "vcpu": raw.get("vcpu", {}).get("count") if r.resource_type == "vsi" else None,
+                    "capacity_gb": raw.get("capacity") if r.resource_type == "volume" else None,
+                }
+            )
 
         return {
             "application_name": app.name,
@@ -228,11 +227,11 @@ class AIAssist:
         return f"""You are an IBM Cloud disaster recovery expert. \
 Generate a detailed recovery runbook for the following application.
 
-Application: {ctx.get('application_name', 'Unknown')}
-Description: {ctx.get('description', 'N/A')}
-DR Tier: {ctx.get('tier', 'essential')}
-Source Region: {ctx.get('source_region', 'N/A')}
-Target Region: {ctx.get('target_region', 'N/A')}
+Application: {ctx.get("application_name", "Unknown")}
+Description: {ctx.get("description", "N/A")}
+DR Tier: {ctx.get("tier", "essential")}
+Source Region: {ctx.get("source_region", "N/A")}
+Target Region: {ctx.get("target_region", "N/A")}
 
 Resources:
 {resources_text}
@@ -280,9 +279,7 @@ Respond with ONLY a valid JSON array, no other text."""
         logger.warning("Failed to parse watsonx runbook response, using fallback")
         return []
 
-    async def generate_runbook(
-        self, application_id: UUID, db: AsyncSession
-    ) -> dict:
+    async def generate_runbook(self, application_id: UUID, db: AsyncSession) -> dict:
         """Generate an AI-powered runbook using watsonx.ai.
 
         Builds a detailed prompt with the application's topology (resources, tier,
@@ -319,18 +316,14 @@ Respond with ONLY a valid JSON array, no other text."""
         # Fallback to basic template
         return await self.generate_runbook_basic(str(application_id))
 
-    async def optimize_runbook(
-        self, runbook_id: UUID, db: AsyncSession
-    ) -> dict:
+    async def optimize_runbook(self, runbook_id: UUID, db: AsyncSession) -> dict:
         """Send an existing runbook to watsonx for optimization suggestions.
 
         Analyzes the current runbook steps and returns recommendations for
         improving the recovery workflow (reordering, adding safety checks,
         removing redundant steps, etc.).
         """
-        result = await db.execute(
-            select(Runbook).where(Runbook.id == runbook_id)
-        )
+        result = await db.execute(select(Runbook).where(Runbook.id == runbook_id))
         runbook = result.scalar_one_or_none()
         if not runbook:
             return {"error": "Runbook not found", "suggestions": []}
@@ -344,10 +337,10 @@ Respond with ONLY a valid JSON array, no other text."""
         prompt = f"""You are an IBM Cloud disaster recovery expert. Analyze this recovery runbook
 and suggest optimizations.
 
-Application: {ctx.get('application_name', 'Unknown')}
-DR Tier: {ctx.get('tier', 'essential')}
-Source Region: {ctx.get('source_region', 'N/A')}
-Target Region: {ctx.get('target_region', 'N/A')}
+Application: {ctx.get("application_name", "Unknown")}
+DR Tier: {ctx.get("tier", "essential")}
+Source Region: {ctx.get("source_region", "N/A")}
+Target Region: {ctx.get("target_region", "N/A")}
 
 Current runbook steps:
 {steps_text}
@@ -407,9 +400,7 @@ Respond with ONLY a valid JSON array of suggestion objects, no other text."""
             ],
         }
 
-    async def explain_recovery_plan(
-        self, application_id: UUID, db: AsyncSession
-    ) -> dict:
+    async def explain_recovery_plan(self, application_id: UUID, db: AsyncSession) -> dict:
         """Generate a natural-language explanation of the recovery plan.
 
         Uses watsonx to produce a human-friendly narrative explaining what
@@ -448,12 +439,12 @@ writing for a business audience.
 Explain the recovery plan for this application in clear, \
 non-technical language.
 
-Application: {ctx.get('application_name', 'Unknown')}
-Description: {ctx.get('description', 'N/A')}
-DR Tier: {ctx.get('tier', 'essential')}
-Source: {ctx.get('source_region', 'N/A')} -> \
-Target: {ctx.get('target_region', 'N/A')}
-Confidence Score: {ctx.get('confidence_score', 0)}%
+Application: {ctx.get("application_name", "Unknown")}
+Description: {ctx.get("description", "N/A")}
+DR Tier: {ctx.get("tier", "essential")}
+Source: {ctx.get("source_region", "N/A")} -> \
+Target: {ctx.get("target_region", "N/A")}
+Confidence Score: {ctx.get("confidence_score", 0)}%
 
 Resources protected:
 {resources_text}
@@ -463,7 +454,7 @@ Resources protected:
 Write a 3-5 paragraph explanation covering:
 1. What is protected and how
 2. What happens when a disaster is detected
-3. Expected recovery timeline based on the {ctx.get('tier', 'essential')} tier
+3. Expected recovery timeline based on the {ctx.get("tier", "essential")} tier
 4. What the operations team needs to do during recovery
 5. Key risks and mitigation measures
 

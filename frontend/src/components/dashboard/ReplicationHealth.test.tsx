@@ -9,13 +9,8 @@ vi.mock("../../hooks/useReplication", () => ({
   useTakeSnapshot: vi.fn(),
 }));
 
-import {
-  useReplicationStatus,
-  useTakeSnapshot,
-} from "../../hooks/useReplication";
-const mockUseReplicationStatus = useReplicationStatus as ReturnType<
-  typeof vi.fn
->;
+import { useReplicationStatus, useTakeSnapshot } from "../../hooks/useReplication";
+const mockUseReplicationStatus = useReplicationStatus as ReturnType<typeof vi.fn>;
 const mockUseTakeSnapshot = useTakeSnapshot as ReturnType<typeof vi.fn>;
 
 function renderWithProviders(ui: ReactNode) {

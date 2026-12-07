@@ -42,13 +42,9 @@ describe("Predictions", () => {
 
     renderWithProviders(<Predictions />);
 
+    expect(await screen.findByText("No active predictions")).toBeInTheDocument();
     expect(
-      await screen.findByText("No active predictions"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "All systems are operating within normal parameters.",
-      ),
+      screen.getByText("All systems are operating within normal parameters."),
     ).toBeInTheDocument();
   });
 
@@ -115,8 +111,6 @@ describe("Predictions", () => {
 
     renderWithProviders(<Predictions />);
 
-    expect(
-      await screen.findByText("Monitor snapshot health closely"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Monitor snapshot health closely")).toBeInTheDocument();
   });
 });

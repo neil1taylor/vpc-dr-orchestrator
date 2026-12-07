@@ -10,13 +10,9 @@ describe("TopologyDiagram", () => {
   };
 
   it("renders empty message when no resources", () => {
-    render(
-      <TopologyDiagram {...defaultProps} resources={[]} />,
-    );
+    render(<TopologyDiagram {...defaultProps} resources={[]} />);
 
-    expect(
-      screen.getByText("No resources to display."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("No resources to display.")).toBeInTheDocument();
   });
 
   it("renders source and target region labels", () => {
@@ -34,9 +30,7 @@ describe("TopologyDiagram", () => {
       },
     ];
 
-    render(
-      <TopologyDiagram {...defaultProps} resources={resources} />,
-    );
+    render(<TopologyDiagram {...defaultProps} resources={resources} />);
 
     expect(screen.getByText("us-south (Source)")).toBeInTheDocument();
     expect(screen.getByText("us-east (Target)")).toBeInTheDocument();
@@ -68,9 +62,7 @@ describe("TopologyDiagram", () => {
       },
     ];
 
-    render(
-      <TopologyDiagram {...defaultProps} resources={resources} />,
-    );
+    render(<TopologyDiagram {...defaultProps} resources={resources} />);
 
     expect(screen.getByText("web-server-1")).toBeInTheDocument();
     expect(screen.getByText("subnet-a")).toBeInTheDocument();
@@ -91,9 +83,7 @@ describe("TopologyDiagram", () => {
       },
     ];
 
-    render(
-      <TopologyDiagram {...defaultProps} resources={resources} />,
-    );
+    render(<TopologyDiagram {...defaultProps} resources={resources} />);
 
     expect(screen.getByText("web-server-dr")).toBeInTheDocument();
     expect(screen.getByText("pending clone")).toBeInTheDocument();
@@ -114,9 +104,7 @@ describe("TopologyDiagram", () => {
       },
     ];
 
-    render(
-      <TopologyDiagram {...defaultProps} resources={resources} />,
-    );
+    render(<TopologyDiagram {...defaultProps} resources={resources} />);
 
     // VPC tags should appear on both source and target side
     const vpcTags = screen.getAllByText("VPC");

@@ -22,7 +22,9 @@ export function SnapshotMetrics() {
           <p style={{ color: "var(--cds-text-secondary)", fontSize: "0.75rem" }}>Success Rate</p>
           <h3>
             <Tag
-              type={metrics.success_rate >= 95 ? "green" : metrics.success_rate >= 80 ? "gray" : "red"}
+              type={
+                metrics.success_rate >= 95 ? "green" : metrics.success_rate >= 80 ? "gray" : "red"
+              }
               size="md"
             >
               {metrics.success_rate.toFixed(1)}%
@@ -41,7 +43,9 @@ export function SnapshotMetrics() {
 
       {/* Daily bar chart (last 7 days) */}
       <Tile>
-        <p style={{ fontWeight: 600, marginBottom: "0.75rem" }}>Daily Snapshot Counts (Last 7 Days)</p>
+        <p style={{ fontWeight: 600, marginBottom: "0.75rem" }}>
+          Daily Snapshot Counts (Last 7 Days)
+        </p>
         <div style={{ display: "flex", alignItems: "flex-end", gap: "0.5rem", height: "120px" }}>
           {metrics.daily_counts.map((day) => {
             const heightPct = maxCount > 0 ? (day.count / maxCount) * 100 : 0;
@@ -63,7 +67,13 @@ export function SnapshotMetrics() {
                   justifyContent: "flex-end",
                 }}
               >
-                <span style={{ fontSize: "0.625rem", color: "var(--cds-text-secondary)", marginBottom: "0.25rem" }}>
+                <span
+                  style={{
+                    fontSize: "0.625rem",
+                    color: "var(--cds-text-secondary)",
+                    marginBottom: "0.25rem",
+                  }}
+                >
                   {day.count}
                 </span>
                 <div

@@ -93,7 +93,14 @@ export function APIKeyManagement() {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "1rem",
+        }}
+      >
         <h4>API Keys</h4>
         <Button renderIcon={Add} size="sm" onClick={() => setCreateOpen(true)}>
           Create API Key
@@ -109,8 +116,12 @@ export function APIKeyManagement() {
           style={{ marginBottom: "1rem" }}
           onClose={() => setCreatedKey(null)}
         >
-          <Tile style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <code style={{ flex: 1, fontSize: "0.875rem", wordBreak: "break-all" }}>{createdKey}</code>
+          <Tile
+            style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}
+          >
+            <code style={{ flex: 1, fontSize: "0.875rem", wordBreak: "break-all" }}>
+              {createdKey}
+            </code>
             <CopyButton
               onClick={() => navigator.clipboard.writeText(createdKey)}
               feedback="Copied!"
@@ -146,7 +157,10 @@ export function APIKeyManagement() {
                 </TableHead>
                 <TableBody>
                   {tableRows.map(
-                    (row: { id: string; cells: { id: string; info: { header: string }; value: string }[] }) => (
+                    (row: {
+                      id: string;
+                      cells: { id: string; info: { header: string }; value: string }[];
+                    }) => (
                       <TableRow key={row.id} {...getRowProps({ row })}>
                         {row.cells.map((cell) =>
                           cell.info.header === "Status" ? (

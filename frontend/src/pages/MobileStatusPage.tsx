@@ -87,8 +87,8 @@ export default function MobileStatusPage() {
     );
   }
 
-  const applicationList = apps?.items ?? apps ?? [];
-  const alertList = Array.isArray(alerts) ? alerts : alerts?.items ?? [];
+  const applicationList = apps?.items ?? [];
+  const alertList = alerts ?? [];
   const activeAlertCount = alertList.length;
 
   return (
@@ -107,10 +107,7 @@ export default function MobileStatusPage() {
         >
           {dashboard?.average_confidence ?? 0}%
         </h1>
-        <Tag
-          type={confidenceColor(dashboard?.average_confidence ?? 0)}
-          size="md"
-        >
+        <Tag type={confidenceColor(dashboard?.average_confidence ?? 0)} size="md">
           {confidenceLabel(dashboard?.average_confidence ?? 0)}
         </Tag>
       </Tile>
@@ -130,9 +127,7 @@ export default function MobileStatusPage() {
             style={{
               ...metricValueStyle,
               color:
-                activeAlertCount > 0
-                  ? "var(--cds-support-error)"
-                  : "var(--cds-support-success)",
+                activeAlertCount > 0 ? "var(--cds-support-error)" : "var(--cds-support-success)",
             }}
           >
             {activeAlertCount}
@@ -150,9 +145,7 @@ export default function MobileStatusPage() {
             style={{
               ...metricValueStyle,
               color:
-                (dashboard?.at_risk_applications ?? 0) > 0
-                  ? "var(--cds-support-error)"
-                  : undefined,
+                (dashboard?.at_risk_applications ?? 0) > 0 ? "var(--cds-support-error)" : undefined,
             }}
           >
             {dashboard?.at_risk_applications ?? 0}
@@ -164,9 +157,7 @@ export default function MobileStatusPage() {
       <h3 style={subheadingStyle}>Applications</h3>
       {applicationList.length === 0 && (
         <Tile style={cardStyle}>
-          <p style={{ color: "var(--cds-text-secondary)" }}>
-            No applications configured.
-          </p>
+          <p style={{ color: "var(--cds-text-secondary)" }}>No applications configured.</p>
         </Tile>
       )}
       {applicationList.map((app: Application) => (
@@ -206,10 +197,7 @@ export default function MobileStatusPage() {
               >
                 {app.confidence_score ?? 0}%
               </p>
-              <Tag
-                type={confidenceColor(app.confidence_score ?? 0)}
-                size="sm"
-              >
+              <Tag type={confidenceColor(app.confidence_score ?? 0)} size="sm">
                 {confidenceLabel(app.confidence_score ?? 0)}
               </Tag>
             </div>
@@ -245,10 +233,7 @@ export default function MobileStatusPage() {
                   marginBottom: "0.25rem",
                 }}
               >
-                <Tag
-                  type={severityTagType[alert.severity] ?? "gray"}
-                  size="sm"
-                >
+                <Tag type={severityTagType[alert.severity] ?? "gray"} size="sm">
                   {alert.severity}
                 </Tag>
               </div>

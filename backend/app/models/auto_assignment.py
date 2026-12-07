@@ -16,9 +16,7 @@ class AutoAssignmentRule(UUIDMixin, TimestampMixin, Base):
     rule_type: Mapped[str] = mapped_column(String(50))  # tag, name_pattern, vpc, subnet
     match_key: Mapped[str] = mapped_column(String(255))  # e.g. "env"
     match_value: Mapped[str] = mapped_column(String(255))  # e.g. "production"
-    target_application_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("applications.id")
-    )
+    target_application_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("applications.id"))
     priority: Mapped[int] = mapped_column(Integer, default=0)
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
 
@@ -28,9 +26,7 @@ class AutoAssignmentRule(UUIDMixin, TimestampMixin, Base):
 class FileShare(UUIDMixin, TimestampMixin, Base):
     __tablename__ = "file_shares"
 
-    resource_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("resources.id"), nullable=True
-    )
+    resource_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("resources.id"), nullable=True)
     share_id: Mapped[str] = mapped_column(String(255), unique=True)  # IBM Cloud share ID
     name: Mapped[str] = mapped_column(String(255))
     region: Mapped[str] = mapped_column(String(50))

@@ -57,9 +57,7 @@ class CostEstimator:
 
     async def estimate(self, application_id: UUID, db: AsyncSession) -> dict:
         """Estimate monthly DR cost for an application."""
-        result = await db.execute(
-            select(Application).where(Application.id == application_id)
-        )
+        result = await db.execute(select(Application).where(Application.id == application_id))
         app = result.scalar_one_or_none()
         if not app:
             return {"error": "Application not found", "total_monthly": 0}
@@ -75,9 +73,7 @@ class CostEstimator:
         # Get total snapshot storage
         resource_ids = [r.id for r in resources]
         id_filter = (
-            Snapshot.resource_id.in_(resource_ids)
-            if resource_ids
-            else Snapshot.id.is_(None)
+            Snapshot.resource_id.in_(resource_ids) if resource_ids else Snapshot.id.is_(None)
         )
         snap_size_result = await db.execute(
             select(func.coalesce(func.sum(Snapshot.size_gb), 0)).where(
@@ -152,13 +148,9 @@ class CostEstimator:
             "currency": "USD",
         }
 
-    async def estimate_tier_comparison(
-        self, application_id: UUID, db: AsyncSession
-    ) -> list[dict]:
+    async def estimate_tier_comparison(self, application_id: UUID, db: AsyncSession) -> list[dict]:
         """Estimate cost for all tiers so user can compare."""
-        result = await db.execute(
-            select(Application).where(Application.id == application_id)
-        )
+        result = await db.execute(select(Application).where(Application.id == application_id))
         app = result.scalar_one_or_none()
         if not app:
             return []
@@ -168,11 +160,13 @@ class CostEstimator:
         for tier in ["essential", "business", "critical", "always_on"]:
             app.tier = tier
             estimate = await self.estimate(application_id, db)
-            comparisons.append({
-                "tier": tier,
-                "total_monthly": estimate["total_monthly"],
-                "is_current": tier == original_tier,
-            })
+            comparisons.append(
+                {
+                    "tier": tier,
+                    "total_monthly": estimate["total_monthly"],
+                    "is_current": tier == original_tier,
+                }
+            )
         # Restore original tier
         app.tier = original_tier
         return comparisons
@@ -206,14 +200,16 @@ class CostEstimator:
         for app in apps:
             estimate = await self.estimate(app.id, db)
             total_monthly += estimate.get("total_monthly", 0.0)
-            cost_summaries.append({
-                "name": app.name,
-                "tier": app.tier,
-                "source_region": app.source_region,
-                "target_region": app.target_region,
-                "monthly_cost": estimate.get("total_monthly", 0.0),
-                "breakdown": estimate.get("breakdown", {}),
-            })
+            cost_summaries.append(
+                {
+                    "name": app.name,
+                    "tier": app.tier,
+                    "source_region": app.source_region,
+                    "target_region": app.target_region,
+                    "monthly_cost": estimate.get("total_monthly", 0.0),
+                    "breakdown": estimate.get("breakdown", {}),
+                }
+            )
 
         cost_text = json.dumps(cost_summaries, indent=2)
 
@@ -280,36 +276,40 @@ class CostEstimator:
             # Suggest tier downgrade if cost is high for always_on/critical
             if tier == "always_on" and monthly > 500:
                 rec_id += 1
-                recommendations.append({
-                    "id": f"rec-{rec_id}",
-                    "title": f"Review Always On tier for {name}",
-                    "description": (
-                        f"'{name}' is on the Always On tier at ${monthly:.2f}/mo. "
-                        f"If near-zero RPO is not strictly required, downgrading to "
-                        f"Critical tier could reduce costs significantly while maintaining "
-                        f"15-30 minute RTO."
-                    ),
-                    "estimated_savings_monthly": round(monthly * 0.4, 2),
-                    "category": "tier_optimization",
-                    "priority": "high",
-                    "action_label": "Review Tier",
-                })
+                recommendations.append(
+                    {
+                        "id": f"rec-{rec_id}",
+                        "title": f"Review Always On tier for {name}",
+                        "description": (
+                            f"'{name}' is on the Always On tier at ${monthly:.2f}/mo. "
+                            f"If near-zero RPO is not strictly required, downgrading to "
+                            f"Critical tier could reduce costs significantly while maintaining "
+                            f"15-30 minute RTO."
+                        ),
+                        "estimated_savings_monthly": round(monthly * 0.4, 2),
+                        "category": "tier_optimization",
+                        "priority": "high",
+                        "action_label": "Review Tier",
+                    }
+                )
 
             if tier == "critical" and monthly > 300:
                 rec_id += 1
-                recommendations.append({
-                    "id": f"rec-{rec_id}",
-                    "title": f"Evaluate Business tier for {name}",
-                    "description": (
-                        f"'{name}' uses the Critical tier at ${monthly:.2f}/mo with "
-                        f"pre-provisioned standby infrastructure. If 1-2 hour RTO is "
-                        f"acceptable, the Business tier eliminates standby costs."
-                    ),
-                    "estimated_savings_monthly": round(monthly * 0.3, 2),
-                    "category": "tier_optimization",
-                    "priority": "medium",
-                    "action_label": "Compare Tiers",
-                })
+                recommendations.append(
+                    {
+                        "id": f"rec-{rec_id}",
+                        "title": f"Evaluate Business tier for {name}",
+                        "description": (
+                            f"'{name}' uses the Critical tier at ${monthly:.2f}/mo with "
+                            f"pre-provisioned standby infrastructure. If 1-2 hour RTO is "
+                            f"acceptable, the Business tier eliminates standby costs."
+                        ),
+                        "estimated_savings_monthly": round(monthly * 0.3, 2),
+                        "category": "tier_optimization",
+                        "priority": "medium",
+                        "action_label": "Compare Tiers",
+                    }
+                )
 
             # Suggest snapshot schedule optimization
             breakdown = summary.get("breakdown", {})
@@ -317,35 +317,39 @@ class CostEstimator:
             transfer_cost = transfer.get("monthly", 0)
             if transfer_cost > 100:
                 rec_id += 1
-                recommendations.append({
-                    "id": f"rec-{rec_id}",
-                    "title": f"Optimize cross-region transfer for {name}",
-                    "description": (
-                        f"Cross-region snapshot transfer for '{name}' costs "
-                        f"${transfer_cost:.2f}/mo. Consider incremental snapshots "
-                        f"or adjusting the replication schedule during low-change periods."
-                    ),
-                    "estimated_savings_monthly": round(transfer_cost * 0.25, 2),
-                    "category": "schedule_optimization",
-                    "priority": "medium",
-                    "action_label": "Adjust Schedule",
-                })
+                recommendations.append(
+                    {
+                        "id": f"rec-{rec_id}",
+                        "title": f"Optimize cross-region transfer for {name}",
+                        "description": (
+                            f"Cross-region snapshot transfer for '{name}' costs "
+                            f"${transfer_cost:.2f}/mo. Consider incremental snapshots "
+                            f"or adjusting the replication schedule during low-change periods."
+                        ),
+                        "estimated_savings_monthly": round(transfer_cost * 0.25, 2),
+                        "category": "schedule_optimization",
+                        "priority": "medium",
+                        "action_label": "Adjust Schedule",
+                    }
+                )
 
         # General recommendation if no specific ones were generated
         if not recommendations:
-            recommendations.append({
-                "id": "rec-1",
-                "title": "Review snapshot retention policies",
-                "description": (
-                    "Ensure expired snapshots are being cleaned up. Reducing "
-                    "snapshot retention from 30 days to 14 days where compliance "
-                    "allows can reduce storage costs."
-                ),
-                "estimated_savings_monthly": round(total_monthly * 0.1, 2),
-                "category": "storage_cleanup",
-                "priority": "low",
-                "action_label": "Review Retention",
-            })
+            recommendations.append(
+                {
+                    "id": "rec-1",
+                    "title": "Review snapshot retention policies",
+                    "description": (
+                        "Ensure expired snapshots are being cleaned up. Reducing "
+                        "snapshot retention from 30 days to 14 days where compliance "
+                        "allows can reduce storage costs."
+                    ),
+                    "estimated_savings_monthly": round(total_monthly * 0.1, 2),
+                    "category": "storage_cleanup",
+                    "priority": "low",
+                    "action_label": "Review Retention",
+                }
+            )
 
         return recommendations
 
@@ -397,17 +401,19 @@ class CostEstimator:
             avg_weekday = weekday_count / 5
             avg_weekend = weekend_count / 2 if weekend_count else 0
             if avg_weekday > 0 and avg_weekend / avg_weekday < 0.5:
-                suggestions.append({
-                    "type": "weekend_reduction",
-                    "title": "Reduce weekend snapshot frequency",
-                    "description": (
-                        f"Weekend snapshot volume is {weekend_pct:.0f}% of total, "
-                        f"suggesting lower change rates. Consider reducing snapshot "
-                        f"frequency on weekends to save on storage and transfer costs."
-                    ),
-                    "weekend_avg": round(avg_weekend, 1),
-                    "weekday_avg": round(avg_weekday, 1),
-                })
+                suggestions.append(
+                    {
+                        "type": "weekend_reduction",
+                        "title": "Reduce weekend snapshot frequency",
+                        "description": (
+                            f"Weekend snapshot volume is {weekend_pct:.0f}% of total, "
+                            f"suggesting lower change rates. Consider reducing snapshot "
+                            f"frequency on weekends to save on storage and transfer costs."
+                        ),
+                        "weekend_avg": round(avg_weekend, 1),
+                        "weekday_avg": round(avg_weekday, 1),
+                    }
+                )
 
         # Check for off-hours reduction opportunity
         business_hours = sum(hour_counts.get(h, 0) for h in range(8, 18))
@@ -416,17 +422,19 @@ class CostEstimator:
             avg_business = business_hours / 10
             avg_off = off_hours / 14 if off_hours else 0
             if avg_business > 0 and avg_off / avg_business < 0.3:
-                suggestions.append({
-                    "type": "off_hours_reduction",
-                    "title": "Reduce off-hours snapshot frequency",
-                    "description": (
-                        "Off-hours (6pm-8am) show significantly lower data change rates. "
-                        "Reducing snapshot frequency during these hours could save on "
-                        "storage and transfer costs without impacting RPO targets."
-                    ),
-                    "business_hours_avg": round(avg_business, 1),
-                    "off_hours_avg": round(avg_off, 1),
-                })
+                suggestions.append(
+                    {
+                        "type": "off_hours_reduction",
+                        "title": "Reduce off-hours snapshot frequency",
+                        "description": (
+                            "Off-hours (6pm-8am) show significantly lower data change rates. "
+                            "Reducing snapshot frequency during these hours could save on "
+                            "storage and transfer costs without impacting RPO targets."
+                        ),
+                        "business_hours_avg": round(avg_business, 1),
+                        "off_hours_avg": round(avg_off, 1),
+                    }
+                )
 
         return {
             "patterns_detected": len(suggestions) > 0,
@@ -437,9 +445,7 @@ class CostEstimator:
             "suggestions": suggestions,
         }
 
-    async def predict_cost_growth(
-        self, db: AsyncSession, months: int = 6
-    ) -> dict:
+    async def predict_cost_growth(self, db: AsyncSession, months: int = 6) -> dict:
         """Simple trend extrapolation of monthly costs.
 
         Uses the current cost and resource growth rate to predict future costs.
@@ -454,11 +460,13 @@ class CostEstimator:
             estimate = await self.estimate(app.id, db)
             cost = estimate.get("total_monthly", 0.0)
             current_total += cost
-            app_costs.append({
-                "name": app.name,
-                "tier": app.tier,
-                "current_monthly": cost,
-            })
+            app_costs.append(
+                {
+                    "name": app.name,
+                    "tier": app.tier,
+                    "current_monthly": cost,
+                }
+            )
 
         # Estimate growth rate from snapshot storage trend
         now = datetime.now(UTC)
@@ -496,10 +504,12 @@ class CostEstimator:
         for month_offset in range(1, months + 1):
             projected_date = now + timedelta(days=30 * month_offset)
             projected_cost = current_total * ((1 + growth_rate) ** month_offset)
-            projections.append({
-                "month": projected_date.strftime("%Y-%m"),
-                "projected_monthly": round(projected_cost, 2),
-            })
+            projections.append(
+                {
+                    "month": projected_date.strftime("%Y-%m"),
+                    "projected_monthly": round(projected_cost, 2),
+                }
+            )
 
         return {
             "current_monthly": round(current_total, 2),

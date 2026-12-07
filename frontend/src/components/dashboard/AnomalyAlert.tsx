@@ -1,10 +1,5 @@
 import { Tile, Tag, Button, InlineLoading } from "@carbon/react";
-import {
-  WarningAlt,
-  ErrorFilled,
-  InformationFilled,
-  Checkmark,
-} from "@carbon/icons-react";
+import { WarningAlt, ErrorFilled, InformationFilled, Checkmark } from "@carbon/icons-react";
 import { useAnomalies, useResolveAnomaly } from "../../hooks/useDashboard";
 import type { AnomalyRecord } from "../../types";
 
@@ -78,10 +73,9 @@ export function AnomalyAlert({ applicationId }: AnomalyAlertProps) {
 
       <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
         {anomalies.map((anomaly: AnomalyRecord) => {
-          const config = SEVERITY_CONFIG[anomaly.severity] ?? SEVERITY_CONFIG.info;
+          const config = SEVERITY_CONFIG[anomaly.severity] ?? SEVERITY_CONFIG.info!;
           const SeverityIcon = config.icon;
-          const details =
-            typeof anomaly.details === "object" ? anomaly.details : {};
+          const details = typeof anomaly.details === "object" ? anomaly.details : {};
           const message =
             (details as Record<string, string>).message ??
             ANOMALY_TYPE_LABELS[anomaly.anomaly_type] ??
@@ -121,8 +115,7 @@ export function AnomalyAlert({ applicationId }: AnomalyAlertProps) {
                       }}
                     >
                       <span style={{ fontWeight: 600 }}>
-                        {ANOMALY_TYPE_LABELS[anomaly.anomaly_type] ??
-                          anomaly.anomaly_type}
+                        {ANOMALY_TYPE_LABELS[anomaly.anomaly_type] ?? anomaly.anomaly_type}
                       </span>
                       <Tag type={config.tagType} size="sm">
                         {config.label}

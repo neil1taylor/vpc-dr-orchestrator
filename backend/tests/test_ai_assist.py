@@ -53,9 +53,9 @@ async def test_grouping_by_name_prefix():
     # Find the prod-web group
     prod_group = next(
         (
-            s for s in suggestions
-            if "prod-web" in s["name"].lower()
-            or "prod-web" in s.get("reasoning", "").lower()
+            s
+            for s in suggestions
+            if "prod-web" in s["name"].lower() or "prod-web" in s.get("reasoning", "").lower()
         ),
         None,
     )
@@ -65,9 +65,9 @@ async def test_grouping_by_name_prefix():
     # Find the staging-api group
     staging_group = next(
         (
-            s for s in suggestions
-            if "staging-api" in s["name"].lower()
-            or "staging-api" in s.get("reasoning", "").lower()
+            s
+            for s in suggestions
+            if "staging-api" in s["name"].lower() or "staging-api" in s.get("reasoning", "").lower()
         ),
         None,
     )
@@ -232,9 +232,7 @@ async def test_resource_ids_in_suggestions():
 
 async def test_api_suggest_groupings_empty(client: AsyncClient, account: Account):
     """POST /discovery/suggest-groupings with no unassigned resources returns empty."""
-    resp = await client.post(
-        f"/api/v1/discovery/suggest-groupings?account_id={account.id}"
-    )
+    resp = await client.post(f"/api/v1/discovery/suggest-groupings?account_id={account.id}")
     assert resp.status_code == 200
     data = resp.json()
     assert data["suggestions"] == []
@@ -260,9 +258,7 @@ async def test_api_suggest_groupings_with_resources(
         db_session.add(r)
     await db_session.flush()
 
-    resp = await client.post(
-        f"/api/v1/discovery/suggest-groupings?account_id={account.id}"
-    )
+    resp = await client.post(f"/api/v1/discovery/suggest-groupings?account_id={account.id}")
     assert resp.status_code == 200
     data = resp.json()
     assert data["total_resources"] == 3
@@ -318,9 +314,7 @@ async def test_api_suggest_groupings_excludes_assigned(
     db_session.add(unassigned)
     await db_session.flush()
 
-    resp = await client.post(
-        f"/api/v1/discovery/suggest-groupings?account_id={account.id}"
-    )
+    resp = await client.post(f"/api/v1/discovery/suggest-groupings?account_id={account.id}")
     assert resp.status_code == 200
     data = resp.json()
     # Only the unassigned resource should be in the total

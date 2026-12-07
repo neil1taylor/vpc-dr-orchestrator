@@ -107,9 +107,7 @@ async def test_scan_resources_stored_in_db(
             await asyncio.sleep(0.1)
 
     # Verify resources are in the DB via the resources API
-    resources_resp = await client.get(
-        f"/api/v1/resources?account_id={account.id}"
-    )
+    resources_resp = await client.get(f"/api/v1/resources?account_id={account.id}")
     assert resources_resp.status_code == 200
     data = resources_resp.json()
     assert data["total"] > 0

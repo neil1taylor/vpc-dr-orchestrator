@@ -79,11 +79,13 @@ async def app_with_topology(db_session: AsyncSession, account: Account) -> Appli
             status="available",
             application_id=app.id,
             account_id=account.id,
-            raw_data=json.dumps({
-                "zone": {"name": zone},
-                "ipv4_cidr_block": f"10.240.{i * 64}.0/24",
-                "name": f"prod-subnet-{i}",
-            }),
+            raw_data=json.dumps(
+                {
+                    "zone": {"name": zone},
+                    "ipv4_cidr_block": f"10.240.{i * 64}.0/24",
+                    "name": f"prod-subnet-{i}",
+                }
+            ),
         )
         db_session.add(subnet)
 
@@ -97,13 +99,15 @@ async def app_with_topology(db_session: AsyncSession, account: Account) -> Appli
         status="available",
         application_id=app.id,
         account_id=account.id,
-        raw_data=json.dumps({
-            "name": "prod-sg-web",
-            "rules": [
-                {"direction": "inbound", "protocol": "tcp", "port_min": 443, "port_max": 443},
-                {"direction": "inbound", "protocol": "tcp", "port_min": 80, "port_max": 80},
-            ],
-        }),
+        raw_data=json.dumps(
+            {
+                "name": "prod-sg-web",
+                "rules": [
+                    {"direction": "inbound", "protocol": "tcp", "port_min": 443, "port_max": 443},
+                    {"direction": "inbound", "protocol": "tcp", "port_min": 80, "port_max": 80},
+                ],
+            }
+        ),
     )
     db_session.add(sg)
     await db_session.flush()
@@ -154,22 +158,16 @@ def test_zone_remap_all_entries_in_map():
 # ---------- Service-level tests ----------
 
 
-async def test_clone_topology_no_resources(
-    db_session: AsyncSession, app_no_resources: Application
-):
+async def test_clone_topology_no_resources(db_session: AsyncSession, app_no_resources: Application):
     """Cloning topology with no resources returns no_resources status."""
-    result = await topology_cloner.clone_topology(
-        app_no_resources.id, "us-east", db_session
-    )
+    result = await topology_cloner.clone_topology(app_no_resources.id, "us-east", db_session)
     assert result["status"] == "no_resources"
     assert result["terraform_hcl"] == ""
 
 
 async def test_clone_topology_not_found(db_session: AsyncSession):
     """Cloning topology for nonexistent app returns error."""
-    result = await topology_cloner.clone_topology(
-        uuid.uuid4(), "us-east", db_session
-    )
+    result = await topology_cloner.clone_topology(uuid.uuid4(), "us-east", db_session)
     assert "error" in result
 
 
@@ -177,9 +175,7 @@ async def test_clone_topology_generates_valid_hcl(
     db_session: AsyncSession, app_with_topology: Application
 ):
     """Cloning topology with resources generates valid Terraform HCL."""
-    result = await topology_cloner.clone_topology(
-        app_with_topology.id, "us-east", db_session
-    )
+    result = await topology_cloner.clone_topology(app_with_topology.id, "us-east", db_session)
     assert result["status"] == "generated"
     assert result["source_region"] == "us-south"
     assert result["target_region"] == "us-east"
@@ -224,9 +220,7 @@ async def test_clone_topology_resource_counts(
     db_session: AsyncSession, app_with_topology: Application
 ):
     """Resource counts in clone output should match input."""
-    result = await topology_cloner.clone_topology(
-        app_with_topology.id, "us-east", db_session
-    )
+    result = await topology_cloner.clone_topology(app_with_topology.id, "us-east", db_session)
     counts = result["resources_cloned"]
     assert counts["vpcs"] == 1
     assert counts["subnets"] == 2
@@ -237,9 +231,7 @@ async def test_clone_topology_terraform_required_providers(
     db_session: AsyncSession, app_with_topology: Application
 ):
     """Generated HCL should include the required terraform provider block."""
-    result = await topology_cloner.clone_topology(
-        app_with_topology.id, "us-east", db_session
-    )
+    result = await topology_cloner.clone_topology(app_with_topology.id, "us-east", db_session)
     hcl = result["terraform_hcl"]
     assert "required_providers" in hcl
     assert "IBM-Cloud/ibm" in hcl
@@ -250,9 +242,7 @@ async def test_clone_topology_cidr_preserved(
     db_session: AsyncSession, app_with_topology: Application
 ):
     """CIDR blocks from source subnets should be preserved in cloned output."""
-    result = await topology_cloner.clone_topology(
-        app_with_topology.id, "us-east", db_session
-    )
+    result = await topology_cloner.clone_topology(app_with_topology.id, "us-east", db_session)
     hcl = result["terraform_hcl"]
     assert "10.240.0.0/24" in hcl
     assert "10.240.64.0/24" in hcl
@@ -263,9 +253,7 @@ async def test_clone_topology_cidr_preserved(
 
 async def test_api_clone_topology(client: AsyncClient, app_with_topology: Application):
     """POST /applications/{id}/clone-topology returns generated Terraform."""
-    resp = await client.post(
-        f"/api/v1/applications/{app_with_topology.id}/clone-topology"
-    )
+    resp = await client.post(f"/api/v1/applications/{app_with_topology.id}/clone-topology")
     assert resp.status_code == 200
     data = resp.json()
     assert data["status"] == "generated"
@@ -281,13 +269,9 @@ async def test_api_clone_topology_not_found(client: AsyncClient):
     assert resp.status_code == 404
 
 
-async def test_api_clone_topology_no_resources(
-    client: AsyncClient, app_no_resources: Application
-):
+async def test_api_clone_topology_no_resources(client: AsyncClient, app_no_resources: Application):
     """POST /applications/{id}/clone-topology with no resources returns no_resources."""
-    resp = await client.post(
-        f"/api/v1/applications/{app_no_resources.id}/clone-topology"
-    )
+    resp = await client.post(f"/api/v1/applications/{app_no_resources.id}/clone-topology")
     assert resp.status_code == 200
     data = resp.json()
     assert data["status"] == "no_resources"

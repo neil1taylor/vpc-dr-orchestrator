@@ -89,9 +89,7 @@ class FailbackController:
         steps_json: str | None = None,
     ) -> RecoveryEvent:
         result = await db.execute(
-            select(RecoveryEvent).where(
-                RecoveryEvent.id == uuid.UUID(event_id)
-            )
+            select(RecoveryEvent).where(RecoveryEvent.id == uuid.UUID(event_id))
         )
         event = result.scalar_one()
         if progress_pct is not None:
@@ -127,9 +125,7 @@ class FailbackController:
             The newly created failback event.
         """
         # Validate the source event exists and is completed
-        result = await db.execute(
-            select(RecoveryEvent).where(RecoveryEvent.id == source_event_id)
-        )
+        result = await db.execute(select(RecoveryEvent).where(RecoveryEvent.id == source_event_id))
         source_event = result.scalar_one_or_none()
         if not source_event:
             raise ValueError(f"Source recovery event {source_event_id} not found")
@@ -145,9 +141,7 @@ class FailbackController:
         )
         app = app_result.scalar_one_or_none()
         if not app:
-            raise ValueError(
-                f"Application {source_event.application_id} not found"
-            )
+            raise ValueError(f"Application {source_event.application_id} not found")
 
         # For failback, the "target" of the failback is the original source region.
         # The source_event.target_region is where services currently run (post-failover).
@@ -246,41 +240,33 @@ class FailbackController:
                     step_name = step["name"]
 
                     if step_name == "validate_source":
-                        await self._step_validate_source(
-                            application_id, source_region, db
-                        )
+                        await self._step_validate_source(application_id, source_region, db)
 
                     elif step_name == "reverse_replication":
-                        recovery_state["restored_snapshots"] = (
-                            await self._step_reverse_replication(
-                                application_id,
-                                target_region,
-                                source_region,
-                                provider,
-                                db,
-                            )
+                        recovery_state["restored_snapshots"] = await self._step_reverse_replication(
+                            application_id,
+                            target_region,
+                            source_region,
+                            provider,
+                            db,
                         )
 
                     elif step_name == "restore_source":
-                        recovery_state["restored_volumes"] = (
-                            await self._step_restore_source(
-                                application_id,
-                                source_region,
-                                recovery_state["restored_snapshots"],
-                                provider,
-                                db,
-                            )
+                        recovery_state["restored_volumes"] = await self._step_restore_source(
+                            application_id,
+                            source_region,
+                            recovery_state["restored_snapshots"],
+                            provider,
+                            db,
                         )
 
                     elif step_name == "provision_source":
-                        recovery_state["provisioned_instances"] = (
-                            await self._step_provision_source(
-                                application_id,
-                                source_region,
-                                recovery_state["restored_volumes"],
-                                provider,
-                                db,
-                            )
+                        recovery_state["provisioned_instances"] = await self._step_provision_source(
+                            application_id,
+                            source_region,
+                            recovery_state["restored_volumes"],
+                            provider,
+                            db,
                         )
 
                     elif step_name == "health_check":
@@ -306,9 +292,7 @@ class FailbackController:
                         await self._step_dns_cutback(application_id, db)
 
                     elif step_name == "finalize":
-                        await self._step_finalize(
-                            application_id, event_id, started_at, db
-                        )
+                        await self._step_finalize(application_id, event_id, started_at, db)
 
                     # Mark step as completed
                     step_statuses[i]["status"] = "completed"
@@ -332,9 +316,7 @@ class FailbackController:
                         event_id,
                         status="completed",
                         progress_pct=100,
-                        narrative=(
-                            "Failback complete. Services restored to primary region."
-                        ),
+                        narrative=("Failback complete. Services restored to primary region."),
                     )
 
             except Exception as e:
@@ -363,9 +345,7 @@ class FailbackController:
     ) -> None:
         """Verify source region is accessible and VPC networking exists."""
         # Check that the application exists and has resources in the source region
-        app_result = await db.execute(
-            select(Application).where(Application.id == application_id)
-        )
+        app_result = await db.execute(select(Application).where(Application.id == application_id))
         app = app_result.scalar_one_or_none()
         if not app:
             raise ValueError(f"Application {application_id} not found")
@@ -394,9 +374,7 @@ class FailbackController:
                 len(region_vpcs),
             )
         except Exception as e:
-            raise ValueError(
-                f"Source region {source_region} is not accessible: {e}"
-            ) from e
+            raise ValueError(f"Source region {source_region} is not accessible: {e}") from e
 
         logger.info(
             "Source region validation passed for app %s in %s",
@@ -431,11 +409,7 @@ class FailbackController:
         reverse_snapshots: list[Snapshot] = []
 
         for vol in volumes:
-            raw = (
-                json.loads(vol.raw_data)
-                if vol.raw_data and vol.raw_data != "{}"
-                else {}
-            )
+            raw = json.loads(vol.raw_data) if vol.raw_data and vol.raw_data != "{}" else {}
             provider_volume_id = raw.get("id")
             if not provider_volume_id:
                 provider_volume_id = self._extract_provider_id(vol.crn)
@@ -468,9 +442,7 @@ class FailbackController:
             # Record the reverse-copied snapshot
             snapshot = Snapshot(
                 resource_id=vol.id,
-                snapshot_crn=copy_data.get(
-                    "crn", f"crn:snapshot:{copy_data.get('id', '')}"
-                ),
+                snapshot_crn=copy_data.get("crn", f"crn:snapshot:{copy_data.get('id', '')}"),
                 status="available",
                 region=source_region,
                 size_gb=copy_data.get("size_gb", snap_data.get("size_gb", 0)),
@@ -508,9 +480,7 @@ class FailbackController:
             resource_id_str = str(snap.resource_id)
 
             # Determine the zone from the resource's raw_data
-            res_result = await db.execute(
-                select(Resource).where(Resource.id == snap.resource_id)
-            )
+            res_result = await db.execute(select(Resource).where(Resource.id == snap.resource_id))
             resource = res_result.scalar_one_or_none()
             zone = f"{source_region}-1"  # default fallback
             if resource and resource.raw_data:
@@ -591,24 +561,16 @@ class FailbackController:
             raw = json.loads(vsi.raw_data) if vsi.raw_data else {}
 
             # Find the boot volume for this VSI
-            boot_vol_id = (
-                raw.get("boot_volume_attachment", {})
-                .get("volume", {})
-                .get("id", "")
-            )
+            boot_vol_id = raw.get("boot_volume_attachment", {}).get("volume", {}).get("id", "")
 
             # Find the restored volume that corresponds to the boot volume
             restored_vol = None
             for rid, vol in restored_volumes.items():
-                res_result = await db.execute(
-                    select(Resource).where(Resource.id == uuid.UUID(rid))
-                )
+                res_result = await db.execute(select(Resource).where(Resource.id == uuid.UUID(rid)))
                 res = res_result.scalar_one_or_none()
                 if res and res.raw_data:
                     res_raw = (
-                        json.loads(res.raw_data)
-                        if isinstance(res.raw_data, str)
-                        else res.raw_data
+                        json.loads(res.raw_data) if isinstance(res.raw_data, str) else res.raw_data
                     )
                     if res_raw.get("id") == boot_vol_id:
                         restored_vol = vol
@@ -618,9 +580,7 @@ class FailbackController:
                 if restored_volumes:
                     restored_vol = next(iter(restored_volumes.values()))
                 else:
-                    logger.warning(
-                        "No restored volumes for VSI %s, skipping", vsi.name
-                    )
+                    logger.warning("No restored volumes for VSI %s, skipping", vsi.name)
                     continue
 
             # For failback, restore to the original source zone
@@ -630,23 +590,13 @@ class FailbackController:
             # Get VPC and subnet IDs from raw data
             vpc_id = raw.get("vpc", {}).get("id", "")
             if not vpc_id and vpc_resources:
-                vpc_raw = (
-                    json.loads(vpc_resources[0].raw_data)
-                    if vpc_resources[0].raw_data
-                    else {}
-                )
+                vpc_raw = json.loads(vpc_resources[0].raw_data) if vpc_resources[0].raw_data else {}
                 vpc_id = vpc_raw.get("id", "")
 
-            subnet_id = (
-                raw.get("primary_network_interface", {})
-                .get("subnet", {})
-                .get("id", "")
-            )
+            subnet_id = raw.get("primary_network_interface", {}).get("subnet", {}).get("id", "")
             if not subnet_id and subnet_resources:
                 sub_raw = (
-                    json.loads(subnet_resources[0].raw_data)
-                    if subnet_resources[0].raw_data
-                    else {}
+                    json.loads(subnet_resources[0].raw_data) if subnet_resources[0].raw_data else {}
                 )
                 subnet_id = sub_raw.get("id", "")
 
@@ -670,9 +620,7 @@ class FailbackController:
                     timeout=600,
                 )
             except (TimeoutError, RuntimeError) as e:
-                logger.warning(
-                    "Failback instance %s polling: %s", new_instance["id"], e
-                )
+                logger.warning("Failback instance %s polling: %s", new_instance["id"], e)
 
             provisioned[str(vsi.id)] = new_instance
             logger.info(
@@ -694,12 +642,9 @@ class FailbackController:
             status = inst_data.get("status", "unknown")
             if status != "running":
                 raise RuntimeError(
-                    f"Failback instance {instance['id']} health check failed: "
-                    f"status={status}"
+                    f"Failback instance {instance['id']} health check failed: status={status}"
                 )
-            logger.info(
-                "Failback health check passed for instance %s", instance["id"]
-            )
+            logger.info("Failback health check passed for instance %s", instance["id"])
 
     async def _step_dns_cutback(
         self,
@@ -711,9 +656,7 @@ class FailbackController:
             from app.config import settings
 
             if not settings.ibm_cloud_api_key or settings.use_mock_provider:
-                logger.info(
-                    "DNS cutback skipped (mock mode or no API key)"
-                )
+                logger.info("DNS cutback skipped (mock mode or no API key)")
                 return
 
             from app.providers.ibm_cloud.client import IBMCloudClient
@@ -723,14 +666,11 @@ class FailbackController:
             dns = DNSProvider(client)
             zones = await dns.list_zones()
             logger.info(
-                "DNS zones available: %d "
-                "(cutback would update records to point to source region)",
+                "DNS zones available: %d (cutback would update records to point to source region)",
                 len(zones),
             )
         except Exception:
-            logger.info(
-                "DNS cutback skipped (DNS provider not configured)"
-            )
+            logger.info("DNS cutback skipped (DNS provider not configured)")
 
     async def _step_finalize(
         self,
@@ -751,15 +691,11 @@ class FailbackController:
             )
             app = app_result.scalar_one_or_none()
             if app:
-                score = await confidence_service.calculate_readiness(
-                    application_id, db
-                )
+                score = await confidence_service.calculate_readiness(application_id, db)
                 app.confidence_score = score
                 await db.commit()
         except Exception:
-            logger.exception(
-                "Failed to update confidence score after failback"
-            )
+            logger.exception("Failed to update confidence score after failback")
 
         # Send notification
         try:
@@ -771,9 +707,7 @@ class FailbackController:
             )
             app = app_result.scalar_one_or_none()
             if app:
-                recipients = await email_svc.get_account_recipients(
-                    app.account_id, db
-                )
+                recipients = await email_svc.get_account_recipients(app.account_id, db)
                 if recipients:
                     await email_svc.send_from_template(
                         "failback_completed",
@@ -797,9 +731,7 @@ class FailbackController:
         Returns a dict containing the event status, progress, narrative,
         and a detailed breakdown of each failback step.
         """
-        result = await db.execute(
-            select(RecoveryEvent).where(RecoveryEvent.id == event_id)
-        )
+        result = await db.execute(select(RecoveryEvent).where(RecoveryEvent.id == event_id))
         event = result.scalar_one_or_none()
         if not event:
             raise ValueError(f"Failback event {event_id} not found")
@@ -823,13 +755,15 @@ class FailbackController:
                     step_status = "in_progress"
                 else:
                     step_status = "pending"
-                steps.append({
-                    "name": step_def["name"],
-                    "pct": step_def["pct"],
-                    "narrative": step_def["narrative"],
-                    "status": step_status,
-                    "gate": step_def.get("gate", False),
-                })
+                steps.append(
+                    {
+                        "name": step_def["name"],
+                        "pct": step_def["pct"],
+                        "narrative": step_def["narrative"],
+                        "status": step_status,
+                        "gate": step_def.get("gate", False),
+                    }
+                )
 
         return {
             "event_id": str(event.id),
@@ -839,15 +773,9 @@ class FailbackController:
             "progress_pct": event.progress_pct,
             "narrative": event.narrative,
             "error_message": event.error_message,
-            "source_event_id": (
-                str(event.source_event_id)
-                if event.source_event_id
-                else None
-            ),
+            "source_event_id": (str(event.source_event_id) if event.source_event_id else None),
             "steps": steps,
-            "created_at": (
-                event.created_at.isoformat() if event.created_at else None
-            ),
+            "created_at": (event.created_at.isoformat() if event.created_at else None),
         }
 
     async def confirm_step(self, event_id: str) -> dict:
@@ -858,9 +786,7 @@ class FailbackController:
             return {"status": "confirmed", "event_id": event_id}
         return {"status": "no_gate_pending", "event_id": event_id}
 
-    async def cancel(
-        self, event_id: str, db: AsyncSession
-    ) -> RecoveryEvent | None:
+    async def cancel(self, event_id: str, db: AsyncSession) -> RecoveryEvent | None:
         """Cancel a running failback workflow."""
         self._cancelled[event_id] = True
         evt = self._confirmations.get(event_id)
@@ -875,9 +801,7 @@ class FailbackController:
                 pass
 
         result = await db.execute(
-            select(RecoveryEvent).where(
-                RecoveryEvent.id == uuid.UUID(event_id)
-            )
+            select(RecoveryEvent).where(RecoveryEvent.id == uuid.UUID(event_id))
         )
         event = result.scalar_one_or_none()
         if event and event.status == "running":

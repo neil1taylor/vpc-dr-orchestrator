@@ -11,9 +11,7 @@ router = APIRouter(prefix="/agents", tags=["agents"])
 
 
 @router.post("/register", response_model=AgentResponse, status_code=201)
-async def register_agent(
-    payload: AgentRegisterRequest, db: AsyncSession = Depends(get_db)
-):
+async def register_agent(payload: AgentRegisterRequest, db: AsyncSession = Depends(get_db)):
     agent = await agent_manager.register_agent(
         vsi_id=payload.vsi_id,
         region=payload.region,
@@ -33,9 +31,7 @@ async def process_heartbeat(agent_id: UUID, db: AsyncSession = Depends(get_db)):
 
 
 @router.get("", response_model=list[AgentResponse])
-async def list_agents(
-    account_id: UUID | None = None, db: AsyncSession = Depends(get_db)
-):
+async def list_agents(account_id: UUID | None = None, db: AsyncSession = Depends(get_db)):
     agents = await agent_manager.list_agents(account_id, db)
     return agents
 

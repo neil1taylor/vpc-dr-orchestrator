@@ -32,19 +32,14 @@ import {
   useCancelDrill,
 } from "./useTesting";
 
-const mockApi = testingApi as unknown as Record<
-  string,
-  ReturnType<typeof vi.fn>
->;
+const mockApi = testingApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return function Wrapper({ children }: { children: ReactNode }) {
-    return (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
   };
 }
 
@@ -54,9 +49,7 @@ beforeEach(() => {
 
 describe("useTests", () => {
   it("fetches all tests without applicationId", async () => {
-    const mockData = [
-      { id: "test-1", status: "passed", application_id: "app-1" },
-    ];
+    const mockData = [{ id: "test-1", status: "passed", application_id: "app-1" }];
     mockApi.listTests.mockResolvedValue(mockData);
 
     const { result } = renderHook(() => useTests(), {
@@ -121,9 +114,7 @@ describe("useRunSandboxTest", () => {
 
 describe("useTestSchedules", () => {
   it("fetches test schedules", async () => {
-    const mockData = [
-      { id: "sched-1", application_id: "app-1", frequency: "weekly" },
-    ];
+    const mockData = [{ id: "sched-1", application_id: "app-1", frequency: "weekly" }];
     mockApi.listSchedules.mockResolvedValue(mockData);
 
     const { result } = renderHook(() => useTestSchedules(), {
@@ -306,10 +297,7 @@ describe("useConfirmDrillStep", () => {
     result.current.mutate({ drillId: "drill-1", step: "pre-check" });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(mockApi.confirmDrillStep).toHaveBeenCalledWith(
-      "drill-1",
-      "pre-check"
-    );
+    expect(mockApi.confirmDrillStep).toHaveBeenCalledWith("drill-1", "pre-check");
   });
 
   it("handles step confirmation error", async () => {
